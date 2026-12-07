@@ -268,10 +268,8 @@ export function installMainWorldRedirectGuard(win: Window = window): void {
     return flag !== '0';
   };
 
-  const getTrustedSites = (): string[] => {
-    const raw = win.document.documentElement?.getAttribute('data-webbroom-trusted-sites') ?? '';
-    return raw ? raw.split(',').filter(Boolean) : [];
-  };
+  // Keep user allowlists/trusted sites private in the isolated world (never read from page DOM)
+  const getTrustedSites = (): string[] => [];
 
   const originalOpen = win.open.bind(win);
 

@@ -278,13 +278,6 @@ export function mountOverlayAndRedirectShield(): void {
       !isTrustedOrAllowlisted();
 
     root.setAttribute('data-webbroom-antiredirect', active ? '1' : '0');
-    const combinedTrusted = Array.from(
-      new Set([
-        ...currentSettings.antiRedirect.trustedSites,
-        ...currentSettings.adBlock.allowlistedSites,
-      ]),
-    );
-    root.setAttribute('data-webbroom-trusted-sites', combinedTrusted.join(','));
   };
 
   const runOverlayScan = () => {
@@ -319,6 +312,17 @@ export function mountOverlayAndRedirectShield(): void {
   ) => {
     const targetUrl = event.detail?.targetUrl ?? '';
     const targetHost = event.detail?.targetHost ?? 'external site';
+
+    // Handle trusted destination URLs privately in the isolated world without exposing allowlists to page DOM
+    if (
+      /^https?:\/\//i.test(targetUrl) &&
+      (isSiteTrusted(targetUrl, currentSettings.antiRedirect.trustedSites) ||
+        isHostAllowlisted(targetUrl, currentSettings.adBlock.allowlistedSites))
+    ) {
+      const openMsg: RuntimeMessage = { type: 'OPEN_ALLOWED_URL', url: targetUrl };
+      void browser.runtime.sendMessage(openMsg).catch(() => {});
+      return;
+    }
 
     showBlockedToast(document, targetUrl, targetHost, () => {
       void (async () => {

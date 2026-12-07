@@ -103,7 +103,7 @@ SIMPLE CONTROLS
 ```text
 WebBroom v1.0.0 is built with WXT (Vite/Rolldown) + TypeScript + React 19 with zero remote code, zero obfuscation, and zero telemetry.
 
-Reproducible build instructions (tested on Ubuntu/Linux with Node.js v22.x and npm v10.x):
+Reproducible build instructions (built on Ubuntu/Linux with Node.js v24.23.0 and npm v11.21.3):
 1. Extract webbroom-1.0.0-sources.zip
 2. Run: npm ci
 3. Run: npm run zip:firefox
