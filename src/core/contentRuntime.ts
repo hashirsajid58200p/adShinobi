@@ -15,7 +15,7 @@ import {
   migrateSettings,
   SETTINGS_STORAGE_KEY,
 } from '@/core/storage';
-import type { CategoryCounts, WebBroomSettings, RuntimeMessage } from '@/core/types';
+import type { CategoryCounts, AdShinobiSettings, RuntimeMessage } from '@/core/types';
 import { createUniversalAdBlocker } from '@/core/universalAdBlocker';
 import { extractCleanHostname, stripTrackingParams } from '@/core/urlCleaner';
 
@@ -25,7 +25,7 @@ export function mountContentAdapter(
   mountOverlayAndRedirectShield();
   const universalAdBlocker = createUniversalAdBlocker();
 
-  let currentSettings: WebBroomSettings = structuredClone(DEFAULT_SETTINGS);
+  let currentSettings: AdShinobiSettings = structuredClone(DEFAULT_SETTINGS);
   let highWaterCounts: CategoryCounts = createEmptyCounts();
   let lastReportedKey = '';
   let observerCtrl: ReturnType<typeof createDomObserver> | null = null;

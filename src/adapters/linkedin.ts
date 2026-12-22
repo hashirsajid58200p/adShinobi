@@ -6,15 +6,15 @@ import {
 } from '@/core/domEngine';
 import { scoreText } from '@/core/slopScorer';
 import { createEmptyCounts, isFilteringPaused, sumCounts } from '@/core/storage';
-import type { WebBroomSettings } from '@/core/types';
+import type { AdShinobiSettings } from '@/core/types';
 import { applySlopAction, clearSlopUiForTarget } from '@/ui/collapseStub';
 import type { AdapterCallbacks, AdapterScanResult, SiteAdapter } from './types';
 
 export const LINKEDIN_PREPAINT_CSS = `
-html[data-webbroom-li-sidebar="1"] aside.scaffold-layout__aside,
-html[data-webbroom-li-sidebar="1"] [data-view-name="news-module"],
-html[data-webbroom-li-sidebar="1"] .news-module,
-html[data-webbroom-li-sidebar="1"] .ad-banner-container {
+html[data-adshinobi-li-sidebar="1"] aside.scaffold-layout__aside,
+html[data-adshinobi-li-sidebar="1"] [data-view-name="news-module"],
+html[data-adshinobi-li-sidebar="1"] .news-module,
+html[data-adshinobi-li-sidebar="1"] .ad-banner-container {
   display: none !important;
 }
 `;
@@ -65,14 +65,14 @@ export function createLinkedInAdapter(callbacks: AdapterCallbacks = {}): SiteAda
     slopTargets.clear();
   };
 
-  const syncGates = (doc: Document, settings: WebBroomSettings) => {
+  const syncGates = (doc: Document, settings: AdShinobiSettings) => {
     const active = !isFilteringPaused(settings) && settings.sites.linkedin.enabled;
     applyRootGates(doc, {
-      'data-webbroom-li-sidebar': active && settings.sites.linkedin.hideSidebarClutter,
+      'data-adshinobi-li-sidebar': active && settings.sites.linkedin.hideSidebarClutter,
     });
   };
 
-  const scan = (doc: Document, settings: WebBroomSettings): AdapterScanResult => {
+  const scan = (doc: Document, settings: AdShinobiSettings): AdapterScanResult => {
     syncGates(doc, settings);
     const counts = createEmptyCounts();
     const li = settings.sites.linkedin;
@@ -185,7 +185,7 @@ export function createLinkedInAdapter(callbacks: AdapterCallbacks = {}): SiteAda
   return {
     site: 'linkedin',
     prepaintCss: LINKEDIN_PREPAINT_CSS,
-    styleId: 'webbroom-prepaint-linkedin',
+    styleId: 'adshinobi-prepaint-linkedin',
     spaEvents: [],
     syncGates,
     scan,

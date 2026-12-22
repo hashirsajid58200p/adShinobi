@@ -20,7 +20,7 @@ import { createXAdapter } from '@/adapters/x';
 import { createYouTubeAdapter } from '@/adapters/youtube';
 import { unwrapPageRedirectLinks } from '@/core/overlayShield';
 import { DEFAULT_SETTINGS } from '@/core/storage';
-import type { WebBroomSettings } from '@/core/types';
+import type { AdShinobiSettings } from '@/core/types';
 
 function loadFixture(filename: string): Document {
   const html = readFileSync(
@@ -31,7 +31,7 @@ function loadFixture(filename: string): Document {
   return parser.parseFromString(html, 'text/html');
 }
 
-function cloneSettings(aiSlopEnabled = false): WebBroomSettings {
+function cloneSettings(aiSlopEnabled = false): AdShinobiSettings {
   const copy = structuredClone(DEFAULT_SETTINGS);
   copy.aiSlop.enabled = aiSlopEnabled;
   return copy;
@@ -49,7 +49,7 @@ describe('platform adapters (DOM fixture integration)', () => {
 
     // 1. Default (AI Slop OFF): Shorts/watched/Mixes/Playables hidden, clickbait untouched!
     const defaultRes = adapter.scan(doc, settings);
-    expect(doc.documentElement.getAttribute('data-webbroom-yt-shorts')).toBe('1');
+    expect(doc.documentElement.getAttribute('data-adshinobi-yt-shorts')).toBe('1');
     expect(doc.getElementById('shorts-shelf')?.style.display).toBe('none');
     expect(doc.getElementById('nav-shorts')?.style.display).toBe('none');
     expect(doc.getElementById('playables-shelf')?.style.display).toBe('none');
@@ -64,14 +64,14 @@ describe('platform adapters (DOM fixture integration)', () => {
 
     const clickbaitCard = doc.getElementById('card-clickbait')!;
     expect(clickbaitCard.style.display).toBe('none');
-    const stub = doc.querySelector('[data-webbroom-ui="stub"]')!;
+    const stub = doc.querySelector('[data-adshinobi-ui="stub"]')!;
     expect(stub).not.toBeNull();
 
     // Clean technical video remains visible with Hide channel button
     const cleanCard = doc.getElementById('card-clean')!;
     expect(cleanCard.style.display).not.toBe('none');
     const hideChannelBtn = cleanCard.querySelector<HTMLButtonElement>(
-      '[data-webbroom-ui="hide-channel"]',
+      '[data-adshinobi-ui="hide-channel"]',
     );
     expect(hideChannelBtn).not.toBeNull();
     hideChannelBtn!.click();
@@ -134,7 +134,7 @@ describe('platform adapters (DOM fixture integration)', () => {
     expect(cleanResult.style.display).not.toBe('none');
 
     const blockBtn = cleanResult.querySelector<HTMLButtonElement>(
-      '[data-webbroom-ui="block-site"]',
+      '[data-adshinobi-ui="block-site"]',
     );
     expect(blockBtn).not.toBeNull();
     blockBtn!.click();
@@ -223,7 +223,7 @@ describe('platform adapters (DOM fixture integration)', () => {
 
     expect(recycledArticle.style.display).not.toBe('none');
     expect(
-      doc.getElementById('cell-slop')?.querySelector('[data-webbroom-ui="stub"]'),
+      doc.getElementById('cell-slop')?.querySelector('[data-adshinobi-ui="stub"]'),
     ).toBeNull();
   });
 
@@ -237,13 +237,13 @@ describe('platform adapters (DOM fixture integration)', () => {
 
     const slopPost = doc.getElementById('sh-slop-post')!;
     expect(slopPost.style.display).not.toBe('none');
-    expect(doc.querySelector('[data-webbroom-ui="badge"]')).not.toBeNull();
+    expect(doc.querySelector('[data-adshinobi-ui="badge"]')).not.toBeNull();
 
     settings.aiSlop.mode = 'hide';
     adapter.scan(doc, settings);
     expect(slopPost.style.display).toBe('none');
-    expect(doc.querySelector('[data-webbroom-ui="badge"]')).toBeNull();
-    expect(doc.querySelector('[data-webbroom-ui="stub"]')).toBeNull();
+    expect(doc.querySelector('[data-adshinobi-ui="badge"]')).toBeNull();
+    expect(doc.querySelector('[data-adshinobi-ui="stub"]')).toBeNull();
   });
 
   it('Instagram adapter hides Reels nav, Reels posts, Sponsored posts, and keeps clean photo post', () => {

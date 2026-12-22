@@ -8,14 +8,20 @@ import {
   exportSettingsJson,
   getLast7DaysCounts,
   getSettings,
+  getStats,
   importSettingsJson,
   isFilteringPaused,
   isHostAllowlisted,
   type KeyValueStorage,
+  LEGACY_SETTINGS_STORAGE_KEY,
+  LEGACY_STATS_STORAGE_KEY,
+  migrateLegacyStorage,
   migrateSettings,
   recordBlockedEvents,
   saveSettings,
   setHostProtectionEnabled,
+  SETTINGS_STORAGE_KEY,
+  STATS_STORAGE_KEY,
 } from '@/core/storage';
 import {
   detectSiteFromUrl,
@@ -24,7 +30,7 @@ import {
   stripTrackingParams,
 } from '@/core/urlCleaner';
 
-function createMemoryStorage(): KeyValueStorage {
+function createMemoryStorage(): KeyValueStorage & { dump: () => Record<string, unknown> } {
   const store = new Map<string, unknown>();
   return {
     async get(keys) {
@@ -41,6 +47,15 @@ function createMemoryStorage(): KeyValueStorage {
       for (const [k, v] of Object.entries(items)) {
         store.set(k, structuredClone(v));
       }
+    },
+    async remove(keys) {
+      const list = Array.isArray(keys) ? keys : [keys];
+      for (const k of list) {
+        store.delete(k);
+      }
+    },
+    dump() {
+      return Object.fromEntries(store.entries());
     },
   };
 }
@@ -183,6 +198,111 @@ describe('storage & migrations', () => {
     expect(last7.shorts).toBe(3);
     expect(last7.aiOverview).toBe(1);
     expect(last7.aiSlop).toBe(0);
+  });
+
+  it('migrates v1.0.1 webbroom_settings and webbroom_stats keys into AdShinobi keys without data loss', async () => {
+    const mem = createMemoryStorage();
+    const v101Settings = {
+      ...DEFAULT_SETTINGS,
+      stripTrackingParams: true,
+      aiSlop: {
+        enabled: true,
+        mode: 'badge' as const,
+        sensitivity: 'light' as const,
+      },
+      adBlock: {
+        ...DEFAULT_SETTINGS.adBlock,
+        allowlistedSites: ['bank.example.com'],
+      },
+      antiRedirect: {
+        ...DEFAULT_SETTINGS.antiRedirect,
+        trustedSites: ['oauth.example.com'],
+      },
+      sites: {
+        ...DEFAULT_SETTINGS.sites,
+        youtube: {
+          ...DEFAULT_SETTINGS.sites.youtube,
+          hideShorts: false,
+          blockedChannels: ['ClickbaitChannel'],
+        },
+        google: {
+          ...DEFAULT_SETTINGS.sites.google,
+          blockedDomains: ['*://*.content-farm.example/*'],
+        },
+      },
+    };
+    const v101Stats = {
+      totals: {
+        shorts: 14,
+        watched: 3,
+        aiOverview: 8,
+        aiSlop: 5,
+        ads: 120,
+        domains: 2,
+        redirects: 19,
+      },
+      daily: {
+        '2026-12-22': {
+          shorts: 4,
+          watched: 1,
+          aiOverview: 2,
+          aiSlop: 1,
+          ads: 30,
+          domains: 1,
+          redirects: 6,
+        },
+      },
+    };
+
+    await mem.set({
+      [LEGACY_SETTINGS_STORAGE_KEY]: v101Settings,
+      [LEGACY_STATS_STORAGE_KEY]: v101Stats,
+    });
+
+    const migrated = await migrateLegacyStorage(mem);
+    expect(migrated).toEqual({ migratedSettings: true, migratedStats: true });
+
+    const loadedSettings = await getSettings(mem);
+    const loadedStats = await getStats(mem);
+    expect(loadedSettings.stripTrackingParams).toBe(true);
+    expect(loadedSettings.aiSlop.enabled).toBe(true);
+    expect(loadedSettings.aiSlop.mode).toBe('badge');
+    expect(loadedSettings.adBlock.allowlistedSites).toEqual(['bank.example.com']);
+    expect(loadedSettings.antiRedirect.trustedSites).toEqual(['oauth.example.com']);
+    expect(loadedSettings.sites.youtube.hideShorts).toBe(false);
+    expect(loadedSettings.sites.youtube.blockedChannels).toEqual(['ClickbaitChannel']);
+    expect(loadedSettings.sites.google.blockedDomains).toEqual(['*://*.content-farm.example/*']);
+    expect(loadedStats.totals.ads).toBe(120);
+    expect(loadedStats.totals.redirects).toBe(19);
+    expect(loadedStats.daily['2026-12-22']?.ads).toBe(30);
+
+    const rawStore = mem.dump();
+    expect(rawStore[SETTINGS_STORAGE_KEY]).toBeDefined();
+    expect(rawStore[STATS_STORAGE_KEY]).toBeDefined();
+    expect(rawStore[LEGACY_SETTINGS_STORAGE_KEY]).toBeUndefined();
+    expect(rawStore[LEGACY_STATS_STORAGE_KEY]).toBeUndefined();
+  });
+
+  it('transparently migrates legacy keys when getSettings/getStats are called directly', async () => {
+    const mem = createMemoryStorage();
+    await mem.set({
+      [LEGACY_SETTINGS_STORAGE_KEY]: {
+        ...DEFAULT_SETTINGS,
+        adBlock: { ...DEFAULT_SETTINGS.adBlock, allowlistedSites: ['news.example'] },
+      },
+      [LEGACY_STATS_STORAGE_KEY]: {
+        totals: { ads: 42, redirects: 7 },
+        daily: {},
+      },
+    });
+
+    const settings = await getSettings(mem);
+    const stats = await getStats(mem);
+    expect(settings.adBlock.allowlistedSites).toEqual(['news.example']);
+    expect(stats.totals.ads).toBe(42);
+    expect(stats.totals.redirects).toBe(7);
+    expect(mem.dump()[LEGACY_SETTINGS_STORAGE_KEY]).toBeUndefined();
+    expect(mem.dump()[LEGACY_STATS_STORAGE_KEY]).toBeUndefined();
   });
 });
 

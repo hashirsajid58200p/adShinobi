@@ -5,7 +5,7 @@ import {
 } from '@/core/domEngine';
 import { scoreText } from '@/core/slopScorer';
 import { createEmptyCounts, isFilteringPaused, sumCounts } from '@/core/storage';
-import type { WebBroomSettings } from '@/core/types';
+import type { AdShinobiSettings } from '@/core/types';
 import { applySlopAction, clearSlopUiForTarget } from '@/ui/collapseStub';
 import type { AdapterCallbacks, AdapterScanResult, SiteAdapter } from './types';
 
@@ -45,7 +45,7 @@ export function createThreadsAdapter(callbacks: AdapterCallbacks = {}): SiteAdap
     // Dynamic DOM-only adapter
   };
 
-  const scan = (doc: Document, settings: WebBroomSettings): AdapterScanResult => {
+  const scan = (doc: Document, settings: AdShinobiSettings): AdapterScanResult => {
     const counts = createEmptyCounts();
     const th = settings.sites.threads;
 
@@ -140,7 +140,7 @@ export function createThreadsAdapter(callbacks: AdapterCallbacks = {}): SiteAdap
   return {
     site: 'threads',
     prepaintCss: '',
-    styleId: 'webbroom-prepaint-threads',
+    styleId: 'adshinobi-prepaint-threads',
     spaEvents: [],
     syncGates,
     scan,

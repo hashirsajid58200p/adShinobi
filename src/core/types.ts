@@ -208,7 +208,7 @@ export interface TumblrSettings {
   filterAiSlopPosts: boolean;
 }
 
-export interface WebBroomSettings {
+export interface AdShinobiSettings {
   schemaVersion: 4;
   globalEnabled: boolean;
   pause: PauseState;

@@ -25,7 +25,7 @@ describe('universalAdBlocker', () => {
     const blocked = blocker.scan(doc, settings);
 
     // Zero DOM fingerprint attributes leaked onto <html>
-    expect(doc.documentElement.getAttribute('data-webbroom-cosmetic')).toBeNull();
+    expect(doc.documentElement.getAttribute('data-adshinobi-cosmetic')).toBeNull();
     expect(doc.getElementById('top-adsense')?.style.display).toBe('none');
     expect(doc.getElementById('adsterra-frame')?.style.display).toBe('none');
     expect(doc.getElementById('sticky-bottom-ad')?.style.display).toBe('none');
@@ -40,7 +40,7 @@ describe('universalAdBlocker', () => {
     // Disabling AdBlocker cleanly restores hidden elements
     settings.adBlock.enabled = false;
     blocker.scan(doc, settings);
-    expect(doc.documentElement.getAttribute('data-webbroom-cosmetic')).toBeNull();
+    expect(doc.documentElement.getAttribute('data-adshinobi-cosmetic')).toBeNull();
     expect(doc.getElementById('top-adsense')?.style.display).not.toBe('none');
     expect(doc.getElementById('anti-adblock-wall')?.style.display).not.toBe('none');
   });
@@ -98,7 +98,7 @@ describe('universalAdBlocker', () => {
     const blocker = createUniversalAdBlocker();
     blocker.scan(doc, settings);
 
-    expect(doc.documentElement.getAttribute('data-webbroom-antiadblock')).toBeNull();
+    expect(doc.documentElement.getAttribute('data-adshinobi-antiadblock')).toBeNull();
     expect(doc.getElementById('fc-wall')?.style.display).toBe('none');
     expect(doc.getElementById('article-main')?.style.filter).toBe('none');
     expect(doc.body.style.overflow).toBe('auto');

@@ -1,4 +1,4 @@
-import type { CategoryCounts, WebBroomSettings, SiteId } from '@/core/types';
+import type { CategoryCounts, AdShinobiSettings, SiteId } from '@/core/types';
 
 export interface AdapterCallbacks {
   onAllowAuthor?: (author: string) => void;
@@ -20,8 +20,8 @@ export interface SiteAdapter {
   readonly prepaintCss: string;
   readonly styleId: string;
   readonly spaEvents: string[];
-  syncGates: (doc: Document, settings: WebBroomSettings) => void;
-  scan: (doc: Document, settings: WebBroomSettings) => AdapterScanResult;
+  syncGates: (doc: Document, settings: AdShinobiSettings) => void;
+  scan: (doc: Document, settings: AdShinobiSettings) => AdapterScanResult;
   reset: (doc: Document) => void;
-  handleNavigation?: (doc: Document, settings: WebBroomSettings) => void;
+  handleNavigation?: (doc: Document, settings: AdShinobiSettings) => void;
 }

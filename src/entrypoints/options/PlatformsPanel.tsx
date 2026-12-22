@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { ALL_PLATFORMS, PLATFORM_MAP } from '@/core/platformRegistry';
-import type { SiteId, WebBroomSettings } from '@/core/types';
+import type { SiteId, AdShinobiSettings } from '@/core/types';
 import { ArrowLeftIcon, ChevronRightIcon, PlatformIcon } from '@/ui/components/Icons';
 import { ToggleSwitch } from '@/ui/components/ToggleSwitch';
 
 interface PlatformsPanelProps {
-  settings: WebBroomSettings;
-  onPersist: (next: WebBroomSettings, notice?: string) => void;
+  settings: AdShinobiSettings;
+  onPersist: (next: AdShinobiSettings, notice?: string) => void;
 }
 
 export function PlatformsPanel({ settings, onPersist }: PlatformsPanelProps) {
@@ -66,6 +66,7 @@ export function PlatformsPanel({ settings, onPersist }: PlatformsPanelProps) {
             </div>
             <ToggleSwitch
               label=""
+              ariaLabel={`Enable cleaning on ${meta.label}`}
               checked={isEnabled}
               onChange={(v) => setPlatformEnabled(selectedPlatform, v)}
             />
@@ -863,7 +864,7 @@ export function PlatformsPanel({ settings, onPersist }: PlatformsPanelProps) {
       <div className="platforms-header">
         <div className="section-header section-header-mascot">
           <img
-            src="/icons/mascot-platforms.png"
+            src="/icons/mascot-shinobi.png"
             alt=""
             width={56}
             height={56}

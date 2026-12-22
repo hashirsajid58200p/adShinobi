@@ -1,4 +1,4 @@
-/* WebBroom local MV3 FuckAdBlock/BlockAdBlock noop shim */
+/* AdShinobi local MV3 FuckAdBlock/BlockAdBlock noop shim */
 (() => {
   class NoopAdBlockDetector {
     setOption() {

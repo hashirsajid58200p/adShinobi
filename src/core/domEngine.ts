@@ -41,14 +41,15 @@ export function injectEarlyStyle(
 
   const style = doc.createElement('style');
   style.id = styleId;
-  style.setAttribute('data-webbroom-ui', 'style');
+  style.setAttribute('data-adshinobi-ui', 'style');
+  registerInternalUiNode(style);
   style.textContent = cssText;
   (doc.head ?? doc.documentElement).appendChild(style);
   return style;
 }
 
 /**
- * Applies `data-webbroom-*` attributes on `<html>` to drive pre-paint CSS gates.
+ * Applies `data-adshinobi-*` attributes on `<html>` to drive pre-paint CSS gates.
  */
 export function applyRootGates(
   doc: Document,
@@ -77,7 +78,7 @@ const internalUiNodes = new WeakSet<Node>();
 
 /**
  * Registers an extension-created DOM node in an isolated-world WeakSet so observers
- * ignore it without requiring detectable `data-webbroom-*` attributes in the page DOM.
+ * ignore it without requiring detectable extension attributes in the page DOM.
  */
 export function registerInternalUiNode(node: Node): void {
   internalUiNodes.add(node);
@@ -85,6 +86,10 @@ export function registerInternalUiNode(node: Node): void {
 
 export function isElementHidden(el: HTMLElement): boolean {
   return hiddenElementMeta.has(el);
+}
+
+export function getHiddenCategory(el: HTMLElement): string | undefined {
+  return hiddenElementMeta.get(el)?.category;
 }
 
 export function hasHiddenAncestor(el: Element): boolean {
@@ -100,7 +105,7 @@ export function hasHiddenAncestor(el: Element): boolean {
 
 /**
  * Hides a container element cleanly without losing its previous inline display value
- * and without writing detectable `data-webbroom-*` attributes to the webpage DOM.
+ * and without writing detectable extension attributes to the webpage DOM.
  */
 export function hideElementCleanly(
   el: HTMLElement,
@@ -146,13 +151,13 @@ export function isInternalUiNode(node: Node): boolean {
   let curr: Element | null = el;
   while (curr) {
     if (internalUiNodes.has(curr)) return true;
-    if (curr.hasAttribute('data-webbroom-ui')) return true;
+    if (curr.hasAttribute('data-adshinobi-ui')) return true;
     curr = curr.parentElement;
   }
   return false;
 }
 
-function isPureWebBroomMutation(records: MutationRecord[]): boolean {
+function isPureInternalMutation(records: MutationRecord[]): boolean {
   for (const record of records) {
     if (record.type === 'childList') {
       for (const n of Array.from(record.addedNodes)) {
@@ -162,7 +167,7 @@ function isPureWebBroomMutation(records: MutationRecord[]): boolean {
         if (!isInternalUiNode(n)) return false;
       }
     } else if (record.type === 'attributes') {
-      if (record.attributeName?.startsWith('data-webbroom')) {
+      if (record.attributeName?.startsWith('data-adshinobi')) {
         continue;
       }
       if (!isInternalUiNode(record.target)) {
@@ -218,7 +223,7 @@ export function createDomObserver(
 
   const observer = new MutationObserver((records) => {
     if (disconnected) return;
-    if (isPureWebBroomMutation(records)) return;
+    if (isPureInternalMutation(records)) return;
     scheduleScan();
   });
 

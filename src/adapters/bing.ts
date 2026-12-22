@@ -1,18 +1,18 @@
 import { applyRootGates, hideElementCleanly, restoreElement } from '@/core/domEngine';
 import { createEmptyCounts, isFilteringPaused, sumCounts } from '@/core/storage';
-import type { WebBroomSettings } from '@/core/types';
+import type { AdShinobiSettings } from '@/core/types';
 import type { AdapterScanResult, SiteAdapter } from './types';
 
 export const BING_PREPAINT_CSS = `
-html[data-webbroom-bing-ai="1"] .b_ans:has([class*="gs_"], [id*="codex"], [class*="copilot"], cib-serp),
-html[data-webbroom-bing-ai="1"] #b_sydConvCont,
-html[data-webbroom-bing-ai="1"] .b_cs_ans {
+html[data-adshinobi-bing-ai="1"] .b_ans:has([class*="gs_"], [id*="codex"], [class*="copilot"], cib-serp),
+html[data-adshinobi-bing-ai="1"] #b_sydConvCont,
+html[data-adshinobi-bing-ai="1"] .b_cs_ans {
   display: none !important;
 }
-html[data-webbroom-bing-ads="1"] li.b_ad,
-html[data-webbroom-bing-ads="1"] .b_ad,
-html[data-webbroom-bing-ads="1"] .b_adTop,
-html[data-webbroom-bing-ads="1"] .b_adBottom {
+html[data-adshinobi-bing-ads="1"] li.b_ad,
+html[data-adshinobi-bing-ads="1"] .b_ad,
+html[data-adshinobi-bing-ads="1"] .b_adTop,
+html[data-adshinobi-bing-ads="1"] .b_adBottom {
   display: none !important;
 }
 `;
@@ -30,15 +30,15 @@ export function createBingAdapter(): SiteAdapter {
     hiddenElements.clear();
   };
 
-  const syncGates = (doc: Document, settings: WebBroomSettings) => {
+  const syncGates = (doc: Document, settings: AdShinobiSettings) => {
     const active = !isFilteringPaused(settings) && settings.sites.bing.enabled;
     applyRootGates(doc, {
-      'data-webbroom-bing-ai': active && settings.sites.bing.hideCopilotAi,
-      'data-webbroom-bing-ads': active && settings.sites.bing.hideSponsored,
+      'data-adshinobi-bing-ai': active && settings.sites.bing.hideCopilotAi,
+      'data-adshinobi-bing-ads': active && settings.sites.bing.hideSponsored,
     });
   };
 
-  const scan = (doc: Document, settings: WebBroomSettings): AdapterScanResult => {
+  const scan = (doc: Document, settings: AdShinobiSettings): AdapterScanResult => {
     syncGates(doc, settings);
     for (const el of hiddenElements) if (!el.isConnected) hiddenElements.delete(el);
 
@@ -100,7 +100,7 @@ export function createBingAdapter(): SiteAdapter {
   return {
     site: 'bing',
     prepaintCss: BING_PREPAINT_CSS,
-    styleId: 'webbroom-prepaint-bing',
+    styleId: 'adshinobi-prepaint-bing',
     spaEvents: [],
     syncGates,
     scan,

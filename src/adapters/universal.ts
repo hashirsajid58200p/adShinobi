@@ -1,5 +1,5 @@
 import { createEmptyCounts } from '@/core/storage';
-import type { WebBroomSettings } from '@/core/types';
+import type { AdShinobiSettings } from '@/core/types';
 import type { AdapterScanResult, SiteAdapter } from './types';
 
 /**
@@ -12,12 +12,12 @@ export function createUniversalAdapter(): SiteAdapter {
   return {
     site: null,
     prepaintCss: '',
-    styleId: 'webbroom-prepaint-universal',
+    styleId: 'adshinobi-prepaint-universal',
     spaEvents: [],
-    syncGates(_doc: Document, _settings: WebBroomSettings) {
+    syncGates(_doc: Document, _settings: AdShinobiSettings) {
       // Handled by UniversalAdBlocker + OverlayShield
     },
-    scan(_doc: Document, _settings: WebBroomSettings): AdapterScanResult {
+    scan(_doc: Document, _settings: AdShinobiSettings): AdapterScanResult {
       return {
         counts: createEmptyCounts(),
         total: 0,

@@ -4,17 +4,17 @@ import {
   restoreElement,
 } from '@/core/domEngine';
 import { createEmptyCounts, isFilteringPaused, sumCounts } from '@/core/storage';
-import type { WebBroomSettings } from '@/core/types';
+import type { AdShinobiSettings } from '@/core/types';
 import type { AdapterScanResult, SiteAdapter } from './types';
 
 export const FACEBOOK_PREPAINT_CSS = `
-html[data-webbroom-fb-reels="1"] [aria-label="Reels"],
-html[data-webbroom-fb-reels="1"] [data-webbroom-fb-reels-shelf] {
+html[data-adshinobi-fb-reels="1"] [aria-label="Reels"],
+html[data-adshinobi-fb-reels="1"] [data-adshinobi-fb-reels-shelf] {
   display: none !important;
 }
 
-html[data-webbroom-fb-stories="1"] [aria-label="Stories"],
-html[data-webbroom-fb-stories="1"] [data-pagelet="Stories"] {
+html[data-adshinobi-fb-stories="1"] [aria-label="Stories"],
+html[data-adshinobi-fb-stories="1"] [data-pagelet="Stories"] {
   display: none !important;
 }
 `;
@@ -44,15 +44,15 @@ export function createFacebookAdapter(): SiteAdapter {
     hiddenElements.clear();
   };
 
-  const syncGates = (doc: Document, settings: WebBroomSettings) => {
+  const syncGates = (doc: Document, settings: AdShinobiSettings) => {
     const active = !isFilteringPaused(settings) && settings.sites.facebook.enabled;
     applyRootGates(doc, {
-      'data-webbroom-fb-reels': active && settings.sites.facebook.hideReels,
-      'data-webbroom-fb-stories': active && settings.sites.facebook.hideStories,
+      'data-adshinobi-fb-reels': active && settings.sites.facebook.hideReels,
+      'data-adshinobi-fb-stories': active && settings.sites.facebook.hideStories,
     });
   };
 
-  const scan = (doc: Document, settings: WebBroomSettings): AdapterScanResult => {
+  const scan = (doc: Document, settings: AdShinobiSettings): AdapterScanResult => {
     syncGates(doc, settings);
     const counts = createEmptyCounts();
     const fb = settings.sites.facebook;
@@ -78,14 +78,14 @@ export function createFacebookAdapter(): SiteAdapter {
 
     // 2. Reels shelves & Reels nav links
     const reelsShelves = doc.querySelectorAll<HTMLElement>(
-      '[data-webbroom-fb-reels-shelf], [aria-label="Reels"], section, [data-pagelet^="FeedUnit"]',
+      '[data-adshinobi-fb-reels-shelf], [aria-label="Reels"], section, [data-pagelet^="FeedUnit"]',
     );
     const handledUnits = new Set<HTMLElement>();
 
     for (const unit of reelsShelves) {
       if (handledUnits.has(unit)) continue;
       const isReelsShelf =
-        unit.hasAttribute('data-webbroom-fb-reels-shelf') ||
+        unit.hasAttribute('data-adshinobi-fb-reels-shelf') ||
         unit.getAttribute('aria-label') === 'Reels' ||
         hasExactLeafText(unit, /^reels(?: and short videos)?$/i) ||
         unit.querySelector('a[href*="/reel/"]') !== null;
@@ -152,7 +152,7 @@ export function createFacebookAdapter(): SiteAdapter {
   return {
     site: 'facebook',
     prepaintCss: FACEBOOK_PREPAINT_CSS,
-    styleId: 'webbroom-prepaint-facebook',
+    styleId: 'adshinobi-prepaint-facebook',
     spaEvents: [],
     syncGates,
     scan,

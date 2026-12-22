@@ -1,4 +1,9 @@
-import { hideElementCleanly, isElementHidden, restoreElement } from '@/core/domEngine';
+import {
+  hideElementCleanly,
+  isElementHidden,
+  registerInternalUiNode,
+  restoreElement,
+} from '@/core/domEngine';
 import type { SlopActionMode } from '@/core/types';
 
 export interface SlopUiOptions {
@@ -166,6 +171,7 @@ function attachStyles(shadow: ShadowRoot): void {
 }
 
 const linkedUiMap = new WeakMap<HTMLElement, HTMLElement>();
+const slopStateMap = new WeakMap<HTMLElement, { mode: SlopActionMode; signature: string }>();
 
 export function clearSlopUiForTarget(target: HTMLElement): void {
   const existingUi = linkedUiMap.get(target);
@@ -174,7 +180,7 @@ export function clearSlopUiForTarget(target: HTMLElement): void {
     linkedUiMap.delete(target);
   }
   restoreElement(target);
-  delete target.dataset.webbroomSlopMode;
+  slopStateMap.delete(target);
 }
 
 export function getLinkedSlopUi(target: HTMLElement): HTMLElement | undefined {
@@ -187,10 +193,11 @@ function buildStubHost(
   target: HTMLElement,
 ): HTMLElement {
   const host = doc.createElement('div');
-  host.setAttribute('data-webbroom-ui', options.mode === 'badge' ? 'badge' : 'stub');
-  host.setAttribute('data-webbroom-for', options.signature);
+  host.setAttribute('data-adshinobi-ui', options.mode === 'badge' ? 'badge' : 'stub');
+  host.setAttribute('data-adshinobi-for', options.signature);
   host.setAttribute('role', 'region');
-  host.setAttribute('aria-label', `WebBroom filter notice: ${options.reason}`);
+  host.setAttribute('aria-label', `AdShinobi filter notice: ${options.reason}`);
+  registerInternalUiNode(host);
 
   const shadow = host.attachShadow({ mode: 'open', delegatesFocus: true });
   attachStyles(shadow);
@@ -205,7 +212,7 @@ function buildStubHost(
 
     const brand = doc.createElement('span');
     brand.className = 'brand';
-    brand.textContent = 'WebBroom';
+    brand.textContent = 'AdShinobi';
 
     const sep = doc.createElement('span');
     sep.className = 'sep';
@@ -251,7 +258,7 @@ function buildStubHost(
 
   const brand = doc.createElement('span');
   brand.className = 'brand';
-  brand.textContent = 'WebBroom';
+  brand.textContent = 'AdShinobi';
 
   const sep = doc.createElement('span');
   sep.className = 'sep';
@@ -312,10 +319,8 @@ export function applySlopAction(
   const existingUi = linkedUiMap.get(target);
 
   // Idempotent guard: already applied with same mode & signature
-  if (
-    target.dataset.webbroomSlopMode === options.mode &&
-    target.dataset.webbroomSignature === options.signature
-  ) {
+  const prevState = slopStateMap.get(target);
+  if (prevState?.mode === options.mode && prevState.signature === options.signature) {
     if (options.mode === 'hide' && isElementHidden(target)) {
       return;
     }
@@ -325,8 +330,7 @@ export function applySlopAction(
   }
 
   clearSlopUiForTarget(target);
-  target.dataset.webbroomSlopMode = options.mode;
-  target.dataset.webbroomSignature = options.signature;
+  slopStateMap.set(target, { mode: options.mode, signature: options.signature });
 
   if (options.mode === 'hide') {
     const container = options.hideContainer ?? target;

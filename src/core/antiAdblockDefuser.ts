@@ -26,7 +26,7 @@ const SHADOW_AD_ATTR_PATTERN =
  * Strictly preserves real video cards (carrying duration timestamps like `15:11`) and video players.
  */
 export function isShadowRootAdContent(shadow: ShadowRoot, host: Element): boolean {
-  if (host.hasAttribute('data-webbroom-ui') || host.closest('[data-webbroom-ui]')) {
+  if (host.hasAttribute('data-adshinobi-ui') || host.closest('[data-adshinobi-ui]')) {
     return false;
   }
   const hostTokens = `${host.id} ${typeof host.className === 'string' ? host.className : ''}`;

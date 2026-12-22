@@ -15,7 +15,7 @@ import type {
   SessionTabStatus,
   SiteId,
   StatsRecord,
-  WebBroomSettings,
+  AdShinobiSettings,
 } from '@/core/types';
 import { detectSiteFromUrl, extractCleanHostname } from '@/core/urlCleaner';
 import { BrandMark } from '@/ui/components/BrandMark';
@@ -46,7 +46,7 @@ function isSafeFaviconUrl(url: string | undefined): boolean {
 }
 
 export function App() {
-  const [settings, setSettings] = useState<WebBroomSettings>(DEFAULT_SETTINGS);
+  const [settings, setSettings] = useState<AdShinobiSettings>(DEFAULT_SETTINGS);
   const [stats, setStats] = useState<StatsRecord>(DEFAULT_STATS);
   const [activeSite, setActiveSite] = useState<SiteId | null>(null);
   const [activeHost, setActiveHost] = useState<string>('');
@@ -117,7 +117,7 @@ export function App() {
     };
   }, []);
 
-  const persist = useCallback(async (next: WebBroomSettings) => {
+  const persist = useCallback(async (next: AdShinobiSettings) => {
     setSettings(next);
     await saveSettings(next);
   }, []);
@@ -180,7 +180,7 @@ export function App() {
   };
 
   const handleCurrentSitePower = (enable: boolean) => {
-    const baseSettings: WebBroomSettings =
+    const baseSettings: AdShinobiSettings =
       enable && (!settings.adBlock.enabled || !settings.antiRedirect.enabled)
         ? {
             ...settings,
@@ -190,7 +190,7 @@ export function App() {
         : settings;
 
     if (activeSite) {
-      let next: WebBroomSettings = {
+      let next: AdShinobiSettings = {
         ...baseSettings,
         sites: {
           ...baseSettings.sites,

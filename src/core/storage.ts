@@ -1,15 +1,17 @@
 import { domainToMatchPattern } from './domainFilter';
 import type {
+  AdShinobiSettings,
   CategoryCounts,
-  WebBroomSettings,
   SensitivityLevel,
   SlopActionMode,
   StatCategory,
   StatsRecord,
 } from './types';
 
-export const SETTINGS_STORAGE_KEY = 'webbroom_settings';
-export const STATS_STORAGE_KEY = 'webbroom_stats';
+export const SETTINGS_STORAGE_KEY = 'adshinobi_settings';
+export const STATS_STORAGE_KEY = 'adshinobi_stats';
+export const LEGACY_SETTINGS_STORAGE_KEY = 'webbroom_settings';
+export const LEGACY_STATS_STORAGE_KEY = 'webbroom_stats';
 export const CURRENT_SCHEMA_VERSION = 4;
 
 export const ALL_STAT_CATEGORIES: readonly StatCategory[] = [
@@ -25,6 +27,7 @@ export const ALL_STAT_CATEGORIES: readonly StatCategory[] = [
 export interface KeyValueStorage {
   get(keys: string | string[]): Promise<Record<string, unknown>>;
   set(items: Record<string, unknown>): Promise<void>;
+  remove?: (keys: string | string[]) => Promise<void>;
 }
 
 export function createEmptyCounts(): CategoryCounts {
@@ -47,7 +50,7 @@ export function sumCounts(counts: CategoryCounts): number {
   return total;
 }
 
-export const DEFAULT_SETTINGS: WebBroomSettings = {
+export const DEFAULT_SETTINGS: AdShinobiSettings = {
   schemaVersion: CURRENT_SCHEMA_VERSION,
   globalEnabled: true,
   pause: {
@@ -291,9 +294,9 @@ export function isHostAllowlisted(
 }
 
 /**
- * Migrates any legacy v0/v1/v2/v3 or partial settings payload into a validated v4 WebBroomSettings object.
+ * Migrates any legacy v0/v1/v2/v3 or partial settings payload into a validated v4 AdShinobiSettings object.
  */
-export function migrateSettings(raw: unknown): WebBroomSettings {
+export function migrateSettings(raw: unknown): AdShinobiSettings {
   if (!isRecord(raw)) {
     return structuredClone(DEFAULT_SETTINGS);
   }
@@ -753,7 +756,7 @@ export function migrateSettings(raw: unknown): WebBroomSettings {
 }
 
 export function isFilteringPaused(
-  settings: WebBroomSettings,
+  settings: AdShinobiSettings,
   now: number = Date.now(),
 ): boolean {
   if (!settings.globalEnabled) return true;
@@ -773,30 +776,87 @@ export function resolveDefaultStorage(): KeyValueStorage {
   if (backend) {
     return backend;
   }
-  throw new Error('WebBroom storage backend is unavailable in this environment');
+  throw new Error('AdShinobi storage backend is unavailable in this environment');
+}
+
+/**
+ * Migrates saved settings and stats from WebBroom v1.0.x storage keys
+ * (`webbroom_settings`, `webbroom_stats`) into AdShinobi keys so upgrades lose nothing.
+ */
+export async function migrateLegacyStorage(
+  storage: KeyValueStorage = resolveDefaultStorage(),
+): Promise<{ migratedSettings: boolean; migratedStats: boolean }> {
+  const result = await storage.get([
+    SETTINGS_STORAGE_KEY,
+    LEGACY_SETTINGS_STORAGE_KEY,
+    STATS_STORAGE_KEY,
+    LEGACY_STATS_STORAGE_KEY,
+  ]);
+
+  let migratedSettings = false;
+  let migratedStats = false;
+  const toSet: Record<string, unknown> = {};
+  const toRemove: string[] = [];
+
+  if (
+    result[SETTINGS_STORAGE_KEY] === undefined &&
+    result[LEGACY_SETTINGS_STORAGE_KEY] !== undefined
+  ) {
+    toSet[SETTINGS_STORAGE_KEY] = migrateSettings(result[LEGACY_SETTINGS_STORAGE_KEY]);
+    toRemove.push(LEGACY_SETTINGS_STORAGE_KEY);
+    migratedSettings = true;
+  }
+
+  if (
+    result[STATS_STORAGE_KEY] === undefined &&
+    result[LEGACY_STATS_STORAGE_KEY] !== undefined
+  ) {
+    toSet[STATS_STORAGE_KEY] = normalizeStats(result[LEGACY_STATS_STORAGE_KEY]);
+    toRemove.push(LEGACY_STATS_STORAGE_KEY);
+    migratedStats = true;
+  }
+
+  if (Object.keys(toSet).length > 0) {
+    await storage.set(toSet);
+  }
+  if (toRemove.length > 0 && typeof storage.remove === 'function') {
+    await storage.remove(toRemove);
+  }
+
+  return { migratedSettings, migratedStats };
 }
 
 export async function getSettings(
   storage: KeyValueStorage = resolveDefaultStorage(),
-): Promise<WebBroomSettings> {
-  const result = await storage.get(SETTINGS_STORAGE_KEY);
-  const raw = result[SETTINGS_STORAGE_KEY];
-  return migrateSettings(raw);
+): Promise<AdShinobiSettings> {
+  const result = await storage.get([SETTINGS_STORAGE_KEY, LEGACY_SETTINGS_STORAGE_KEY]);
+  if (result[SETTINGS_STORAGE_KEY] !== undefined) {
+    return migrateSettings(result[SETTINGS_STORAGE_KEY]);
+  }
+  if (result[LEGACY_SETTINGS_STORAGE_KEY] !== undefined) {
+    const migrated = migrateSettings(result[LEGACY_SETTINGS_STORAGE_KEY]);
+    await storage.set({ [SETTINGS_STORAGE_KEY]: migrated });
+    if (typeof storage.remove === 'function') {
+      await storage.remove(LEGACY_SETTINGS_STORAGE_KEY);
+    }
+    return migrated;
+  }
+  return migrateSettings(undefined);
 }
 
 export async function saveSettings(
-  settings: WebBroomSettings,
+  settings: AdShinobiSettings,
   storage: KeyValueStorage = resolveDefaultStorage(),
-): Promise<WebBroomSettings> {
+): Promise<AdShinobiSettings> {
   const normalized = migrateSettings(settings);
   await storage.set({ [SETTINGS_STORAGE_KEY]: normalized });
   return normalized;
 }
 
 export async function updateSettings(
-  updater: (current: WebBroomSettings) => WebBroomSettings,
+  updater: (current: AdShinobiSettings) => AdShinobiSettings,
   storage: KeyValueStorage = resolveDefaultStorage(),
-): Promise<WebBroomSettings> {
+): Promise<AdShinobiSettings> {
   const current = await getSettings(storage);
   const next = updater(current);
   return saveSettings(next, storage);
@@ -806,7 +866,7 @@ export async function addToAllowlist(
   kind: 'authors' | 'channels' | 'domains',
   entry: string,
   storage: KeyValueStorage = resolveDefaultStorage(),
-): Promise<WebBroomSettings> {
+): Promise<AdShinobiSettings> {
   const clean = entry.trim().toLowerCase();
   if (!clean) return getSettings(storage);
 
@@ -826,7 +886,7 @@ export async function addToAllowlist(
 export async function addTrustedRedirectSite(
   hostname: string,
   storage: KeyValueStorage = resolveDefaultStorage(),
-): Promise<WebBroomSettings> {
+): Promise<AdShinobiSettings> {
   const clean = normalizeHostname(hostname);
   if (!clean) return getSettings(storage);
 
@@ -843,10 +903,10 @@ export async function addTrustedRedirectSite(
 }
 
 export function setHostProtectionEnabled(
-  settings: WebBroomSettings,
+  settings: AdShinobiSettings,
   hostname: string,
   enabled: boolean,
-): WebBroomSettings {
+): AdShinobiSettings {
   const clean = normalizeHostname(hostname);
   if (!clean) return settings;
 
@@ -874,7 +934,7 @@ export function setHostProtectionEnabled(
 export async function addBlockedDomain(
   hostnameOrRule: string,
   storage: KeyValueStorage = resolveDefaultStorage(),
-): Promise<WebBroomSettings> {
+): Promise<AdShinobiSettings> {
   const trimmed = hostnameOrRule.trim();
   if (!trimmed) return getSettings(storage);
 
@@ -902,7 +962,7 @@ export async function addBlockedDomain(
 export async function addBlockedChannel(
   channelNameOrHandle: string,
   storage: KeyValueStorage = resolveDefaultStorage(),
-): Promise<WebBroomSettings> {
+): Promise<AdShinobiSettings> {
   const clean = channelNameOrHandle.trim();
   if (!clean) return getSettings(storage);
 
@@ -923,11 +983,11 @@ export async function addBlockedChannel(
   }, storage);
 }
 
-export function exportSettingsJson(settings: WebBroomSettings): string {
+export function exportSettingsJson(settings: AdShinobiSettings): string {
   return JSON.stringify(migrateSettings(settings), null, 2);
 }
 
-export function importSettingsJson(jsonText: string): WebBroomSettings {
+export function importSettingsJson(jsonText: string): AdShinobiSettings {
   let parsed: unknown;
   try {
     parsed = JSON.parse(jsonText);
@@ -978,8 +1038,19 @@ export function normalizeStats(raw: unknown): StatsRecord {
 export async function getStats(
   storage: KeyValueStorage = resolveDefaultStorage(),
 ): Promise<StatsRecord> {
-  const result = await storage.get(STATS_STORAGE_KEY);
-  return normalizeStats(result[STATS_STORAGE_KEY]);
+  const result = await storage.get([STATS_STORAGE_KEY, LEGACY_STATS_STORAGE_KEY]);
+  if (result[STATS_STORAGE_KEY] !== undefined) {
+    return normalizeStats(result[STATS_STORAGE_KEY]);
+  }
+  if (result[LEGACY_STATS_STORAGE_KEY] !== undefined) {
+    const migrated = normalizeStats(result[LEGACY_STATS_STORAGE_KEY]);
+    await storage.set({ [STATS_STORAGE_KEY]: migrated });
+    if (typeof storage.remove === 'function') {
+      await storage.remove(LEGACY_STATS_STORAGE_KEY);
+    }
+    return migrated;
+  }
+  return normalizeStats(undefined);
 }
 
 export async function recordBlockedEvents(

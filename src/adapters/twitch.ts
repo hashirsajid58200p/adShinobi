@@ -4,20 +4,20 @@ import {
   restoreElement,
 } from '@/core/domEngine';
 import { createEmptyCounts, isFilteringPaused, sumCounts } from '@/core/storage';
-import type { WebBroomSettings } from '@/core/types';
+import type { AdShinobiSettings } from '@/core/types';
 import type { AdapterScanResult, SiteAdapter } from './types';
 
 export const TWITCH_PREPAINT_CSS = `
-html[data-webbroom-tw-ads="1"] [data-a-target="video-ad-banner"],
-html[data-webbroom-tw-ads="1"] .stream-display-ad__container,
-html[data-webbroom-tw-ads="1"] .channel-leaderboard,
-html[data-webbroom-tw-ads="1"] [data-test-selector="ad-banner-default-text"],
-html[data-webbroom-tw-ads="1"] .prime-offers__pill {
+html[data-adshinobi-tw-ads="1"] [data-a-target="video-ad-banner"],
+html[data-adshinobi-tw-ads="1"] .stream-display-ad__container,
+html[data-adshinobi-tw-ads="1"] .channel-leaderboard,
+html[data-adshinobi-tw-ads="1"] [data-test-selector="ad-banner-default-text"],
+html[data-adshinobi-tw-ads="1"] .prime-offers__pill {
   display: none !important;
 }
 
-html[data-webbroom-tw-sidebar="1"] [aria-label="Recommended Channels"],
-html[data-webbroom-tw-sidebar="1"] [data-a-target="side-nav-recommended-section"] {
+html[data-adshinobi-tw-sidebar="1"] [aria-label="Recommended Channels"],
+html[data-adshinobi-tw-sidebar="1"] [data-a-target="side-nav-recommended-section"] {
   display: none !important;
 }
 `;
@@ -47,15 +47,15 @@ export function createTwitchAdapter(): SiteAdapter {
     hiddenElements.clear();
   };
 
-  const syncGates = (doc: Document, settings: WebBroomSettings) => {
+  const syncGates = (doc: Document, settings: AdShinobiSettings) => {
     const active = !isFilteringPaused(settings) && settings.sites.twitch.enabled;
     applyRootGates(doc, {
-      'data-webbroom-tw-ads': active && settings.sites.twitch.hideAdBanners,
-      'data-webbroom-tw-sidebar': active && settings.sites.twitch.hideSidebarClutter,
+      'data-adshinobi-tw-ads': active && settings.sites.twitch.hideAdBanners,
+      'data-adshinobi-tw-sidebar': active && settings.sites.twitch.hideSidebarClutter,
     });
   };
 
-  const scan = (doc: Document, settings: WebBroomSettings): AdapterScanResult => {
+  const scan = (doc: Document, settings: AdShinobiSettings): AdapterScanResult => {
     syncGates(doc, settings);
     const counts = createEmptyCounts();
     const tw = settings.sites.twitch;
@@ -114,7 +114,7 @@ export function createTwitchAdapter(): SiteAdapter {
   return {
     site: 'twitch',
     prepaintCss: TWITCH_PREPAINT_CSS,
-    styleId: 'webbroom-prepaint-twitch',
+    styleId: 'adshinobi-prepaint-twitch',
     spaEvents: [],
     syncGates,
     scan,

@@ -6,20 +6,20 @@ import {
 } from '@/core/domEngine';
 import { scoreText } from '@/core/slopScorer';
 import { createEmptyCounts, isFilteringPaused } from '@/core/storage';
-import type { WebBroomSettings } from '@/core/types';
+import type { AdShinobiSettings } from '@/core/types';
 import { applySlopAction, clearSlopUiForTarget } from '@/ui/collapseStub';
 import type { AdapterCallbacks, AdapterScanResult, SiteAdapter } from './types';
 
 export const X_PREPAINT_CSS = `
-html[data-webbroom-x-wtf="1"] aside[aria-label="Who to follow"],
-html[data-webbroom-x-wtf="1"] [aria-label="Who to follow"] {
+html[data-adshinobi-x-wtf="1"] aside[aria-label="Who to follow"],
+html[data-adshinobi-x-wtf="1"] [aria-label="Who to follow"] {
   display: none !important;
 }
 
-html[data-webbroom-x-trending="1"] [aria-label="Timeline: Trending now"],
-html[data-webbroom-x-trending="1"] [aria-label*="What’s happening"],
-html[data-webbroom-x-trending="1"] [aria-label*="What's happening"],
-html[data-webbroom-x-trending="1"] [aria-label*="Today's News"] {
+html[data-adshinobi-x-trending="1"] [aria-label="Timeline: Trending now"],
+html[data-adshinobi-x-trending="1"] [aria-label*="What’s happening"],
+html[data-adshinobi-x-trending="1"] [aria-label*="What's happening"],
+html[data-adshinobi-x-trending="1"] [aria-label*="Today's News"] {
   display: none !important;
 }
 `;
@@ -78,6 +78,7 @@ export function createXAdapter(callbacks: AdapterCallbacks = {}): SiteAdapter {
   const revealedSignatures = new Set<string>();
   const hiddenElements = new Set<HTMLElement>();
   const slopTargets = new Set<HTMLElement>();
+  const tweetSignatures = new WeakMap<HTMLElement, string>();
 
   const trackHide = (el: HTMLElement, reason: string, category: string) => {
     hideElementCleanly(el, reason, category);
@@ -96,15 +97,15 @@ export function createXAdapter(callbacks: AdapterCallbacks = {}): SiteAdapter {
     slopTargets.clear();
   };
 
-  const syncGates = (doc: Document, settings: WebBroomSettings) => {
+  const syncGates = (doc: Document, settings: AdShinobiSettings) => {
     const active = !isFilteringPaused(settings) && settings.sites.x.enabled;
     applyRootGates(doc, {
-      'data-webbroom-x-wtf': active && settings.sites.x.hideWhoToFollow,
-      'data-webbroom-x-trending': active && settings.sites.x.hideWhatsHappening,
+      'data-adshinobi-x-wtf': active && settings.sites.x.hideWhoToFollow,
+      'data-adshinobi-x-trending': active && settings.sites.x.hideWhatsHappening,
     });
   };
 
-  const scan = (doc: Document, settings: WebBroomSettings): AdapterScanResult => {
+  const scan = (doc: Document, settings: AdShinobiSettings): AdapterScanResult => {
     syncGates(doc, settings);
     const counts = createEmptyCounts();
     const x = settings.sites.x;
@@ -150,7 +151,8 @@ export function createXAdapter(callbacks: AdapterCallbacks = {}): SiteAdapter {
       const signature = `x-${fastTextHash(`${tweetUrl}|${normHandle}|${text}`)}`;
 
       // CRITICAL: Detect virtualized DOM recycling and clear stale state before re-evaluating
-      if (article.dataset.webbroomSignature && article.dataset.webbroomSignature !== signature) {
+      const prevSig = tweetSignatures.get(article);
+      if (prevSig && prevSig !== signature) {
         clearSlopUiForTarget(article);
         slopTargets.delete(article);
         if (cell && hiddenElements.has(cell)) {
@@ -162,7 +164,7 @@ export function createXAdapter(callbacks: AdapterCallbacks = {}): SiteAdapter {
           hiddenElements.delete(article);
         }
       }
-      article.dataset.webbroomSignature = signature;
+      tweetSignatures.set(article, signature);
 
       // Promoted / Ad tweets
       if (isPromotedTweet(article)) {
@@ -253,7 +255,7 @@ export function createXAdapter(callbacks: AdapterCallbacks = {}): SiteAdapter {
   return {
     site: 'x',
     prepaintCss: X_PREPAINT_CSS,
-    styleId: 'webbroom-prepaint-x',
+    styleId: 'adshinobi-prepaint-x',
     spaEvents: [],
     syncGates,
     scan,

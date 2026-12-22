@@ -4,14 +4,14 @@ import {
   restoreElement,
 } from '@/core/domEngine';
 import { createEmptyCounts, isFilteringPaused, sumCounts } from '@/core/storage';
-import type { WebBroomSettings } from '@/core/types';
+import type { AdShinobiSettings } from '@/core/types';
 import type { AdapterScanResult, SiteAdapter } from './types';
 
 export const TIKTOK_PREPAINT_CSS = `
-html[data-webbroom-tt-nags="1"] [data-e2e="bottom-get-app-btn"],
-html[data-webbroom-tt-nags="1"] [data-e2e="top-dm-promo"],
-html[data-webbroom-tt-nags="1"] [class*="DivPromotionBanner"],
-html[data-webbroom-tt-nags="1"] [class*="DivGetAppBanner"] {
+html[data-adshinobi-tt-nags="1"] [data-e2e="bottom-get-app-btn"],
+html[data-adshinobi-tt-nags="1"] [data-e2e="top-dm-promo"],
+html[data-adshinobi-tt-nags="1"] [class*="DivPromotionBanner"],
+html[data-adshinobi-tt-nags="1"] [class*="DivGetAppBanner"] {
   display: none !important;
 }
 `;
@@ -41,14 +41,14 @@ export function createTikTokAdapter(): SiteAdapter {
     hiddenElements.clear();
   };
 
-  const syncGates = (doc: Document, settings: WebBroomSettings) => {
+  const syncGates = (doc: Document, settings: AdShinobiSettings) => {
     const active = !isFilteringPaused(settings) && settings.sites.tiktok.enabled;
     applyRootGates(doc, {
-      'data-webbroom-tt-nags': active && settings.sites.tiktok.hidePromoNags,
+      'data-adshinobi-tt-nags': active && settings.sites.tiktok.hidePromoNags,
     });
   };
 
-  const scan = (doc: Document, settings: WebBroomSettings): AdapterScanResult => {
+  const scan = (doc: Document, settings: AdShinobiSettings): AdapterScanResult => {
     syncGates(doc, settings);
     const counts = createEmptyCounts();
     const tt = settings.sites.tiktok;
@@ -107,7 +107,7 @@ export function createTikTokAdapter(): SiteAdapter {
   return {
     site: 'tiktok',
     prepaintCss: TIKTOK_PREPAINT_CSS,
-    styleId: 'webbroom-prepaint-tiktok',
+    styleId: 'adshinobi-prepaint-tiktok',
     spaEvents: [],
     syncGates,
     scan,

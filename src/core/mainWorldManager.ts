@@ -1,6 +1,6 @@
 import { DOMAIN_SCRIPTLETS } from '@/generated/domainScriptlets';
 import { isFilteringPaused, isHostAllowlisted, normalizeHostname } from './storage';
-import type { WebBroomSettings } from './types';
+import type { AdShinobiSettings } from './types';
 
 export const MAIN_SCRIPT_REDIRECT_GUARD = 'wb-main-redirect-guard';
 export const MAIN_SCRIPT_ANTI_ADBLOCK = 'wb-main-anti-adblock';
@@ -84,7 +84,7 @@ export function buildExcludeMatches(hosts: readonly string[]): string[] {
  * can never tamper with protection flags.
  */
 export function buildMainWorldRegistrations(
-  settings: WebBroomSettings,
+  settings: AdShinobiSettings,
 ): MainWorldScriptSpec[] {
   if (isFilteringPaused(settings)) {
     return [];
@@ -162,7 +162,7 @@ let syncChain: Promise<void> = Promise.resolve();
  * Serializes `scripting.unregisterContentScripts` + `scripting.registerContentScripts`
  * so rapid settings toggles never collide on script IDs.
  */
-export function syncMainWorldScripts(settings: WebBroomSettings): Promise<void> {
+export function syncMainWorldScripts(settings: AdShinobiSettings): Promise<void> {
   const run = syncChain.then(
     () => performSyncMainWorldScripts(settings),
     () => performSyncMainWorldScripts(settings),
@@ -174,7 +174,7 @@ export function syncMainWorldScripts(settings: WebBroomSettings): Promise<void> 
   return run;
 }
 
-async function performSyncMainWorldScripts(settings: WebBroomSettings): Promise<void> {
+async function performSyncMainWorldScripts(settings: AdShinobiSettings): Promise<void> {
   const scripting = browser.scripting;
   if (!scripting?.registerContentScripts || !scripting?.unregisterContentScripts) {
     return;

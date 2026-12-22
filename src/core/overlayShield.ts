@@ -14,7 +14,7 @@ import {
   migrateSettings,
   SETTINGS_STORAGE_KEY,
 } from './storage';
-import type { WebBroomSettings, RuntimeMessage } from './types';
+import type { AdShinobiSettings, RuntimeMessage } from './types';
 
 const TOAST_CSS = `
 :host {
@@ -274,7 +274,7 @@ function showBlockedToast(
   const text = doc.createElement('span');
   text.className = 'text';
   const strong = doc.createElement('strong');
-  strong.textContent = 'WebBroom';
+  strong.textContent = 'AdShinobi';
   text.append(strong, ` blocked redirect to ${targetHost}`);
 
   const allowOnceBtn = doc.createElement('button');
@@ -315,7 +315,7 @@ export function mountOverlayAndRedirectShield(): void {
   if (g[SHIELD_MOUNTED_FLAG]) return;
   g[SHIELD_MOUNTED_FLAG] = true;
 
-  let currentSettings: WebBroomSettings = structuredClone(DEFAULT_SETTINGS);
+  let currentSettings: AdShinobiSettings = structuredClone(DEFAULT_SETTINGS);
 
   const isTrustedOrAllowlisted = (): boolean =>
     isSiteTrusted(window.location.href, currentSettings.antiRedirect.trustedSites) ||
@@ -527,7 +527,7 @@ export function mountOverlayAndRedirectShield(): void {
               enqueueSubtree(added);
             }
           } else if (rec.type === 'attributes' && rec.target instanceof HTMLElement) {
-            if (rec.attributeName?.startsWith('data-webbroom')) continue;
+            if (rec.attributeName?.startsWith('data-adshinobi')) continue;
             if (isInternalUiNode(rec.target)) continue;
             if (OVERLAY_CANDIDATE_TAGS.has(rec.target.tagName)) {
               pendingOverlayNodes.add(rec.target);

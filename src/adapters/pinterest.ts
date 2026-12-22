@@ -6,13 +6,13 @@ import {
 } from '@/core/domEngine';
 import { scoreText } from '@/core/slopScorer';
 import { createEmptyCounts, isFilteringPaused, sumCounts } from '@/core/storage';
-import type { WebBroomSettings } from '@/core/types';
+import type { AdShinobiSettings } from '@/core/types';
 import { applySlopAction, clearSlopUiForTarget } from '@/ui/collapseStub';
 import type { AdapterCallbacks, AdapterScanResult, SiteAdapter } from './types';
 
 export const PINTEREST_PREPAINT_CSS = `
-html[data-webbroom-pin-ads="1"] [data-test-id="pin-promoted"],
-html[data-webbroom-pin-ads="1"] [data-test-id="promoted-pin-badge"] {
+html[data-adshinobi-pin-ads="1"] [data-test-id="pin-promoted"],
+html[data-adshinobi-pin-ads="1"] [data-test-id="promoted-pin-badge"] {
   display: none !important;
 }
 `;
@@ -49,14 +49,14 @@ export function createPinterestAdapter(callbacks: AdapterCallbacks = {}): SiteAd
     slopTargets.clear();
   };
 
-  const syncGates = (doc: Document, settings: WebBroomSettings) => {
+  const syncGates = (doc: Document, settings: AdShinobiSettings) => {
     const active = !isFilteringPaused(settings) && settings.sites.pinterest.enabled;
     applyRootGates(doc, {
-      'data-webbroom-pin-ads': active && settings.sites.pinterest.hidePromoted,
+      'data-adshinobi-pin-ads': active && settings.sites.pinterest.hidePromoted,
     });
   };
 
-  const scan = (doc: Document, settings: WebBroomSettings): AdapterScanResult => {
+  const scan = (doc: Document, settings: AdShinobiSettings): AdapterScanResult => {
     syncGates(doc, settings);
     const counts = createEmptyCounts();
     const pin = settings.sites.pinterest;
@@ -144,7 +144,7 @@ export function createPinterestAdapter(callbacks: AdapterCallbacks = {}): SiteAd
   return {
     site: 'pinterest',
     prepaintCss: PINTEREST_PREPAINT_CSS,
-    styleId: 'webbroom-prepaint-pinterest',
+    styleId: 'adshinobi-prepaint-pinterest',
     spaEvents: [],
     syncGates,
     scan,

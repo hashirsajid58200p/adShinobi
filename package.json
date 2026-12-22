@@ -1,9 +1,9 @@
 {
-  "name": "webbroom",
-  "version": "1.0.1",
+  "name": "adshinobi",
+  "version": "2.0.0",
   "private": true,
   "license": "GPL-3.0-only",
-  "description": "WebBroom — 100% local-first universal AdBlocker, all-platform Social Feed Cleaner, and optional AI Slop Remover.",
+  "description": "AdShinobi — 100% local-first Manifest V3 stealth ad & popup blocker with optional AI slop filtering.",
   "repository": {
     "type": "git",
     "url": "https://github.com/hashirsajid58200p/webbroom.git"

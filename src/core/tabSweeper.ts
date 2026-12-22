@@ -1,6 +1,6 @@
 import { isKnownClickunderUrl, isSiteTrusted } from './redirectGuard';
 import { isFilteringPaused, isHostAllowlisted } from './storage';
-import type { WebBroomSettings } from './types';
+import type { AdShinobiSettings } from './types';
 
 export interface ChildTabEvalInput {
   openerTabId?: number;
@@ -9,7 +9,7 @@ export interface ChildTabEvalInput {
   pendingUrl?: string;
   status?: string;
   elapsedMs: number;
-  settings: WebBroomSettings;
+  settings: AdShinobiSettings;
 }
 
 export interface ChildTabSweepDecision {
@@ -81,7 +81,7 @@ interface TrackedChildTab {
 }
 
 export interface TabSweeperCallbacks {
-  getSettings: () => Promise<WebBroomSettings>;
+  getSettings: () => Promise<AdShinobiSettings>;
   onSweptTab: (openerTabId: number, openerUrl: string, reason: string) => Promise<void>;
 }
 

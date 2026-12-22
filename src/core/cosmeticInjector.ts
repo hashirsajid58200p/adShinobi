@@ -1,12 +1,12 @@
 import { isFilteringPaused, isHostAllowlisted, normalizeHostname } from './storage';
-import type { WebBroomSettings } from './types';
+import type { AdShinobiSettings } from './types';
 
 type DomainCosmeticMap = Record<string, string[]>;
 
 /**
  * Compact, bait-safe universal selectors for common third-party ad slots.
  * Injected via `chrome.scripting.insertCSS` (`origin: 'USER'`) — never as a detectable
- * `<style id="webbroom-...">` element in the webpage DOM.
+ * `<style id="adshinobi-...">` element in the webpage DOM.
  */
 const UNIVERSAL_USER_CSS = [
   'ins.adsbygoogle:has(iframe, img, a, div, ins)',
@@ -132,7 +132,7 @@ export async function injectCosmeticCssForFrame(
   tabId: number,
   frameId: number,
   url: string,
-  settings: WebBroomSettings,
+  settings: AdShinobiSettings,
 ): Promise<boolean> {
   if (!browser.scripting?.insertCSS) return false;
   if (

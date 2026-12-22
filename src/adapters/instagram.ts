@@ -4,14 +4,14 @@ import {
   restoreElement,
 } from '@/core/domEngine';
 import { createEmptyCounts, isFilteringPaused, sumCounts } from '@/core/storage';
-import type { WebBroomSettings } from '@/core/types';
+import type { AdShinobiSettings } from '@/core/types';
 import { getInstagramReelsRedirectUrl } from '@/core/urlCleaner';
 import type { AdapterCallbacks, AdapterScanResult, SiteAdapter } from './types';
 
 export const INSTAGRAM_PREPAINT_CSS = `
-html[data-webbroom-ig-reels="1"] nav a[href="/reels/"],
-html[data-webbroom-ig-reels="1"] a[href="/reels/"],
-html[data-webbroom-ig-reels="1"] [data-webbroom-ig-reels-shelf] {
+html[data-adshinobi-ig-reels="1"] nav a[href="/reels/"],
+html[data-adshinobi-ig-reels="1"] a[href="/reels/"],
+html[data-adshinobi-ig-reels="1"] [data-adshinobi-ig-reels-shelf] {
   display: none !important;
 }
 `;
@@ -41,14 +41,14 @@ export function createInstagramAdapter(callbacks: AdapterCallbacks = {}): SiteAd
     hiddenElements.clear();
   };
 
-  const syncGates = (doc: Document, settings: WebBroomSettings) => {
+  const syncGates = (doc: Document, settings: AdShinobiSettings) => {
     const active = !isFilteringPaused(settings) && settings.sites.instagram.enabled;
     applyRootGates(doc, {
-      'data-webbroom-ig-reels': active && settings.sites.instagram.hideReels,
+      'data-adshinobi-ig-reels': active && settings.sites.instagram.hideReels,
     });
   };
 
-  const handleNavigation = (doc: Document, settings: WebBroomSettings) => {
+  const handleNavigation = (doc: Document, settings: AdShinobiSettings) => {
     syncGates(doc, settings);
     const active = !isFilteringPaused(settings) && settings.sites.instagram.enabled;
     if (!active || !settings.sites.instagram.redirectReels) return;
@@ -60,7 +60,7 @@ export function createInstagramAdapter(callbacks: AdapterCallbacks = {}): SiteAd
     }
   };
 
-  const scan = (doc: Document, settings: WebBroomSettings): AdapterScanResult => {
+  const scan = (doc: Document, settings: AdShinobiSettings): AdapterScanResult => {
     syncGates(doc, settings);
     const counts = createEmptyCounts();
     const ig = settings.sites.instagram;
@@ -82,10 +82,10 @@ export function createInstagramAdapter(callbacks: AdapterCallbacks = {}): SiteAd
 
     // 1. Reels navigation links & Reels shelves
     const reelNavLinks = doc.querySelectorAll<HTMLElement>(
-      'nav a[href="/reels/"], a[href="/reels/"], [data-webbroom-ig-reels-shelf]',
+      'nav a[href="/reels/"], a[href="/reels/"], [data-adshinobi-ig-reels-shelf]',
     );
     for (const node of reelNavLinks) {
-      const container = node.closest<HTMLElement>('li, [data-webbroom-ig-reels-shelf]') ?? node;
+      const container = node.closest<HTMLElement>('li, [data-adshinobi-ig-reels-shelf]') ?? node;
       if (ig.hideReels) {
         trackHide(container, 'Instagram Reels', 'shorts');
         counts.shorts++;
@@ -133,7 +133,7 @@ export function createInstagramAdapter(callbacks: AdapterCallbacks = {}): SiteAd
   return {
     site: 'instagram',
     prepaintCss: INSTAGRAM_PREPAINT_CSS,
-    styleId: 'webbroom-prepaint-instagram',
+    styleId: 'adshinobi-prepaint-instagram',
     spaEvents: [],
     syncGates,
     scan,

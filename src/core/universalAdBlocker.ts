@@ -19,9 +19,9 @@ import {
 } from './domEngine';
 import { isSameSiteOrigin } from './redirectGuard';
 import { isFilteringPaused, isHostAllowlisted } from './storage';
-import type { WebBroomSettings } from './types';
+import type { AdShinobiSettings } from './types';
 
-export const UNIVERSAL_COSMETIC_STYLE_ID = 'webbroom-universal-cosmetic';
+export const UNIVERSAL_COSMETIC_STYLE_ID = 'adshinobi-universal-cosmetic';
 
 /**
  * Zero-FOUS universal cosmetic CSS rules active on every site when AdBlocker is enabled.
@@ -29,102 +29,102 @@ export const UNIVERSAL_COSMETIC_STYLE_ID = 'webbroom-universal-cosmetic';
  * keep `display: block` and `offsetHeight > 0` (preventing anti-adblock detection!).
  */
 export const UNIVERSAL_COSMETIC_CSS = `
-html[data-webbroom-cosmetic="1"] ins.adsbygoogle:has(iframe, img, a, div, ins),
-html[data-webbroom-cosmetic="1"] [id^="div-gpt-ad"]:has(iframe, img, a, div),
-html[data-webbroom-cosmetic="1"] [id^="google_ads_iframe"],
-html[data-webbroom-cosmetic="1"] [data-ad-slot]:has(iframe, img, a, div),
-html[data-webbroom-cosmetic="1"] [data-ad-client]:has(iframe, img, a, div),
-html[data-webbroom-cosmetic="1"] [data-ad-unit]:has(iframe, img, a, div),
-html[data-webbroom-cosmetic="1"] [id*="taboola-"],
-html[data-webbroom-cosmetic="1"] .OUTBRAIN,
-html[data-webbroom-cosmetic="1"] [data-widget-id*="outbrain"],
-html[data-webbroom-cosmetic="1"] [id*="mgid-"],
-html[data-webbroom-cosmetic="1"] .ad-banner:has(iframe, img, a, video, canvas, div),
-html[data-webbroom-cosmetic="1"] .ad-container:has(iframe, img, a, video, canvas, div),
-html[data-webbroom-cosmetic="1"] .adContainer:has(iframe, img, a, video, canvas, div),
-html[data-webbroom-cosmetic="1"] .ad-box:has(iframe, img, a, video, canvas, div),
-html[data-webbroom-cosmetic="1"] .adBox:has(iframe, img, a, video, canvas, div),
-html[data-webbroom-cosmetic="1"] .adsBox:has(iframe, img, a, video, canvas, div),
-html[data-webbroom-cosmetic="1"] .ad-slot:has(iframe, img, a, video, canvas, div),
-html[data-webbroom-cosmetic="1"] .adSlot:has(iframe, img, a, video, canvas, div),
-html[data-webbroom-cosmetic="1"] .ad-unit:has(iframe, img, a, video, canvas, div),
-html[data-webbroom-cosmetic="1"] .adUnit:has(iframe, img, a, video, canvas, div),
-html[data-webbroom-cosmetic="1"] .ad-zone:has(iframe, img, a, video, canvas, div),
-html[data-webbroom-cosmetic="1"] .adZone:has(iframe, img, a, video, canvas, div),
-html[data-webbroom-cosmetic="1"] .ad-link,
-html[data-webbroom-cosmetic="1"] [data-ad-zone],
-html[data-webbroom-cosmetic="1"] [data-zone-id],
-html[data-webbroom-cosmetic="1"] [data-size="300x250"]:has(iframe, img, a, video, canvas, div),
-html[data-webbroom-cosmetic="1"] [data-size="728x90"]:has(iframe, img, a, video, canvas, div),
-html[data-webbroom-cosmetic="1"] [data-size="970x90"]:has(iframe, img, a, video, canvas, div),
-html[data-webbroom-cosmetic="1"] [data-size="300x600"]:has(iframe, img, a, video, canvas, div),
-html[data-webbroom-cosmetic="1"] [data-size="160x600"]:has(iframe, img, a, video, canvas, div),
-html[data-webbroom-cosmetic="1"] [id*="300x250"]:has(iframe, img, a, video, canvas, div),
-html[data-webbroom-cosmetic="1"] [id*="728x90"]:has(iframe, img, a, video, canvas, div),
-html[data-webbroom-cosmetic="1"] .underplayerAd,
-html[data-webbroom-cosmetic="1"] [class*="underPlayer"]:has(iframe, img, a, video),
-html[data-webbroom-cosmetic="1"] [id*="underPlayer"]:has(iframe, img, a, video),
-html[data-webbroom-cosmetic="1"] .sidebarAds,
-html[data-webbroom-cosmetic="1"] .sideAds,
-html[data-webbroom-cosmetic="1"] .watchpageAd,
-html[data-webbroom-cosmetic="1"] .middleAdContainer,
-html[data-webbroom-cosmetic="1"] .emptyBlockSpace,
-html[data-webbroom-cosmetic="1"] .js_promoItem,
-html[data-webbroom-cosmetic="1"] .adsRemoveButtonWrapper,
-html[data-webbroom-cosmetic="1"] .js-adsRemoveButton,
-html[data-webbroom-cosmetic="1"] .ad-tabSplit,
-html[data-webbroom-cosmetic="1"] .ads-error-notice,
-html[data-webbroom-cosmetic="1"] .ab_message,
-html[data-webbroom-cosmetic="1"] .adblockMessage,
-html[data-webbroom-cosmetic="1"] #adblockMessage,
-html[data-webbroom-cosmetic="1"] [class*="adblockMessage"],
-html[data-webbroom-cosmetic="1"] [class*="adBlockWarning"],
-html[data-webbroom-cosmetic="1"] .promotedVideoBlock,
-html[data-webbroom-cosmetic="1"] .category-sidebar-ad,
-html[data-webbroom-cosmetic="1"] div[id*="bannerContainer"]:has(iframe, img, a, video),
-html[data-webbroom-cosmetic="1"] .promote-video-box,
-html[data-webbroom-cosmetic="1"] .container_recommended_ads,
-html[data-webbroom-cosmetic="1"] .top-banner:has(a, img, iframe, button),
-html[data-webbroom-cosmetic="1"] .player-banner-container,
-html[data-webbroom-cosmetic="1"] .ads-banner-container,
-html[data-webbroom-cosmetic="1"] [data-role="banner"]:has(a, img, iframe),
-html[data-webbroom-cosmetic="1"] [class*="topBanner"]:has(a, img, iframe),
-html[data-webbroom-cosmetic="1"] [class*="promoBanner"]:has(a, img, iframe),
-html[data-webbroom-cosmetic="1"] [data-webbroom-shadow-ad="1"],
-html[data-webbroom-cosmetic="1"] a[href*=".com/track/"],
-html[data-webbroom-cosmetic="1"] .video-ad-overlay,
-html[data-webbroom-cosmetic="1"] [class*="adOverlay"],
-html[data-webbroom-cosmetic="1"] .sticky-ad:has(iframe, img, a, video, div),
-html[data-webbroom-cosmetic="1"] .floating-ad:has(iframe, img, a, video, div),
-html[data-webbroom-cosmetic="1"] .bottom-ad-banner:has(iframe, img, a, video, div),
-html[data-webbroom-cosmetic="1"] .popunder-overlay,
-html[data-webbroom-cosmetic="1"] iframe[width="300"][height="250"],
-html[data-webbroom-cosmetic="1"] iframe[width="315"][height="300"],
-html[data-webbroom-cosmetic="1"] iframe[width="728"][height="90"],
-html[data-webbroom-cosmetic="1"] iframe[width="970"][height="90"],
-html[data-webbroom-cosmetic="1"] iframe[width="160"][height="600"],
-html[data-webbroom-cosmetic="1"] iframe[width="300"][height="600"],
-html[data-webbroom-cosmetic="1"] iframe[src*="doubleclick.net"],
-html[data-webbroom-cosmetic="1"] iframe[src*="googlesyndication.com"],
-html[data-webbroom-cosmetic="1"] iframe[src*="adsterra"],
-html[data-webbroom-cosmetic="1"] iframe[src*="popads.net"],
-html[data-webbroom-cosmetic="1"] iframe[src*="popcash.net"],
-html[data-webbroom-cosmetic="1"] iframe[src*="propellerads"],
-html[data-webbroom-cosmetic="1"] iframe[src*="monetag"],
-html[data-webbroom-cosmetic="1"] iframe[src*="hilltopads"],
-html[data-webbroom-cosmetic="1"] iframe[src*="adbutler"],
-html[data-webbroom-cosmetic="1"] iframe[src*="delivery/afr.php"],
-html[data-webbroom-cosmetic="1"] iframe[src*="mgid.com"],
-html[data-webbroom-cosmetic="1"] iframe[src*="taboola.com"],
-html[data-webbroom-cosmetic="1"] iframe[src*="outbrain.com"],
-html[data-webbroom-cosmetic="1"] iframe[src*="revcontent.com"],
-html[data-webbroom-cosmetic="1"] iframe[src*="adcash.com"],
-html[data-webbroom-cosmetic="1"] iframe[src*="clickadu"],
-html[data-webbroom-cosmetic="1"] iframe[src*="profitablegate"],
-html[data-webbroom-cosmetic="1"] iframe[src*="highperformanceformat"],
-html[data-webbroom-cosmetic="1"] iframe[src*="effectivegatecpm"],
-html[data-webbroom-cosmetic="1"] iframe[src*="highcpmgate"],
-html[data-webbroom-cosmetic="1"] iframe[src*="bidgear"] {
+html[data-adshinobi-cosmetic="1"] ins.adsbygoogle:has(iframe, img, a, div, ins),
+html[data-adshinobi-cosmetic="1"] [id^="div-gpt-ad"]:has(iframe, img, a, div),
+html[data-adshinobi-cosmetic="1"] [id^="google_ads_iframe"],
+html[data-adshinobi-cosmetic="1"] [data-ad-slot]:has(iframe, img, a, div),
+html[data-adshinobi-cosmetic="1"] [data-ad-client]:has(iframe, img, a, div),
+html[data-adshinobi-cosmetic="1"] [data-ad-unit]:has(iframe, img, a, div),
+html[data-adshinobi-cosmetic="1"] [id*="taboola-"],
+html[data-adshinobi-cosmetic="1"] .OUTBRAIN,
+html[data-adshinobi-cosmetic="1"] [data-widget-id*="outbrain"],
+html[data-adshinobi-cosmetic="1"] [id*="mgid-"],
+html[data-adshinobi-cosmetic="1"] .ad-banner:has(iframe, img, a, video, canvas, div),
+html[data-adshinobi-cosmetic="1"] .ad-container:has(iframe, img, a, video, canvas, div),
+html[data-adshinobi-cosmetic="1"] .adContainer:has(iframe, img, a, video, canvas, div),
+html[data-adshinobi-cosmetic="1"] .ad-box:has(iframe, img, a, video, canvas, div),
+html[data-adshinobi-cosmetic="1"] .adBox:has(iframe, img, a, video, canvas, div),
+html[data-adshinobi-cosmetic="1"] .adsBox:has(iframe, img, a, video, canvas, div),
+html[data-adshinobi-cosmetic="1"] .ad-slot:has(iframe, img, a, video, canvas, div),
+html[data-adshinobi-cosmetic="1"] .adSlot:has(iframe, img, a, video, canvas, div),
+html[data-adshinobi-cosmetic="1"] .ad-unit:has(iframe, img, a, video, canvas, div),
+html[data-adshinobi-cosmetic="1"] .adUnit:has(iframe, img, a, video, canvas, div),
+html[data-adshinobi-cosmetic="1"] .ad-zone:has(iframe, img, a, video, canvas, div),
+html[data-adshinobi-cosmetic="1"] .adZone:has(iframe, img, a, video, canvas, div),
+html[data-adshinobi-cosmetic="1"] .ad-link,
+html[data-adshinobi-cosmetic="1"] [data-ad-zone],
+html[data-adshinobi-cosmetic="1"] [data-zone-id],
+html[data-adshinobi-cosmetic="1"] [data-size="300x250"]:has(iframe, img, a, video, canvas, div),
+html[data-adshinobi-cosmetic="1"] [data-size="728x90"]:has(iframe, img, a, video, canvas, div),
+html[data-adshinobi-cosmetic="1"] [data-size="970x90"]:has(iframe, img, a, video, canvas, div),
+html[data-adshinobi-cosmetic="1"] [data-size="300x600"]:has(iframe, img, a, video, canvas, div),
+html[data-adshinobi-cosmetic="1"] [data-size="160x600"]:has(iframe, img, a, video, canvas, div),
+html[data-adshinobi-cosmetic="1"] [id*="300x250"]:has(iframe, img, a, video, canvas, div),
+html[data-adshinobi-cosmetic="1"] [id*="728x90"]:has(iframe, img, a, video, canvas, div),
+html[data-adshinobi-cosmetic="1"] .underplayerAd,
+html[data-adshinobi-cosmetic="1"] [class*="underPlayer"]:has(iframe, img, a, video),
+html[data-adshinobi-cosmetic="1"] [id*="underPlayer"]:has(iframe, img, a, video),
+html[data-adshinobi-cosmetic="1"] .sidebarAds,
+html[data-adshinobi-cosmetic="1"] .sideAds,
+html[data-adshinobi-cosmetic="1"] .watchpageAd,
+html[data-adshinobi-cosmetic="1"] .middleAdContainer,
+html[data-adshinobi-cosmetic="1"] .emptyBlockSpace,
+html[data-adshinobi-cosmetic="1"] .js_promoItem,
+html[data-adshinobi-cosmetic="1"] .adsRemoveButtonWrapper,
+html[data-adshinobi-cosmetic="1"] .js-adsRemoveButton,
+html[data-adshinobi-cosmetic="1"] .ad-tabSplit,
+html[data-adshinobi-cosmetic="1"] .ads-error-notice,
+html[data-adshinobi-cosmetic="1"] .ab_message,
+html[data-adshinobi-cosmetic="1"] .adblockMessage,
+html[data-adshinobi-cosmetic="1"] #adblockMessage,
+html[data-adshinobi-cosmetic="1"] [class*="adblockMessage"],
+html[data-adshinobi-cosmetic="1"] [class*="adBlockWarning"],
+html[data-adshinobi-cosmetic="1"] .promotedVideoBlock,
+html[data-adshinobi-cosmetic="1"] .category-sidebar-ad,
+html[data-adshinobi-cosmetic="1"] div[id*="bannerContainer"]:has(iframe, img, a, video),
+html[data-adshinobi-cosmetic="1"] .promote-video-box,
+html[data-adshinobi-cosmetic="1"] .container_recommended_ads,
+html[data-adshinobi-cosmetic="1"] .top-banner:has(a, img, iframe, button),
+html[data-adshinobi-cosmetic="1"] .player-banner-container,
+html[data-adshinobi-cosmetic="1"] .ads-banner-container,
+html[data-adshinobi-cosmetic="1"] [data-role="banner"]:has(a, img, iframe),
+html[data-adshinobi-cosmetic="1"] [class*="topBanner"]:has(a, img, iframe),
+html[data-adshinobi-cosmetic="1"] [class*="promoBanner"]:has(a, img, iframe),
+html[data-adshinobi-cosmetic="1"] [data-adshinobi-shadow-ad="1"],
+html[data-adshinobi-cosmetic="1"] a[href*=".com/track/"],
+html[data-adshinobi-cosmetic="1"] .video-ad-overlay,
+html[data-adshinobi-cosmetic="1"] [class*="adOverlay"],
+html[data-adshinobi-cosmetic="1"] .sticky-ad:has(iframe, img, a, video, div),
+html[data-adshinobi-cosmetic="1"] .floating-ad:has(iframe, img, a, video, div),
+html[data-adshinobi-cosmetic="1"] .bottom-ad-banner:has(iframe, img, a, video, div),
+html[data-adshinobi-cosmetic="1"] .popunder-overlay,
+html[data-adshinobi-cosmetic="1"] iframe[width="300"][height="250"],
+html[data-adshinobi-cosmetic="1"] iframe[width="315"][height="300"],
+html[data-adshinobi-cosmetic="1"] iframe[width="728"][height="90"],
+html[data-adshinobi-cosmetic="1"] iframe[width="970"][height="90"],
+html[data-adshinobi-cosmetic="1"] iframe[width="160"][height="600"],
+html[data-adshinobi-cosmetic="1"] iframe[width="300"][height="600"],
+html[data-adshinobi-cosmetic="1"] iframe[src*="doubleclick.net"],
+html[data-adshinobi-cosmetic="1"] iframe[src*="googlesyndication.com"],
+html[data-adshinobi-cosmetic="1"] iframe[src*="adsterra"],
+html[data-adshinobi-cosmetic="1"] iframe[src*="popads.net"],
+html[data-adshinobi-cosmetic="1"] iframe[src*="popcash.net"],
+html[data-adshinobi-cosmetic="1"] iframe[src*="propellerads"],
+html[data-adshinobi-cosmetic="1"] iframe[src*="monetag"],
+html[data-adshinobi-cosmetic="1"] iframe[src*="hilltopads"],
+html[data-adshinobi-cosmetic="1"] iframe[src*="adbutler"],
+html[data-adshinobi-cosmetic="1"] iframe[src*="delivery/afr.php"],
+html[data-adshinobi-cosmetic="1"] iframe[src*="mgid.com"],
+html[data-adshinobi-cosmetic="1"] iframe[src*="taboola.com"],
+html[data-adshinobi-cosmetic="1"] iframe[src*="outbrain.com"],
+html[data-adshinobi-cosmetic="1"] iframe[src*="revcontent.com"],
+html[data-adshinobi-cosmetic="1"] iframe[src*="adcash.com"],
+html[data-adshinobi-cosmetic="1"] iframe[src*="clickadu"],
+html[data-adshinobi-cosmetic="1"] iframe[src*="profitablegate"],
+html[data-adshinobi-cosmetic="1"] iframe[src*="highperformanceformat"],
+html[data-adshinobi-cosmetic="1"] iframe[src*="effectivegatecpm"],
+html[data-adshinobi-cosmetic="1"] iframe[src*="highcpmgate"],
+html[data-adshinobi-cosmetic="1"] iframe[src*="bidgear"] {
   display: none !important;
 }
 `;
@@ -196,8 +196,8 @@ const COSMETIC_AD_SELECTORS = [
   '.floating-ad',
   '.bottom-ad-banner',
   '.popunder-overlay',
-  '[data-webbroom-ad]',
-  '[data-webbroom-shadow-ad="1"]',
+  '[data-adshinobi-ad]',
+  '[data-adshinobi-shadow-ad="1"]',
 ].join(', ');
 
 const FLOATING_AD_TOKEN_PATTERN =
@@ -335,8 +335,8 @@ function silenceNestedVideos(el: Element): void {
 }
 
 export interface UniversalAdBlockerController {
-  syncGates: (doc: Document, settings: WebBroomSettings) => void;
-  scan: (doc: Document, settings: WebBroomSettings) => number;
+  syncGates: (doc: Document, settings: AdShinobiSettings) => void;
+  scan: (doc: Document, settings: AdShinobiSettings) => number;
   reset: (doc: Document) => void;
 }
 
@@ -399,7 +399,7 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
     restoreBucket(hiddenAntiAdblock);
 
     // Also restore any closed-Shadow-DOM ad hosts marked by MAIN-world attachShadow inspector
-    for (const host of doc.querySelectorAll<HTMLElement>('[data-webbroom-shadow-ad="1"]')) {
+    for (const host of doc.querySelectorAll<HTMLElement>('[data-adshinobi-shadow-ad="1"]')) {
       host.style.removeProperty('display');
     }
 
@@ -426,7 +426,7 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
     }
   };
 
-  const isActiveOnDocument = (doc: Document, settings: WebBroomSettings): boolean => {
+  const isActiveOnDocument = (doc: Document, settings: AdShinobiSettings): boolean => {
     if (isFilteringPaused(settings) || !settings.adBlock.enabled) return false;
     const href = doc.defaultView?.location?.href ?? '';
     if (href && isHostAllowlisted(href, settings.adBlock.allowlistedSites)) {
@@ -435,12 +435,12 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
     return true;
   };
 
-  const syncGates = (doc: Document, settings: WebBroomSettings) => {
+  const syncGates = (doc: Document, settings: AdShinobiSettings) => {
     const active = isActiveOnDocument(doc, settings);
     cosmeticActive = active && settings.adBlock.cosmeticFiltering;
   };
 
-  const scan = (doc: Document, settings: WebBroomSettings): number => {
+  const scan = (doc: Document, settings: AdShinobiSettings): number => {
     syncGates(doc, settings);
 
     // Prune detached SPA nodes so sets never leak memory during long sessions

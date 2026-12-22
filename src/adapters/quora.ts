@@ -6,18 +6,18 @@ import {
 } from '@/core/domEngine';
 import { scoreText } from '@/core/slopScorer';
 import { createEmptyCounts, isFilteringPaused, sumCounts } from '@/core/storage';
-import type { WebBroomSettings } from '@/core/types';
+import type { AdShinobiSettings } from '@/core/types';
 import { applySlopAction, clearSlopUiForTarget } from '@/ui/collapseStub';
 import type { AdapterCallbacks, AdapterScanResult, SiteAdapter } from './types';
 
 export const QUORA_PREPAINT_CSS = `
-html[data-webbroom-quora-ads="1"] .q-box[class*="ad_"],
-html[data-webbroom-quora-ads="1"] [data-testid="sponsored_story"] {
+html[data-adshinobi-quora-ads="1"] .q-box[class*="ad_"],
+html[data-adshinobi-quora-ads="1"] [data-testid="sponsored_story"] {
   display: none !important;
 }
-html[data-webbroom-quora-nags="1"] .signup_wall_prevent_scroll,
-html[data-webbroom-quora-nags="1"] [class*="SignupWall"],
-html[data-webbroom-quora-nags="1"] [class*="AppBanner"] {
+html[data-adshinobi-quora-nags="1"] .signup_wall_prevent_scroll,
+html[data-adshinobi-quora-nags="1"] [class*="SignupWall"],
+html[data-adshinobi-quora-nags="1"] [class*="AppBanner"] {
   display: none !important;
 }
 `;
@@ -49,15 +49,15 @@ export function createQuoraAdapter(callbacks: AdapterCallbacks = {}): SiteAdapte
     slopTargets.clear();
   };
 
-  const syncGates = (doc: Document, settings: WebBroomSettings) => {
+  const syncGates = (doc: Document, settings: AdShinobiSettings) => {
     const active = !isFilteringPaused(settings) && settings.sites.quora.enabled;
     applyRootGates(doc, {
-      'data-webbroom-quora-ads': active && settings.sites.quora.hideSponsored,
-      'data-webbroom-quora-nags': active && settings.sites.quora.hideLoginNags,
+      'data-adshinobi-quora-ads': active && settings.sites.quora.hideSponsored,
+      'data-adshinobi-quora-nags': active && settings.sites.quora.hideLoginNags,
     });
   };
 
-  const scan = (doc: Document, settings: WebBroomSettings): AdapterScanResult => {
+  const scan = (doc: Document, settings: AdShinobiSettings): AdapterScanResult => {
     syncGates(doc, settings);
     for (const el of hiddenElements) if (!el.isConnected) hiddenElements.delete(el);
     for (const el of slopTargets) if (!el.isConnected) slopTargets.delete(el);
@@ -172,7 +172,7 @@ export function createQuoraAdapter(callbacks: AdapterCallbacks = {}): SiteAdapte
   return {
     site: 'quora',
     prepaintCss: QUORA_PREPAINT_CSS,
-    styleId: 'webbroom-prepaint-quora',
+    styleId: 'adshinobi-prepaint-quora',
     spaEvents: [],
     syncGates,
     scan,

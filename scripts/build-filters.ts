@@ -104,7 +104,7 @@ const VALID_DOMAIN_RE = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9
 
 async function fetchList(url: string): Promise<string> {
   const resp = await fetch(url, {
-    headers: { 'User-Agent': 'WebBroom-FilterBuilder/1.0 (+https://github.com/hashirsajid58200p/webbroom)' },
+    headers: { 'User-Agent': 'AdShinobi-FilterBuilder/1.0 (+https://github.com/hashirsajid58200p/webbroom)' },
   });
   if (!resp.ok) {
     throw new Error(`Failed to fetch ${url}: HTTP ${resp.status}`);

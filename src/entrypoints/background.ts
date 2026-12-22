@@ -11,6 +11,7 @@ import {
   DEFAULT_STATS,
   getSettings,
   getStats,
+  migrateLegacyStorage,
   migrateSettings,
   recordBlockedEvents,
   saveSettings,
@@ -19,11 +20,12 @@ import {
   sumCounts,
 } from '@/core/storage';
 import { installTabSweeper } from '@/core/tabSweeper';
-import type { RuntimeMessage, SessionTabStatus, WebBroomSettings } from '@/core/types';
+import type { AdShinobiSettings, RuntimeMessage, SessionTabStatus } from '@/core/types';
 import { detectSiteFromUrl, extractCleanHostname } from '@/core/urlCleaner';
 
-const TAB_STATUS_PREFIX = 'webbroom_tab_';
-const PAUSE_RESUME_ALARM = 'webbroom_pause_resume';
+const TAB_STATUS_PREFIX = 'adshinobi_tab_';
+const PAUSE_RESUME_ALARM = 'adshinobi_pause_resume';
+const LEGACY_PAUSE_RESUME_ALARM = 'webbroom_pause_resume';
 
 function getSessionStorageArea() {
   return browser.storage.session ?? browser.storage.local;
@@ -88,7 +90,7 @@ async function updateTabBadge(tabId: number, total: number): Promise<void> {
 }
 
 export default defineBackground(() => {
-  const checkAndRecoverExpiredPause = async (settings?: WebBroomSettings) => {
+  const checkAndRecoverExpiredPause = async (settings?: AdShinobiSettings) => {
     try {
       const current = settings ?? (await getSettings());
       const until = current.pause.pausedUntil;
@@ -101,6 +103,7 @@ export default defineBackground(() => {
           },
         });
         await browser.alarms?.clear(PAUSE_RESUME_ALARM).catch(() => {});
+        await browser.alarms?.clear(LEGACY_PAUSE_RESUME_ALARM).catch(() => {});
         await Promise.all([syncDnrRules(resumed), syncMainWorldScripts(resumed)]);
         return;
       }
@@ -110,9 +113,10 @@ export default defineBackground(() => {
     }
   };
 
-  const schedulePauseResume = async (settings: WebBroomSettings) => {
+  const schedulePauseResume = async (settings: AdShinobiSettings) => {
     try {
       await browser.alarms?.clear(PAUSE_RESUME_ALARM);
+      await browser.alarms?.clear(LEGACY_PAUSE_RESUME_ALARM);
     } catch {
       // Ignore alarms cleanup error
     }
@@ -133,7 +137,7 @@ export default defineBackground(() => {
 
   if (browser.alarms?.onAlarm) {
     browser.alarms.onAlarm.addListener((alarm) => {
-      if (alarm.name === PAUSE_RESUME_ALARM) {
+      if (alarm.name === PAUSE_RESUME_ALARM || alarm.name === LEGACY_PAUSE_RESUME_ALARM) {
         void checkAndRecoverExpiredPause();
       }
     });
@@ -142,6 +146,7 @@ export default defineBackground(() => {
   const initializeRules = async () => {
     try {
       await ensureActionIcon();
+      await migrateLegacyStorage();
       const settings = await getSettings();
       await Promise.all([syncDnrRules(settings), syncMainWorldScripts(settings)]);
       await schedulePauseResume(settings);
@@ -155,6 +160,7 @@ export default defineBackground(() => {
 
   browser.runtime.onInstalled.addListener(async () => {
     try {
+      await migrateLegacyStorage();
       const settings = await getSettings();
       const saved = await saveSettings(settings ?? DEFAULT_SETTINGS);
       const stats = await getStats();

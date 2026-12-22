@@ -5,7 +5,7 @@ import {
 } from '@/core/domEngine';
 import { scoreText } from '@/core/slopScorer';
 import { createEmptyCounts, isFilteringPaused, sumCounts } from '@/core/storage';
-import type { WebBroomSettings } from '@/core/types';
+import type { AdShinobiSettings } from '@/core/types';
 import { applySlopAction, clearSlopUiForTarget } from '@/ui/collapseStub';
 import type { AdapterCallbacks, AdapterScanResult, SiteAdapter } from './types';
 
@@ -30,7 +30,7 @@ export function createMediumAdapter(callbacks: AdapterCallbacks = {}): SiteAdapt
     // Dynamic DOM-only adapter
   };
 
-  const scan = (doc: Document, settings: WebBroomSettings): AdapterScanResult => {
+  const scan = (doc: Document, settings: AdShinobiSettings): AdapterScanResult => {
     for (const el of hiddenElements) if (!el.isConnected) hiddenElements.delete(el);
     for (const el of slopTargets) if (!el.isConnected) slopTargets.delete(el);
 
@@ -139,7 +139,7 @@ export function createMediumAdapter(callbacks: AdapterCallbacks = {}): SiteAdapt
   return {
     site: 'medium',
     prepaintCss: '',
-    styleId: 'webbroom-prepaint-medium',
+    styleId: 'adshinobi-prepaint-medium',
     spaEvents: [],
     syncGates,
     scan,

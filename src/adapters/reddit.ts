@@ -6,16 +6,16 @@ import {
 } from '@/core/domEngine';
 import { scoreText } from '@/core/slopScorer';
 import { createEmptyCounts, isFilteringPaused } from '@/core/storage';
-import type { WebBroomSettings } from '@/core/types';
+import type { AdShinobiSettings } from '@/core/types';
 import { applySlopAction, clearSlopUiForTarget } from '@/ui/collapseStub';
 import type { AdapterCallbacks, AdapterScanResult, SiteAdapter } from './types';
 
 export const REDDIT_PREPAINT_CSS = `
-html[data-webbroom-reddit-ads="1"] shreddit-ad-post,
-html[data-webbroom-reddit-ads="1"] shreddit-comments-page-ad,
-html[data-webbroom-reddit-ads="1"] [data-testid="promoted-post"],
-html[data-webbroom-reddit-ads="1"] .thing.promoted,
-html[data-webbroom-reddit-ads="1"] .promotedlink {
+html[data-adshinobi-reddit-ads="1"] shreddit-ad-post,
+html[data-adshinobi-reddit-ads="1"] shreddit-comments-page-ad,
+html[data-adshinobi-reddit-ads="1"] [data-testid="promoted-post"],
+html[data-adshinobi-reddit-ads="1"] .thing.promoted,
+html[data-adshinobi-reddit-ads="1"] .promotedlink {
   display: none !important;
 }
 `;
@@ -89,14 +89,14 @@ export function createRedditAdapter(callbacks: AdapterCallbacks = {}): SiteAdapt
     slopTargets.clear();
   };
 
-  const syncGates = (doc: Document, settings: WebBroomSettings) => {
+  const syncGates = (doc: Document, settings: AdShinobiSettings) => {
     const active = !isFilteringPaused(settings) && settings.sites.reddit.enabled;
     applyRootGates(doc, {
-      'data-webbroom-reddit-ads': active && settings.sites.reddit.hidePromoted,
+      'data-adshinobi-reddit-ads': active && settings.sites.reddit.hidePromoted,
     });
   };
 
-  const scan = (doc: Document, settings: WebBroomSettings): AdapterScanResult => {
+  const scan = (doc: Document, settings: AdShinobiSettings): AdapterScanResult => {
     syncGates(doc, settings);
     const counts = createEmptyCounts();
     const r = settings.sites.reddit;
@@ -251,7 +251,7 @@ export function createRedditAdapter(callbacks: AdapterCallbacks = {}): SiteAdapt
   return {
     site: 'reddit',
     prepaintCss: REDDIT_PREPAINT_CSS,
-    styleId: 'webbroom-prepaint-reddit',
+    styleId: 'adshinobi-prepaint-reddit',
     spaEvents: [],
     syncGates,
     scan,

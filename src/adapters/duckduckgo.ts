@@ -1,17 +1,17 @@
 import { applyRootGates, hideElementCleanly, restoreElement } from '@/core/domEngine';
 import { createEmptyCounts, isFilteringPaused, sumCounts } from '@/core/storage';
-import type { WebBroomSettings } from '@/core/types';
+import type { AdShinobiSettings } from '@/core/types';
 import type { AdapterScanResult, SiteAdapter } from './types';
 
 export const DUCKDUCKGO_PREPAINT_CSS = `
-html[data-webbroom-ddg-ai="1"] [data-testid="duckassist"],
-html[data-webbroom-ddg-ai="1"] .module--duckassist,
-html[data-webbroom-ddg-ai="1"] [data-layout="ai_chat"] {
+html[data-adshinobi-ddg-ai="1"] [data-testid="duckassist"],
+html[data-adshinobi-ddg-ai="1"] .module--duckassist,
+html[data-adshinobi-ddg-ai="1"] [data-layout="ai_chat"] {
   display: none !important;
 }
-html[data-webbroom-ddg-ads="1"] .results--ads,
-html[data-webbroom-ddg-ads="1"] [data-layout="ad"],
-html[data-webbroom-ddg-ads="1"] li[data-layout="ad"] {
+html[data-adshinobi-ddg-ads="1"] .results--ads,
+html[data-adshinobi-ddg-ads="1"] [data-layout="ad"],
+html[data-adshinobi-ddg-ads="1"] li[data-layout="ad"] {
   display: none !important;
 }
 `;
@@ -29,15 +29,15 @@ export function createDuckDuckGoAdapter(): SiteAdapter {
     hiddenElements.clear();
   };
 
-  const syncGates = (doc: Document, settings: WebBroomSettings) => {
+  const syncGates = (doc: Document, settings: AdShinobiSettings) => {
     const active = !isFilteringPaused(settings) && settings.sites.duckduckgo.enabled;
     applyRootGates(doc, {
-      'data-webbroom-ddg-ai': active && settings.sites.duckduckgo.hideAiAssist,
-      'data-webbroom-ddg-ads': active && settings.sites.duckduckgo.hideSponsored,
+      'data-adshinobi-ddg-ai': active && settings.sites.duckduckgo.hideAiAssist,
+      'data-adshinobi-ddg-ads': active && settings.sites.duckduckgo.hideSponsored,
     });
   };
 
-  const scan = (doc: Document, settings: WebBroomSettings): AdapterScanResult => {
+  const scan = (doc: Document, settings: AdShinobiSettings): AdapterScanResult => {
     syncGates(doc, settings);
     for (const el of hiddenElements) if (!el.isConnected) hiddenElements.delete(el);
 
@@ -87,7 +87,7 @@ export function createDuckDuckGoAdapter(): SiteAdapter {
   return {
     site: 'duckduckgo',
     prepaintCss: DUCKDUCKGO_PREPAINT_CSS,
-    styleId: 'webbroom-prepaint-duckduckgo',
+    styleId: 'adshinobi-prepaint-duckduckgo',
     spaEvents: [],
     syncGates,
     scan,

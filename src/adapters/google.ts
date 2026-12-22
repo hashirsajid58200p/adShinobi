@@ -9,23 +9,23 @@ import {
   matchDomainRules,
 } from '@/core/domainFilter';
 import { createEmptyCounts, isFilteringPaused } from '@/core/storage';
-import type { WebBroomSettings } from '@/core/types';
+import type { AdShinobiSettings } from '@/core/types';
 import type { AdapterCallbacks, AdapterScanResult, SiteAdapter } from './types';
 
 export const GOOGLE_PREPAINT_CSS = `
-html[data-webbroom-google-aio="1"] [data-attrid*="ai_overview"],
-html[data-webbroom-google-aio="1"] [data-mcpr],
-html[data-webbroom-google-aio="1"] .M8OgIe:has([data-attrid*="ai_overview"]) {
+html[data-adshinobi-google-aio="1"] [data-attrid*="ai_overview"],
+html[data-adshinobi-google-aio="1"] [data-mcpr],
+html[data-adshinobi-google-aio="1"] .M8OgIe:has([data-attrid*="ai_overview"]) {
   display: none !important;
 }
 
-html[data-webbroom-google-ads="1"] #tads,
-html[data-webbroom-google-ads="1"] #bottomads,
-html[data-webbroom-google-ads="1"] [data-text-ad] {
+html[data-adshinobi-google-ads="1"] #tads,
+html[data-adshinobi-google-ads="1"] #bottomads,
+html[data-adshinobi-google-ads="1"] [data-text-ad] {
   display: none !important;
 }
 
-.webbroom-google-block-btn {
+.adshinobi-google-block-btn {
   appearance: none;
   border: 1px solid rgba(128, 128, 140, 0.28);
   background: transparent;
@@ -41,8 +41,8 @@ html[data-webbroom-google-ads="1"] [data-text-ad] {
   vertical-align: middle;
   transition: opacity 120ms ease, border-color 120ms ease, color 120ms ease;
 }
-.webbroom-google-block-btn:hover,
-.webbroom-google-block-btn:focus-visible {
+.adshinobi-google-block-btn:hover,
+.adshinobi-google-block-btn:focus-visible {
   opacity: 1;
   border-color: #22C55E;
   outline: none;
@@ -67,7 +67,7 @@ function findOuterSerpBlock(node: HTMLElement): HTMLElement {
     ) {
       return current;
     }
-    if (current.hasAttribute('data-webbroom-serp-block') || current.classList.contains('MjjYud')) {
+    if (current.hasAttribute('data-adshinobi-serp-block') || current.classList.contains('MjjYud')) {
       return current;
     }
     current = parent;
@@ -105,18 +105,18 @@ export function createGoogleAdapter(callbacks: AdapterCallbacks = {}): SiteAdapt
       restoreElement(el);
     }
     hiddenElements.clear();
-    doc.querySelectorAll('[data-webbroom-ui="block-site"]').forEach((n) => n.remove());
+    doc.querySelectorAll('[data-adshinobi-ui="block-site"]').forEach((n) => n.remove());
   };
 
-  const syncGates = (doc: Document, settings: WebBroomSettings) => {
+  const syncGates = (doc: Document, settings: AdShinobiSettings) => {
     const active = !isFilteringPaused(settings) && settings.sites.google.enabled;
     applyRootGates(doc, {
-      'data-webbroom-google-aio': active && settings.sites.google.hideAiOverview,
-      'data-webbroom-google-ads': active && settings.sites.google.hideSponsored,
+      'data-adshinobi-google-aio': active && settings.sites.google.hideAiOverview,
+      'data-adshinobi-google-ads': active && settings.sites.google.hideSponsored,
     });
   };
 
-  const scan = (doc: Document, settings: WebBroomSettings): AdapterScanResult => {
+  const scan = (doc: Document, settings: AdShinobiSettings): AdapterScanResult => {
     syncGates(doc, settings);
     const counts = createEmptyCounts();
     const g = settings.sites.google;
@@ -214,11 +214,11 @@ export function createGoogleAdapter(callbacks: AdapterCallbacks = {}): SiteAdapt
     const rules = compileEffectiveGoogleRules(g.blockedDomains, g.useStarterSpamList);
     const resultCards = new Set<HTMLElement>();
 
-    for (const h3 of doc.querySelectorAll<HTMLElement>('#rso h3, [data-webbroom-result] h3, .g h3')) {
+    for (const h3 of doc.querySelectorAll<HTMLElement>('#rso h3, [data-adshinobi-result] h3, .g h3')) {
       const link = h3.closest<HTMLAnchorElement>('a[href]');
       if (!link) continue;
       const card =
-        link.closest<HTMLElement>('[data-webbroom-result], .MjjYud') ??
+        link.closest<HTMLElement>('[data-adshinobi-result], .MjjYud') ??
         findOuterSerpBlock(link);
       if (card && !ROOT_CONTAINERS.has(card.id)) {
         resultCards.add(card);
@@ -245,7 +245,7 @@ export function createGoogleAdapter(callbacks: AdapterCallbacks = {}): SiteAdapt
       }
 
       // Inline "Block site" button
-      const existingBtn = card.querySelector('[data-webbroom-ui="block-site"]');
+      const existingBtn = card.querySelector('[data-adshinobi-ui="block-site"]');
       if (!g.showInlineBlockButton) {
         existingBtn?.remove();
       } else if (!existingBtn) {
@@ -254,8 +254,8 @@ export function createGoogleAdapter(callbacks: AdapterCallbacks = {}): SiteAdapt
           const anchorTarget = card.querySelector('cite') ?? link;
           const btn = doc.createElement('button');
           btn.type = 'button';
-          btn.className = 'webbroom-google-block-btn';
-          btn.setAttribute('data-webbroom-ui', 'block-site');
+          btn.className = 'adshinobi-google-block-btn';
+          btn.setAttribute('data-adshinobi-ui', 'block-site');
           btn.setAttribute('aria-label', `Block site ${hostname}`);
           btn.textContent = 'Block site';
           btn.addEventListener('click', (event) => {
@@ -283,7 +283,7 @@ export function createGoogleAdapter(callbacks: AdapterCallbacks = {}): SiteAdapt
   return {
     site: 'google',
     prepaintCss: GOOGLE_PREPAINT_CSS,
-    styleId: 'webbroom-prepaint-google',
+    styleId: 'adshinobi-prepaint-google',
     spaEvents: [],
     syncGates,
     scan,

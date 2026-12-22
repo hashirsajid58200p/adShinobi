@@ -1,4 +1,4 @@
-/* WebBroom local MV3 Google Publisher Tag (GPT) noop shim */
+/* AdShinobi local MV3 Google Publisher Tag (GPT) noop shim */
 (() => {
   const noop = () => {};
   const chain = () => slot;

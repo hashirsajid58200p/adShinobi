@@ -1,58 +1,60 @@
 import {
   applyRootGates,
   fastTextHash,
+  getHiddenCategory,
+  hasHiddenAncestor,
   hideElementCleanly,
   restoreElement,
 } from '@/core/domEngine';
 import { scoreText } from '@/core/slopScorer';
 import { createEmptyCounts, isFilteringPaused, isHostAllowlisted } from '@/core/storage';
-import type { WebBroomSettings } from '@/core/types';
+import type { AdShinobiSettings } from '@/core/types';
 import { getShortsRedirectUrl } from '@/core/urlCleaner';
 import { applySlopAction, clearSlopUiForTarget } from '@/ui/collapseStub';
 import type { AdapterCallbacks, AdapterScanResult, SiteAdapter } from './types';
 
 export const YOUTUBE_PREPAINT_CSS = `
-html[data-webbroom-yt-shorts="1"] ytd-reel-shelf-renderer,
-html[data-webbroom-yt-shorts="1"] ytd-rich-section-renderer:has(a[href*="/shorts/"]),
-html[data-webbroom-yt-shorts="1"] grid-shelf-view-model:has(a[href*="/shorts/"]),
-html[data-webbroom-yt-shorts="1"] ytd-rich-item-renderer:has(a[href*="/shorts/"]),
-html[data-webbroom-yt-shorts="1"] ytd-video-renderer:has(a[href*="/shorts/"]),
-html[data-webbroom-yt-shorts="1"] ytd-guide-entry-renderer:has(a[title="Shorts"]),
-html[data-webbroom-yt-shorts="1"] ytd-mini-guide-entry-renderer:has(a[title="Shorts"]),
-html[data-webbroom-yt-shorts="1"] yt-tab-shape[tab-title="Shorts"],
-html[data-webbroom-yt-shorts="1"] [is-shorts] {
+html[data-adshinobi-yt-shorts="1"] ytd-reel-shelf-renderer,
+html[data-adshinobi-yt-shorts="1"] ytd-rich-section-renderer:has(a[href*="/shorts/"]),
+html[data-adshinobi-yt-shorts="1"] grid-shelf-view-model:has(a[href*="/shorts/"]),
+html[data-adshinobi-yt-shorts="1"] ytd-rich-item-renderer:has(a[href*="/shorts/"]),
+html[data-adshinobi-yt-shorts="1"] ytd-video-renderer:has(a[href*="/shorts/"]),
+html[data-adshinobi-yt-shorts="1"] ytd-guide-entry-renderer:has(a[title="Shorts"]),
+html[data-adshinobi-yt-shorts="1"] ytd-mini-guide-entry-renderer:has(a[title="Shorts"]),
+html[data-adshinobi-yt-shorts="1"] yt-tab-shape[tab-title="Shorts"],
+html[data-adshinobi-yt-shorts="1"] [is-shorts] {
   display: none !important;
 }
 
-html[data-webbroom-yt-mixes="1"] ytd-radio-renderer,
-html[data-webbroom-yt-mixes="1"] ytd-compact-radio-renderer {
+html[data-adshinobi-yt-mixes="1"] ytd-radio-renderer,
+html[data-adshinobi-yt-mixes="1"] ytd-compact-radio-renderer {
   display: none !important;
 }
 
-html[data-webbroom-yt-ads="1"] ytd-ad-slot-renderer,
-html[data-webbroom-yt-ads="1"] ad-slot-renderer,
-html[data-webbroom-yt-ads="1"] ytd-in-feed-ad-layout-renderer,
-html[data-webbroom-yt-ads="1"] ytd-promoted-sparkles-web-renderer,
-html[data-webbroom-yt-ads="1"] ytd-promoted-video-renderer,
-html[data-webbroom-yt-ads="1"] ytd-companion-slot-renderer,
-html[data-webbroom-yt-ads="1"] ytd-action-companion-ad-renderer,
-html[data-webbroom-yt-ads="1"] ytd-image-companion-ad-renderer,
-html[data-webbroom-yt-ads="1"] ytd-player-legacy-desktop-watch-ads-renderer,
-html[data-webbroom-yt-ads="1"] ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-ads"],
-html[data-webbroom-yt-ads="1"] yt-mealbar-promo-renderer,
-html[data-webbroom-yt-ads="1"] ytd-merch-shelf-renderer,
-html[data-webbroom-yt-ads="1"] ytd-banner-promo-renderer,
-html[data-webbroom-yt-ads="1"] ytd-statement-banner-renderer,
-html[data-webbroom-yt-ads="1"] ytd-masthead-ad-v3-renderer,
-html[data-webbroom-yt-ads="1"] #player-ads,
-html[data-webbroom-yt-ads="1"] .ytp-ad-overlay-container,
-html[data-webbroom-yt-ads="1"] .ytp-ad-message-container,
-html[data-webbroom-yt-ads="1"] ytd-enforcement-message-view-model,
-html[data-webbroom-yt-ads="1"] tp-yt-paper-dialog:has(ytd-enforcement-message-view-model) {
+html[data-adshinobi-yt-ads="1"] ytd-ad-slot-renderer,
+html[data-adshinobi-yt-ads="1"] ad-slot-renderer,
+html[data-adshinobi-yt-ads="1"] ytd-in-feed-ad-layout-renderer,
+html[data-adshinobi-yt-ads="1"] ytd-promoted-sparkles-web-renderer,
+html[data-adshinobi-yt-ads="1"] ytd-promoted-video-renderer,
+html[data-adshinobi-yt-ads="1"] ytd-companion-slot-renderer,
+html[data-adshinobi-yt-ads="1"] ytd-action-companion-ad-renderer,
+html[data-adshinobi-yt-ads="1"] ytd-image-companion-ad-renderer,
+html[data-adshinobi-yt-ads="1"] ytd-player-legacy-desktop-watch-ads-renderer,
+html[data-adshinobi-yt-ads="1"] ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-ads"],
+html[data-adshinobi-yt-ads="1"] yt-mealbar-promo-renderer,
+html[data-adshinobi-yt-ads="1"] ytd-merch-shelf-renderer,
+html[data-adshinobi-yt-ads="1"] ytd-banner-promo-renderer,
+html[data-adshinobi-yt-ads="1"] ytd-statement-banner-renderer,
+html[data-adshinobi-yt-ads="1"] ytd-masthead-ad-v3-renderer,
+html[data-adshinobi-yt-ads="1"] #player-ads,
+html[data-adshinobi-yt-ads="1"] .ytp-ad-overlay-container,
+html[data-adshinobi-yt-ads="1"] .ytp-ad-message-container,
+html[data-adshinobi-yt-ads="1"] ytd-enforcement-message-view-model,
+html[data-adshinobi-yt-ads="1"] tp-yt-paper-dialog:has(ytd-enforcement-message-view-model) {
   display: none !important;
 }
 
-.webbroom-yt-hide-channel {
+.adshinobi-yt-hide-channel {
   appearance: none;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(13, 13, 16, 0.88);
@@ -67,8 +69,8 @@ html[data-webbroom-yt-ads="1"] tp-yt-paper-dialog:has(ytd-enforcement-message-vi
   opacity: 0.72;
   transition: opacity 120ms ease, border-color 120ms ease;
 }
-.webbroom-yt-hide-channel:hover,
-.webbroom-yt-hide-channel:focus-visible {
+.adshinobi-yt-hide-channel:hover,
+.adshinobi-yt-hide-channel:focus-visible {
   opacity: 1;
   border-color: #22C55E;
   outline: none;
@@ -273,7 +275,7 @@ export function createYouTubeAdapter(callbacks: AdapterCallbacks = {}): SiteAdap
 
   const resetFeedItems = (doc: Document) => {
     for (const el of Array.from(hiddenElements)) {
-      if (el.dataset.webbroomCategory !== 'ads') {
+      if (getHiddenCategory(el) !== 'ads') {
         restoreElement(el);
         hiddenElements.delete(el);
       }
@@ -282,7 +284,7 @@ export function createYouTubeAdapter(callbacks: AdapterCallbacks = {}): SiteAdap
       clearSlopUiForTarget(el);
     }
     slopTargets.clear();
-    doc.querySelectorAll('[data-webbroom-ui="hide-channel"]').forEach((n) => n.remove());
+    doc.querySelectorAll('[data-adshinobi-ui="hide-channel"]').forEach((n) => n.remove());
   };
 
   const reset = (doc: Document) => {
@@ -297,12 +299,12 @@ export function createYouTubeAdapter(callbacks: AdapterCallbacks = {}): SiteAdap
     }
     slopTargets.clear();
 
-    doc.querySelectorAll('[data-webbroom-ui="hide-channel"]').forEach((n) => n.remove());
+    doc.querySelectorAll('[data-adshinobi-ui="hide-channel"]').forEach((n) => n.remove());
   };
 
   let ytAdSkipActive = false;
 
-  const syncGates = (doc: Document, settings: WebBroomSettings) => {
+  const syncGates = (doc: Document, settings: AdShinobiSettings) => {
     const href = doc.defaultView?.location?.href ?? '';
     const siteAllowlisted = Boolean(href && isHostAllowlisted(href, settings.adBlock.allowlistedSites));
     const active = !isFilteringPaused(settings) && settings.sites.youtube.enabled && !siteAllowlisted;
@@ -312,13 +314,13 @@ export function createYouTubeAdapter(callbacks: AdapterCallbacks = {}): SiteAdap
       !siteAllowlisted;
     ytAdSkipActive = ytAdBlockOn && settings.adBlock.youtubeAdSkip;
     applyRootGates(doc, {
-      'data-webbroom-yt-shorts': active && settings.sites.youtube.hideShorts,
-      'data-webbroom-yt-mixes': active && settings.sites.youtube.hideMixes,
-      'data-webbroom-yt-ads': ytAdBlockOn,
+      'data-adshinobi-yt-shorts': active && settings.sites.youtube.hideShorts,
+      'data-adshinobi-yt-mixes': active && settings.sites.youtube.hideMixes,
+      'data-adshinobi-yt-ads': ytAdBlockOn,
     });
   };
 
-  const handleNavigation = (doc: Document, settings: WebBroomSettings) => {
+  const handleNavigation = (doc: Document, settings: AdShinobiSettings) => {
     syncGates(doc, settings);
     const active = !isFilteringPaused(settings) && settings.sites.youtube.enabled;
     if (!active || !settings.sites.youtube.redirectShorts) return;
@@ -331,7 +333,7 @@ export function createYouTubeAdapter(callbacks: AdapterCallbacks = {}): SiteAdap
     }
   };
 
-  const scan = (doc: Document, settings: WebBroomSettings): AdapterScanResult => {
+  const scan = (doc: Document, settings: AdShinobiSettings): AdapterScanResult => {
     syncGates(doc, settings);
     pruneDisconnected();
     const counts = createEmptyCounts();
@@ -422,7 +424,7 @@ export function createYouTubeAdapter(callbacks: AdapterCallbacks = {}): SiteAdap
     } else {
       restoreVideoMuteIfNeeded(doc);
       for (const el of Array.from(hiddenElements)) {
-        if (el.dataset.webbroomCategory === 'ads') {
+        if (getHiddenCategory(el) === 'ads') {
           restoreElement(el);
           hiddenElements.delete(el);
         }
@@ -527,7 +529,7 @@ export function createYouTubeAdapter(callbacks: AdapterCallbacks = {}): SiteAdap
     const cards = doc.querySelectorAll<HTMLElement>(VIDEO_CARD_SELECTOR);
     for (const card of cards) {
       // Skip if inside an already hidden shelf
-      if (card.closest('[data-webbroom-hidden]') && card.closest('[data-webbroom-hidden]') !== card) {
+      if (card.parentElement && hasHiddenAncestor(card.parentElement)) {
         continue;
       }
 
@@ -644,13 +646,13 @@ export function createYouTubeAdapter(callbacks: AdapterCallbacks = {}): SiteAdap
       }
 
       // Inject subtle inline "Hide channel" button if channel is known
-      if (channel && !card.querySelector('[data-webbroom-ui="hide-channel"]')) {
+      if (channel && !card.querySelector('[data-adshinobi-ui="hide-channel"]')) {
         const channelHost = card.querySelector('ytd-channel-name, #channel-name');
         if (channelHost) {
           const btn = doc.createElement('button');
           btn.type = 'button';
-          btn.className = 'webbroom-yt-hide-channel';
-          btn.setAttribute('data-webbroom-ui', 'hide-channel');
+          btn.className = 'adshinobi-yt-hide-channel';
+          btn.setAttribute('data-adshinobi-ui', 'hide-channel');
           btn.setAttribute('aria-label', `Hide channel ${channel}`);
           btn.textContent = 'Hide channel';
           btn.addEventListener('click', (event) => {
@@ -678,7 +680,7 @@ export function createYouTubeAdapter(callbacks: AdapterCallbacks = {}): SiteAdap
   return {
     site: 'youtube',
     prepaintCss: YOUTUBE_PREPAINT_CSS,
-    styleId: 'webbroom-prepaint-youtube',
+    styleId: 'adshinobi-prepaint-youtube',
     spaEvents: ['yt-navigate-finish'],
     syncGates,
     scan,

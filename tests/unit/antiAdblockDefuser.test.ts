@@ -135,7 +135,7 @@ describe('antiAdblockDefuser & youtubeAdDefuser', () => {
     expect(isShadowRootAdContent(realShadow, realCardHost)).toBe(false);
 
     const uiHost = doc.createElement('div');
-    uiHost.setAttribute('data-webbroom-ui', 'stub');
+    uiHost.setAttribute('data-adshinobi-ui', 'stub');
     const uiShadow = uiHost.attachShadow({ mode: 'open' });
     uiShadow.innerHTML = '<span>Ad</span><a href="https://ads.doubleclick.net">test</a>';
     expect(isShadowRootAdContent(uiShadow, uiHost)).toBe(false);

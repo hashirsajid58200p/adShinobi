@@ -1,5 +1,5 @@
 import { isFilteringPaused, normalizeHostname } from './storage';
-import type { WebBroomSettings } from './types';
+import type { AdShinobiSettings } from './types';
 
 export const RULESET_EASYLIST = 'easylist';
 export const RULESET_EASYPRIVACY = 'easyprivacy';
@@ -16,7 +16,7 @@ let syncChain: Promise<void> = Promise.resolve();
  * Syncs static MV3 declarativeNetRequest rulesets & per-site allowlist dynamic rules
  * with current settings and pause state. Serialized to prevent concurrent ID collisions.
  */
-export function syncDnrRules(settings: WebBroomSettings): Promise<void> {
+export function syncDnrRules(settings: AdShinobiSettings): Promise<void> {
   const run = syncChain.then(
     () => performSyncDnrRules(settings),
     () => performSyncDnrRules(settings),
@@ -28,7 +28,7 @@ export function syncDnrRules(settings: WebBroomSettings): Promise<void> {
   return run;
 }
 
-async function performSyncDnrRules(settings: WebBroomSettings): Promise<void> {
+async function performSyncDnrRules(settings: AdShinobiSettings): Promise<void> {
   if (!browser.declarativeNetRequest) return;
 
   const active = !isFilteringPaused(settings) && settings.adBlock.enabled;

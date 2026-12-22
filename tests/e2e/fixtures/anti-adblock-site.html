@@ -59,7 +59,7 @@
         .includes('[native code]');
       probeFrame.remove();
       const hasWindowTrace = Object.getOwnPropertyNames(window).some((k) =>
-        /webbroom/i.test(k),
+        /adshinobi/i.test(k),
       );
       document.getElementById('stealth-fingerprint').textContent =
         fetchLooksNative && openLooksNative && crossRealmFetchNative && !hasWindowTrace

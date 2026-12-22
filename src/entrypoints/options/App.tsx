@@ -20,7 +20,7 @@ import type {
   SensitivityLevel,
   SlopActionMode,
   StatsRecord,
-  WebBroomSettings,
+  AdShinobiSettings,
 } from '@/core/types';
 import { BrandMark } from '@/ui/components/BrandMark';
 import {
@@ -113,7 +113,7 @@ function downloadTextFile(filename: string, content: string, mime: string): void
 
 export function App() {
   const [activeTab, setActiveTab] = useState<TabId>('sites');
-  const [settings, setSettings] = useState<WebBroomSettings>(DEFAULT_SETTINGS);
+  const [settings, setSettings] = useState<AdShinobiSettings>(DEFAULT_SETTINGS);
   const [stats, setStats] = useState<StatsRecord>(DEFAULT_STATS);
   const [savedNotice, setSavedNotice] = useState<string>('');
 
@@ -167,7 +167,7 @@ export function App() {
     };
   }, []);
 
-  const persist = useCallback(async (next: WebBroomSettings, notice = 'Saved') => {
+  const persist = useCallback(async (next: AdShinobiSettings, notice = 'Saved') => {
     setSettings(next);
     await saveSettings(next);
     setSavedNotice(notice);
@@ -214,7 +214,7 @@ export function App() {
   const addChip = (
     value: string,
     clear: () => void,
-    updater: (clean: string) => WebBroomSettings,
+    updater: (clean: string) => AdShinobiSettings,
   ) => {
     const clean = value.trim();
     if (!clean) return;

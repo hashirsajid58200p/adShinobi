@@ -9,12 +9,12 @@ export default defineConfig({
   srcDir: 'src',
   modules: ['@wxt-dev/module-react'],
   manifest: ({ browser }) => ({
-    name: 'WebBroom – Ad Blocker & Feed Cleaner',
-    short_name: 'WebBroom',
+    name: 'AdShinobi: Stealth Ad & Popup Blocker',
+    short_name: 'AdShinobi',
     description:
-      'Block ads, popups, redirects & trackers on every site and clean cluttered feeds across 17 platforms locally. Zero tracking.',
+      'Block ads, popups, redirects & trackers across every site with optional AI slop filtering. 100% local, zero tracking.',
     homepage_url: 'https://github.com/hashirsajid58200p/webbroom',
-    version: '1.0.1',
+    version: '2.0.0',
     incognito: 'spanning',
     permissions: ['storage', 'declarativeNetRequest', 'activeTab', 'scripting', 'alarms'],
     host_permissions: [...UNIVERSAL_HOST_PERMISSIONS],
@@ -62,7 +62,7 @@ export default defineConfig({
       128: 'icons/icon-128.png',
     },
     action: {
-      default_title: 'WebBroom',
+      default_title: 'AdShinobi',
       default_icon: {
         16: 'icons/icon-16.png',
         32: 'icons/icon-32.png',
@@ -75,6 +75,7 @@ export default defineConfig({
       ? {
           browser_specific_settings: {
             gecko: {
+              // Preserved from v1.0.x so existing Firefox Add-ons users upgrade seamlessly
               id: 'webbroom@hashirsajid58200p.github.io',
               strict_min_version: '140.0',
               data_collection_permissions: {

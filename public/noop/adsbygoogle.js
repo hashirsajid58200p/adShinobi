@@ -1,4 +1,4 @@
-/* WebBroom local MV3 AdSense noop shim (prevents anti-adblock onerror traps) */
+/* AdShinobi local MV3 AdSense noop shim (prevents anti-adblock onerror traps) */
 (() => {
   const w = window;
   if (!Array.isArray(w.adsbygoogle)) {

@@ -404,7 +404,7 @@ describe('redirectGuard', () => {
     const coreDir = resolve(__dirname, '..', '..', 'src', 'core');
     const overlaySrc = readFileSync(resolve(coreDir, 'overlayShield.ts'), 'utf-8');
     const mainGuardSrc = readFileSync(resolve(coreDir, 'mainWorldGuard.ts'), 'utf-8');
-    expect(overlaySrc).not.toContain('data-webbroom-trusted-sites');
-    expect(mainGuardSrc).not.toContain('data-webbroom-trusted-sites');
+    expect(overlaySrc).not.toContain('data-adshinobi-trusted-sites');
+    expect(mainGuardSrc).not.toContain('data-adshinobi-trusted-sites');
   });
 });
