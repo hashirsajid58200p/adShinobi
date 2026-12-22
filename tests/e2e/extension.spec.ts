@@ -156,8 +156,12 @@ test('YouTube: hides Shorts/watched/Mixes/Playables by default; optional AI Slop
   await setAiSlopEnabled(true);
   await expect(page.locator('#card-clickbait')).toBeHidden();
 
-  // Click "Show anyway" inside Shadow DOM collapse stub
-  const showAnywayBtn = page.locator('[data-webbroom-ui="stub"] button[data-action="show"]').first();
+  // Click "Show anyway" inside Shadow DOM collapse stub and verify hide reason is shown
+  const ytStub = page.locator('[data-webbroom-ui="stub"]').first();
+  await expect(ytStub.locator('.reason')).not.toBeEmpty();
+  await expect(ytStub.locator('.score')).toHaveText(/\d+\/100/);
+  const showAnywayBtn = ytStub.locator('button[data-action="show"]');
+  await expect(showAnywayBtn).toHaveText('Show anyway');
   await expect(showAnywayBtn).toBeVisible();
   await showAnywayBtn.click();
   await expect(page.locator('#card-clickbait')).toBeVisible();
@@ -201,9 +205,11 @@ test('Reddit & X: hide promoted/clutter always; optional AI Slop collapses slop 
   await expect(rdPage.locator('#sh-bot-comment')).toBeHidden();
   await expect(rdPage.locator('#sh-clean-post')).toBeVisible();
 
-  const firstStubBtn = rdPage
-    .locator('[data-webbroom-ui="stub"] button[data-action="show"]')
-    .first();
+  const firstStub = rdPage.locator('[data-webbroom-ui="stub"]').first();
+  await expect(firstStub.locator('.reason')).toContainText(/AI|cliché|listicle|bait|reply/i);
+  await expect(firstStub.locator('.score')).toHaveText(/\d+\/100/);
+  const firstStubBtn = firstStub.locator('button[data-action="show"]');
+  await expect(firstStubBtn).toHaveText('Show anyway');
   await firstStubBtn.click();
   await expect(rdPage.locator('#sh-slop-post')).toBeVisible();
   expect(rdErrors).toEqual([]);

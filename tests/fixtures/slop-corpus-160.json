@@ -1,0 +1,1122 @@
+[
+  {
+    "id": "clean-001",
+    "context": "post",
+    "category": "tech-postmortem",
+    "label": "clean",
+    "text": "Spent the weekend tuning my local Postgres container and finally dropped the query time from 920ms down to 14ms by replacing a correlated subquery with a composite index on (account_id, created_at)."
+  },
+  {
+    "id": "clean-002",
+    "context": "post",
+    "category": "tech-bug-report",
+    "label": "clean",
+    "text": "Reproduced the tab-closing regression on Linux.\nBrowser: Chrome 131.0.6778\nOS: Ubuntu 24.04 LTS\nExtension version: 1.0.0\nSteps: Open any link with Ctrl+T while a YouTube tab is focused and wait 600ms."
+  },
+  {
+    "id": "clean-003",
+    "context": "post",
+    "category": "tech-changelog",
+    "label": "clean",
+    "text": "Release v2.4.0 is up on GitHub:\n✅ Fixed SQLite WAL checkpoint stall under heavy writes\n⚡ Reduced cold-start memory by 18 MB on arm64\n🐛 Fixed IPv6 fallback timeout in the HTTP client\n📌 Full diff and checksums are in the release notes."
+  },
+  {
+    "id": "clean-004",
+    "context": "post",
+    "category": "tech-hardware-specs",
+    "label": "clean",
+    "text": "Finally finished my quiet Linux workstation build for local compilation:\nCPU: AMD Ryzen 9 7900 (65W TDP)\nRAM: 64 GB DDR5-5600 ECC\nStorage: 2 TB WD SN850X NVMe\nCooling: Noctua NH-U12A\nIdle power draw at the wall is 38W and it is completely silent."
+  },
+  {
+    "id": "clean-005",
+    "context": "post",
+    "category": "tech-essay-emdash",
+    "label": "clean",
+    "text": "We migrated our billing worker off Celery — mostly because debugging stuck Redis locks at 2 a.m. had gotten old — onto a plain Postgres SKIP LOCKED queue — and our p99 retry latency fell by 70% the same afternoon."
+  },
+  {
+    "id": "clean-006",
+    "context": "post",
+    "category": "tech-postmortem-numbered",
+    "label": "clean",
+    "text": "What actually went wrong during Tuesday's outage:\n1. **TLS cert rotation:** The staging script wrote the new bundle without reloading Envoy.\n2. **Health checks:** Internal probes hit HTTP instead of HTTPS, so the LB stayed green.\n3. **Alert fatigue:** The expiry warning fired in a muted Slack channel.\nWe fixed all three today and added an external blackbox probe."
+  },
+  {
+    "id": "clean-007",
+    "context": "post",
+    "category": "tech-opinion-cliche",
+    "label": "clean",
+    "text": "Moving our test fixtures from a shared staging DB to ephemeral SQLite files was honestly a game-changer for CI. It's important to note that we still run a nightly Postgres integration job so dialect bugs don't slip through."
+  },
+  {
+    "id": "clean-008",
+    "context": "post",
+    "category": "tech-rfc-discussion",
+    "label": "clean",
+    "text": "Hot take: most teams reach for microservices three years too early. A single Go binary with clean internal packages and one Postgres database can handle 10k req/s before you ever need service discovery or distributed tracing."
+  },
+  {
+    "id": "clean-009",
+    "context": "post",
+    "category": "tech-debugging-steps",
+    "label": "clean",
+    "text": "If your Playwright extension tests hang in headless Chromium, check these four things:\n1. Make sure you pass --headless=new rather than legacy headless.\n2. Do not run two builds against the same .output folder in parallel.\n3. Wait for context.serviceWorkers() before querying chrome.runtime.\n4. Close temp userDataDir folders in afterAll."
+  },
+  {
+    "id": "clean-010",
+    "context": "post",
+    "category": "tech-retrospective",
+    "label": "clean",
+    "text": "Unpopular opinion: TypeScript's strictNullChecks catches way more production crashes than 80% of our mocked unit tests. In conclusion, we're keeping strict mode on even for internal scripts."
+  },
+  {
+    "id": "clean-011",
+    "context": "post",
+    "category": "tech-comparison",
+    "label": "clean",
+    "text": "Caching DNS responses aggressively is a double-edged sword. It shaves 25ms off cold requests, sure, but during a failover last month our worker pool kept hammering the drained IP for 12 minutes because the JVM default TTL ignored the 30s record."
+  },
+  {
+    "id": "clean-012",
+    "context": "post",
+    "category": "tech-with-code",
+    "label": "clean",
+    "text": "Here's why: our Safari users saw stale headers because of how the proxy stripped Vary.\n```http\nVary: Accept-Encoding, Origin\nCache-Control: public, max-age=300\n```\nAfter patching `src/server/cacheHeaders.ts`, hit ratios stayed at 94% with zero cross-origin bleed."
+  },
+  {
+    "id": "clean-013",
+    "context": "post",
+    "category": "news-journalism",
+    "label": "clean",
+    "text": "The city council voted 7–2 late Thursday to fund the north-south bus rapid transit corridor — a plan that has stalled twice since 2019 — after transit riders packed the chamber — leaving state matching funds locked in for the fall construction window."
+  },
+  {
+    "id": "clean-014",
+    "context": "post",
+    "category": "news-science",
+    "label": "clean",
+    "text": "Researchers at ETH Zurich published a 14-year dataset on Alpine glacier melt rates today. It is important to note that 2022 and 2023 alone accounted for more volume loss than the entire 1990s combined, according to the field measurements."
+  },
+  {
+    "id": "clean-015",
+    "context": "post",
+    "category": "essay-history",
+    "label": "clean",
+    "text": "Historians who delve into 17th-century Dutch shipping ledgers quickly notice how mundane most records are — barrels of herring, hemp rope, and tallow — yet together they stand as a testament to how tightly credit networks already spanned Europe."
+  },
+  {
+    "id": "clean-016",
+    "context": "post",
+    "category": "essay-film-review",
+    "label": "clean",
+    "text": "Rewatched Tarkovsky's Stalker in a packed 35mm revival screening last night. The pacing is a double-edged sword if you arrive tired, yet every long tracking shot across the flooded power station feels earned in a way modern CGI rarely touches."
+  },
+  {
+    "id": "clean-017",
+    "context": "post",
+    "category": "essay-book-review",
+    "label": "clean",
+    "text": "Finished Robert Caro's The Power Broker after four months on the train. It's not just a biography of Robert Moses, it's a forensic blueprint of how unelected public authorities rewrite a city's transit map for seventy years."
+  },
+  {
+    "id": "clean-018",
+    "context": "post",
+    "category": "essay-culture",
+    "label": "clean",
+    "text": "The museum's new textile wing displays a rich tapestry woven in Flanders around 1540 alongside the original dye recipes — madder root, weld, and woad — showing why the crimson borders survived five centuries of daylight."
+  },
+  {
+    "id": "clean-019",
+    "context": "post",
+    "category": "news-economics",
+    "label": "clean",
+    "text": "Nobody is talking about the municipal bond maturity wall hitting small water utilities next spring. Twenty-three counties in our state have to refinance at 4.8% instead of the 1.9% paper they issued in 2016."
+  },
+  {
+    "id": "clean-020",
+    "context": "post",
+    "category": "essay-sports",
+    "label": "clean",
+    "text": "Unpopular opinion: five-day Test cricket in overcast English conditions is still the most compelling broadcast sport on television. Nothing matches a 14-over spell where the ball seams two inches off a length."
+  },
+  {
+    "id": "clean-021",
+    "context": "post",
+    "category": "essay-music",
+    "label": "clean",
+    "text": "Listening to early 1970s Ethiopian jazz records on decent speakers — Mulatu Astatke, Hailu Mergia, Getatchew Mekurya — reminds you how much warmth tape saturation adds — you can practically hear the room breathe between horn phrases."
+  },
+  {
+    "id": "clean-022",
+    "context": "post",
+    "category": "news-energy",
+    "label": "clean",
+    "text": "Grid-scale lithium iron phosphate batteries added 9.4 GW of capacity in Texas over the last 18 months. Here's why: interconnection queues for standalone storage cleared twice as fast as gas peakers during the 2024 summer peak."
+  },
+  {
+    "id": "clean-023",
+    "context": "post",
+    "category": "social-recipe",
+    "label": "clean",
+    "text": "Weeknight chickpea stew that actually tastes good:\nPrep time: 10 minutes\nCook time: 25 minutes\nServings: 4 bowls\nTip: Smash a third of the chickpeas with the back of a wooden spoon so the broth thickens without cream."
+  },
+  {
+    "id": "clean-024",
+    "context": "post",
+    "category": "social-travel",
+    "label": "clean",
+    "text": "Our 5-day Kansai train itinerary for anyone planning an autumn trip:\nDay 1: Osaka street food around Shinsekai\nDay 2: Early train to Nara Park and Todai-ji\nDay 3: Kyoto Philosopher's Path before 7 a.m.\nDay 4: Day trip to Uji for tea shops\nDay 5: Back to Osaka for the evening flight"
+  },
+  {
+    "id": "clean-025",
+    "context": "post",
+    "category": "social-photography",
+    "label": "clean",
+    "text": "Caught the last tram coming up the hill in Lisbon right after the rain cleared. Shot on an old Pentax K1000 with Portra 400 at f/2.8. #filmphotography #35mm #lisbon #streetphotography #portra400 #analog"
+  },
+  {
+    "id": "clean-026",
+    "context": "post",
+    "category": "social-career-update",
+    "label": "clean",
+    "text": "Quick personal update: after four years on the payments infrastructure team, Friday was my last day. Taking three weeks off to visit family in Lahore and catch up on sleep before starting a new role in January."
+  },
+  {
+    "id": "clean-027",
+    "context": "post",
+    "category": "social-book-list",
+    "label": "clean",
+    "text": "Four non-fiction books I actually finished and loved this quarter:\n1. Designing Data-Intensive Applications by Martin Kleppmann\n2. The Making of the Atomic Bomb by Richard Rhodes\n3. Skunk Works by Ben Rich\n4. Kitchen Confidential by Anthony Bourdain\nIf you have a good engineering history rec, drop it below."
+  },
+  {
+    "id": "clean-028",
+    "context": "post",
+    "category": "social-parenting",
+    "label": "clean",
+    "text": "My four-year-old insisted on wearing rain boots to the grocery store in 32-degree heat today because 'puddles might happen inside.' Honestly hard to argue with that kind of contingency planning."
+  },
+  {
+    "id": "clean-029",
+    "context": "post",
+    "category": "social-gardening",
+    "label": "clean",
+    "text": "Switching our balcony tomatoes to fabric grow bags with drip stakes was a real game-changer during the July heatwave. Only lost two plants to blossom-end rot compared to half the crop last summer."
+  },
+  {
+    "id": "clean-030",
+    "context": "post",
+    "category": "social-short-paragraphs",
+    "label": "clean",
+    "text": "Walked 14 km across the hills behind my parents' house today.\n\nNo headphones.\n\nNo podcasts.\n\nJust wind in the pines and a thermos of cardamom tea at the ridge.\n\nCame back with two blisters and a much quieter head.\n\nNeed to do this more often."
+  },
+  {
+    "id": "clean-031",
+    "context": "post",
+    "category": "social-reddit-question",
+    "label": "clean",
+    "text": "Has anyone here repaired a loose USB-C port on a ThinkPad T14 Gen 2? Mine still charges on the secondary port, so I'm trying to decide whether to buy a hot-air rework station or just pay a local micro-soldering shop $90."
+  },
+  {
+    "id": "clean-032",
+    "context": "post",
+    "category": "social-fitness",
+    "label": "clean",
+    "text": "Ran my first half marathon in 1:48:22 this morning after 12 weeks of boring Zone 2 mileage. Legs felt completely fine until km 18 when the headwind off the river hit like a brick wall."
+  },
+  {
+    "id": "clean-033",
+    "context": "post",
+    "category": "social-coffee",
+    "label": "clean",
+    "text": "Hot take: a $35 hand grinder and freshly roasted beans beat a $900 automatic espresso machine fed six-month-old supermarket beans every single morning."
+  },
+  {
+    "id": "clean-034",
+    "context": "post",
+    "category": "social-music-gig",
+    "label": "clean",
+    "text": "Still buzzing from last night's basement gig — the PA blew out halfway through the second song — the drummer kept the tempo on a cracked ride cymbal — and the whole room sang the chorus a cappella."
+  },
+  {
+    "id": "clean-035",
+    "context": "post",
+    "category": "social-open-source",
+    "label": "clean",
+    "text": "Published my small weekend side project: a zero-dependency CLI that converts bank CSV exports into Beancount entries. Tested on three local banks so far; PRs welcome if your bank uses semicolon delimiters."
+  },
+  {
+    "id": "clean-036",
+    "context": "post",
+    "category": "social-event-details",
+    "label": "clean",
+    "text": "Monthly Rust & Systems meetup details for Saturday:\nVenue: Civic Library Room 2B\nTime: 2:00 PM to 4:30 PM\nTalks: Embedded Embassy timers & Lock-free ring buffers\nCost: Free, bring your laptop if you want to pair after."
+  },
+  {
+    "id": "clean-037",
+    "context": "post",
+    "category": "academic-abstract",
+    "label": "clean",
+    "text": "In this paper, we evaluate memory overhead across four garbage-collected runtimes under 50k concurrent WebSocket connections. It is worth noting that generational tuning reduced tail pause times by 41%. In conclusion, allocation rate dominates heap size above 10k sockets."
+  },
+  {
+    "id": "clean-038",
+    "context": "post",
+    "category": "tutorial-diy",
+    "label": "clean",
+    "text": "How I stopped my wooden front door from sticking every humid August:\n1. Check the top hinge screws first — mine had stripped into the pine jamb.\n2. Replace one short screw with a 3-inch framing screw into the king stud.\n3. Plane 1mm off the latch edge only if the reveal is still uneven.\n4. Seal the raw wood with spar urethane so moisture stops swelling it."
+  },
+  {
+    "id": "clean-039",
+    "context": "post",
+    "category": "tutorial-linux",
+    "label": "clean",
+    "text": "If your Linux laptop drains 15% battery overnight in s2idle, check `/sys/power/mem_sleep` and make sure NVMe APST is enabled. Let's break it down: look at `powertop` idle states first, then inspect wake sources in `/proc/acpi/wakeup`."
+  },
+  {
+    "id": "clean-040",
+    "context": "post",
+    "category": "tutorial-finance",
+    "label": "clean",
+    "text": "Most people don't realize that Roth IRA contributions (not earnings) can be withdrawn penalty-free at any time, though you lose the tax-free compounding space permanently once you pull the cash out."
+  },
+  {
+    "id": "clean-041",
+    "context": "post",
+    "category": "tutorial-cooking",
+    "label": "clean",
+    "text": "Whether you're a beginner or a seasoned home cook, buying a $15 instant-read digital thermometer solves 90% of overcooked chicken breast problems. Pull it at 160F and let carryover heat finish the last five degrees."
+  },
+  {
+    "id": "clean-042",
+    "context": "post",
+    "category": "academic-medical",
+    "label": "clean",
+    "text": "New randomized trial in NEJM followed 4,200 patients over five years. In conclusion, low-dose colchicine lowered recurrent cardiovascular events by 23% compared to placebo, with mild GI upset as the main side effect."
+  },
+  {
+    "id": "clean-043",
+    "context": "post",
+    "category": "tutorial-security",
+    "label": "clean",
+    "text": "Before you rotate your SSH keys on a remote VPS, keep a second root terminal open until you verify login with the new key. I locked myself out of a Hetzner box in 2021 and had to boot into the rescue image at midnight."
+  },
+  {
+    "id": "clean-044",
+    "context": "post",
+    "category": "academic-linguistics",
+    "label": "clean",
+    "text": "When we delve into Urdu and Persian loanwords in Swahili coastal dialects, the maritime trade routes of the Indian Ocean jump straight off the dictionary page — words for sails, compass bearings, and spices traveled together."
+  },
+  {
+    "id": "clean-045",
+    "context": "comment",
+    "category": "comment-substantive-agree",
+    "label": "clean",
+    "text": "Great post! The part about composite index column ordering saved us an hour of EXPLAIN ANALYZE guesswork this morning."
+  },
+  {
+    "id": "clean-046",
+    "context": "comment",
+    "category": "comment-substantive-this-way",
+    "label": "clean",
+    "text": "This is the way I ended up fixing it too — passing --dns-result-order=ipv4first stopped npm from timing out on dual-stack networks."
+  },
+  {
+    "id": "clean-047",
+    "context": "comment",
+    "category": "comment-came-here-plus",
+    "label": "clean",
+    "text": "Came here to say this, plus watch out for Safari's date parser choking on space-separated timestamps without a T."
+  },
+  {
+    "id": "clean-048",
+    "context": "comment",
+    "category": "comment-spot-on-plus",
+    "label": "clean",
+    "text": "Spot on about the memory leak — we hit the exact same WeakRef retention bug after upgrading to Node 22.4."
+  },
+  {
+    "id": "clean-049",
+    "context": "comment",
+    "category": "comment-couldnt-agree-plus",
+    "label": "clean",
+    "text": "Couldn't agree more on keeping the popup simple; burying a toggle three tabs deep guarantees nobody uses it."
+  },
+  {
+    "id": "clean-050",
+    "context": "comment",
+    "category": "comment-short-question",
+    "label": "clean",
+    "text": "Did you measure cold-start latency or only warm cache hits?"
+  },
+  {
+    "id": "clean-051",
+    "context": "comment",
+    "category": "comment-short-thanks",
+    "label": "clean",
+    "text": "Thanks for sharing the benchmark numbers — super helpful."
+  },
+  {
+    "id": "clean-052",
+    "context": "comment",
+    "category": "comment-short-casual",
+    "label": "clean",
+    "text": "Wait really? I thought Chrome dropped that limit back in 2024."
+  },
+  {
+    "id": "clean-053",
+    "context": "comment",
+    "category": "comment-counterpoint",
+    "label": "clean",
+    "text": "Fair point, though Firefox still lets you inspect network headers in webRequestBlocking without declarative limits."
+  },
+  {
+    "id": "clean-054",
+    "context": "comment",
+    "category": "comment-helpful-link",
+    "label": "clean",
+    "text": "You can check the exact DNR quota constants on https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/declarativeNetRequest"
+  },
+  {
+    "id": "clean-055",
+    "context": "comment",
+    "category": "comment-brief-pushback",
+    "label": "clean",
+    "text": "Disagree slightly — works great for small teams, falls apart once four squads share one monorepo."
+  },
+  {
+    "id": "clean-056",
+    "context": "comment",
+    "category": "comment-real-joke",
+    "label": "clean",
+    "text": "Nothing more permanent than a temporary nginx rewrite rule from 2018."
+  },
+  {
+    "id": "clean-057",
+    "context": "comment",
+    "category": "comment-practical-tip",
+    "label": "clean",
+    "text": "Add a tablespoon of pasta water right before tossing; makes the sauce cling without adding extra butter."
+  },
+  {
+    "id": "clean-058",
+    "context": "comment",
+    "category": "comment-short-congrats",
+    "label": "clean",
+    "text": "Congrats on shipping 1.0! Clean UI and zero telemetry is refreshing."
+  },
+  {
+    "id": "clean-059",
+    "context": "comment",
+    "category": "comment-followup",
+    "label": "clean",
+    "text": "Update: tried your suggestion on Ubuntu 24.04 and the audio crackle is completely gone now."
+  },
+  {
+    "id": "clean-060",
+    "context": "comment",
+    "category": "comment-nuance",
+    "label": "clean",
+    "text": "Well said, though I'd add that hardware keys still need a backup key stored offsite in case you lose your laptop bag."
+  },
+  {
+    "id": "clean-061",
+    "context": "post",
+    "category": "tech-changelog-hard",
+    "label": "clean",
+    "text": "Shipped v3.1.0 of our open-source PDF CLI today! Here's what changed:\n✅ Rewrote the font subsetter — honestly a game-changer for Japanese CJK file sizes\n⚡ Cut peak RSS memory from 410 MB to 88 MB on 500-page manuals\n🐛 Fixed rotated table clipping on Letter paper\n📦 Added prebuilt musl binaries for Alpine Linux\n📌 Breaking change: --compress now defaults to flate."
+  },
+  {
+    "id": "clean-062",
+    "context": "post",
+    "category": "tech-hardware-review-hard",
+    "label": "clean",
+    "text": "Six-month review of the Framework 13 AMD laptop after daily Linux use:\nCPU: Ryzen 7 7840U handles Rust compiles quietly\nDisplay: Matte 2.8K panel is a real game-changer outdoors\nBattery: 8.5 hours of coding on Fedora 41 with TLP\nKeyboard: Crisp travel, zero deck flex\nWeight: 1.3 kg in my backpack\nIt's important to note that sleep drain was 3%/hr until BIOS 3.05 fixed USB4 suspend."
+  },
+  {
+    "id": "clean-063",
+    "context": "post",
+    "category": "social-travel-hard",
+    "label": "clean",
+    "text": "Most people don't realize how cheap regional trains in northern Italy are if you skip the high-speed Frecciarossa. Here's how we routed six days:\nDay 1: Bologna porticoes and mercato di mezzo\nDay 2: Parma cheese dairy tour at 7 a.m.\nDay 3: Modena vinegar attic + Ferrari museum\nDay 4: Ravenna 6th-century mosaics\nDay 5: Ferrara by rented single-speed bike"
+  },
+  {
+    "id": "clean-064",
+    "context": "post",
+    "category": "social-recipe-hard",
+    "label": "clean",
+    "text": "Whether you're a beginner or a seasoned home baker, switching to cold-fermented pizza dough is a game-changer:\nPrep time: 15 minutes active mixing\nFermentation: 48 hours in the fridge at 4C\nHydration: 68% with bread flour\nBake time: 6 minutes on a preheated baking steel at 260C\nStorage: Freezes cleanly for up to a month."
+  },
+  {
+    "id": "clean-065",
+    "context": "post",
+    "category": "essay-film-hard",
+    "label": "clean",
+    "text": "Akira Kurosawa's High and Low remains staggering sixty years on — shot in razor-sharp Tohoscope — where the hill above Yokohama is a double-edged sword — it's not just a police procedural, it's a brutal study of post-war class resentment — and the train ransom sequence still leaves modern thrillers looking amateur. In conclusion, watch it on the biggest screen you can find."
+  },
+  {
+    "id": "clean-066",
+    "context": "post",
+    "category": "academic-paper-hard",
+    "label": "clean",
+    "text": "Summary of our USENIX Security paper where we delve into browser extension side-channels:\n1. **Method:** Measured timing across 4,200 Chrome Web Store extensions.\n2. **Findings:** 19% exposed predictable web-accessible resources.\n3. **Mitigation:** Enabling use_dynamic_url closed the fingerprinting vector.\nIt is worth noting that Firefox already randomizes UUIDs per profile. In conclusion, declarative dynamic URLs should be enabled by default."
+  },
+  {
+    "id": "clean-067",
+    "context": "post",
+    "category": "tech-incident-hard",
+    "label": "clean",
+    "text": "Post-incident summary for yesterday's 18-minute checkout degradation. Here's why it happened:\nService: payments-webhook-ingestor\nRegion: eu-central-1\nImpact: 4.2% of Stripe webhooks retried with 90s delay\nRoot cause: Connection pool exhausted during WAL vacuum\nMitigation: Raised PgBouncer default_pool_size from 40 to 120\nIt's important to note that zero customer charges were duplicated or lost."
+  },
+  {
+    "id": "clean-068",
+    "context": "post",
+    "category": "social-photo-hard",
+    "label": "clean",
+    "text": "Spent three freezing mornings on the Karakoram Highway waiting for the clouds to lift off Rakaposhi — fingers completely numb — shutter curtain sticking at -12C — yet that hand-built stone bridge below the glacier still stands as a testament to the road crews of the 1970s. #photography #pakistan #mountains #landscape #35mm #travel"
+  },
+  {
+    "id": "clean-069",
+    "context": "post",
+    "category": "tech-architecture-hard",
+    "label": "clean",
+    "text": "Hot take: event sourcing is a double-edged sword for CRUD startups — we tried it on an inventory service in 2022 — spent six months writing projection migrations — replaying 40 million events every time a schema field changed — and eventually replaced it with plain Postgres tables plus an audit log. In conclusion, keep your state model boring until audit replay is a legal requirement."
+  },
+  {
+    "id": "clean-070",
+    "context": "post",
+    "category": "essay-music-hard",
+    "label": "clean",
+    "text": "Picked up a 1978 Japanese pressing of Miles Davis's In a Silent Way — the tape hiss disappears behind Tony Williams's hi-hat — weaving a rich tapestry of Fender Rhodes chords — it's not just jazz fusion, it's ambient music invented a decade before Brian Eno coined the phrase."
+  },
+  {
+    "id": "clean-071",
+    "context": "post",
+    "category": "social-schedule-hard",
+    "label": "clean",
+    "text": "Unpopular opinion: single-track community conferences beat 8-track mega-conferences every time. Here's what we have lined up for Saturday:\nMorning: Keynote on SQLite internals\nMidday: Lightning talks (5 minutes strict)\nAfternoon: Live fuzzing workshop\nEvening: Pizza and board games across the street"
+  },
+  {
+    "id": "clean-072",
+    "context": "post",
+    "category": "social-fitness-hard",
+    "label": "clean",
+    "text": "Most people don't realize how little weekly volume you need to break a 22-minute 5K once you stop running every session too fast. Dropping easy pace by 45s/km was a game-changer for my shins:\nMonday: 6 km easy aerobic\nWednesday: 6x800m track intervals at 4:10/km\nFriday: 5 km recovery jog\nSunday: 12 km slow long run"
+  },
+  {
+    "id": "clean-073",
+    "context": "post",
+    "category": "social-gardening-hard",
+    "label": "clean",
+    "text": "Whether you're a beginner or a seasoned indoor gardener, five things that actually kept my ferns alive through dry winter heating:\n🌱 Group pots together on pebble trays for local humidity\n💧 Water thoroughly until it drains out the bottom, then empty the saucer\n☀️ Bright indirect north-facing window, never noon sun\n🪴 Repot only when roots circle the bottom\n✂️ Trim crisp brown fronds at the base\nIt's important to note that misting barely raises humidity for more than ten minutes."
+  },
+  {
+    "id": "clean-074",
+    "context": "post",
+    "category": "tutorial-finance-hard",
+    "label": "clean",
+    "text": "Most people don't realize you can roll an old employer 401(k) directly into an IRA without triggering a 20% withholding penalty. Here's how to avoid the paperwork trap:\n1. Open the rollover IRA at your new brokerage first.\n2. Ask the old custodian for a direct trustee-to-trustee transfer.\n3. Make sure the check is payable to the custodian FBO your name.\n4. Deposit within 60 days and keep the 1099-R for April."
+  },
+  {
+    "id": "clean-075",
+    "context": "post",
+    "category": "essay-bookclub-hard",
+    "label": "clean",
+    "text": "Book club notes on Ursula K. Le Guin's The Dispossessed:\nAuthor: Ursula K. Le Guin (1974)\nSetting: Twin worlds of Anarres and Urras\nThemes: Scarcity, bureaucracy, and the double-edged sword of revolution\nVerdict: Still sharper than almost anything published this decade.\nIn conclusion, read it slowly over a quiet weekend."
+  },
+  {
+    "id": "clean-076",
+    "context": "post",
+    "category": "social-oss-reflection-hard",
+    "label": "clean",
+    "text": "Unpopular opinion: small single-purpose extensions are harder to maintain than big frameworks.\n\nChrome ships a manifest tweak.\n\nSites rewrite their DOM.\n\nTests flake on CI.\n\nNobody is talking about the quiet hours spent keeping 15-year-old filter lists clean.\n\nStill worth doing when someone emails that their browser finally feels calm again."
+  },
+  {
+    "id": "clean-077",
+    "context": "comment",
+    "category": "comment-underrated-plus",
+    "label": "clean",
+    "text": "Underrated comment — salting the onions right at the start draws out the moisture way faster than waiting ten minutes."
+  },
+  {
+    "id": "clean-078",
+    "context": "comment",
+    "category": "comment-this-right-here-plus",
+    "label": "clean",
+    "text": "This right here — switching from fs.watch to chokidar fixed our macOS FSEvents double-fire bug immediately."
+  },
+  {
+    "id": "clean-079",
+    "context": "post",
+    "category": "social-sports-hard",
+    "label": "clean",
+    "text": "Hot take: pressing high for 90 minutes is a double-edged sword in a 38-game league season:\nQuarter 1: Pressed relentlessly and won 3 turnovers in the box\nQuarter 2: Midfield legs faded around minute 38\nQuarter 3: Conceded twice on simple long balls behind the line\nQuarter 4: Substitutes rescued a 2-2 draw at the death"
+  },
+  {
+    "id": "clean-080",
+    "context": "post",
+    "category": "essay-astronomy-hard",
+    "label": "clean",
+    "text": "Took the 8-inch Dobsonian two hours out of town past the valley light dome — Orion Nebula resolving into greenish wisps — Saturn's rings nearly edge-on this season — and when you delve into the old Messier catalog sketches from 1774, it's worth noting how much he saw through a tiny brass refractor."
+  },
+  {
+    "id": "slop-001",
+    "context": "post",
+    "category": "ai-listicle",
+    "label": "slop",
+    "text": "In today's fast-paced world, let's delve into how AI is a true game-changer.\nHere's why:\n1. **Speed:** Unlock the power of instant workflows.\n2. **Scale:** Revolutionize the way teams collaborate across time zones.\n3. **Security:** It's important to note that resilience stands as a testament to modern engineering.\nIn conclusion, whether you're a beginner or an expert, this is worth watching."
+  },
+  {
+    "id": "slop-002",
+    "context": "post",
+    "category": "ai-listicle",
+    "label": "slop",
+    "text": "Navigating the complexities of the ever-evolving landscape of remote work isn't easy. Let's break it down:\n1. **Clarity:** Establish transparent rituals that foster alignment.\n2. **Empathy:** It's not just about tasks, it's about human connection.\n3. **Momentum:** Harness the power of asynchronous feedback loops.\nIn conclusion, intentional leadership stands as a testament to thriving teams."
+  },
+  {
+    "id": "slop-003",
+    "context": "post",
+    "category": "ai-listicle",
+    "label": "slop",
+    "text": "In today's fast-paced digital age, unlocking the full potential of automation can revolutionize the way small businesses operate.\nHere's how:\n🚀 Streamline repetitive customer onboarding tasks\n✨ Elevate brand consistency across every channel\n💡 Harness the power of predictive analytics\n📌 Scale operations without burning out your team\n#AI #Productivity #Leadership #FutureOfWork #Innovation #SaaS"
+  },
+  {
+    "id": "slop-004",
+    "context": "post",
+    "category": "ai-broetry",
+    "label": "slop",
+    "text": "I almost quit my startup in 2023.\n\nEveryone told me to pivot.\n\nI didn't listen.\n\nMost people don't realize how close they are to a breakthrough.\n\nIt's not just about working harder, it's about thinking differently.\n\nRead that again.\n\nAgree? 👇"
+  },
+  {
+    "id": "slop-005",
+    "context": "post",
+    "category": "ai-broetry",
+    "label": "slop",
+    "text": "Stop scrolling.\n\nYou don't need another course.\n\nYou don't need another productivity app.\n\nYou need ruthless focus.\n\nMost people never realize that discipline beats motivation every day.\n\nRead this again.\n\nThoughts? 👇"
+  },
+  {
+    "id": "slop-006",
+    "context": "post",
+    "category": "ai-tropes-emdash",
+    "label": "slop",
+    "text": "Navigating the complexities of distributed teams isn't easy — it's not just about tools — it's about culture — a rich tapestry of shared rituals — and it stands as a testament to intentional leadership."
+  },
+  {
+    "id": "slop-007",
+    "context": "post",
+    "category": "ai-seo-filler",
+    "label": "slop",
+    "text": "Whether you're a beginner or a seasoned developer, delving into cloud-native architectures is a game-changer in today's fast-paced landscape. It's crucial to note that mastering observability unlocks the potential of resilient systems. All in all, embracing this ever-evolving ecosystem is essential."
+  },
+  {
+    "id": "slop-008",
+    "context": "post",
+    "category": "ai-listicle",
+    "label": "slop",
+    "text": "Let's delve deeper into why personal branding is a double-edged sword in today's ever-evolving industry. Here's why:\n1. **Authenticity:** People buy from people, not logos.\n2. **Consistency:** Showing up daily stands as a testament to your craft.\n3. **Value:** Unlock the power of storytelling to captivate your audience.\n4. **Leverage:** It's not just marketing, it's building trust at scale."
+  },
+  {
+    "id": "slop-009",
+    "context": "post",
+    "category": "ai-broetry",
+    "label": "slop",
+    "text": "A recruiter rejected me 47 times.\n\nI didn't complain.\n\nI built in public.\n\nSix months later, they reached out to hire me.\n\nThe lesson?\n\nYour network is your net worth.\n\nNobody is talking about how patience compounds.\n\nAgree? 👇 #Career #Growth #Mindset #Hustle #Leadership"
+  },
+  {
+    "id": "slop-010",
+    "context": "post",
+    "category": "ai-linkedin-slop",
+    "label": "slop",
+    "text": "In an ever-evolving world of product management, great leaders don't chase trends — they build a rich tapestry of customer obsession — unlocking the full power of cross-functional empathy — and revolutionizing the way teams ship value."
+  },
+  {
+    "id": "slop-011",
+    "context": "post",
+    "category": "ai-linkedin-slop",
+    "label": "slop",
+    "text": "Here's what nobody is talking about in B2B sales right now:\n💡 Empathy beats cold scripts every single time\n🔥 Active listening unlocks the power of trust\n🚀 Follow-up cadence is a true game-changer\n✅ Consistency stands as a testament to top performers\nBookmark this post for later! Agree? 👇"
+  },
+  {
+    "id": "slop-012",
+    "context": "post",
+    "category": "ai-medium-slop",
+    "label": "slop",
+    "text": "In today's fast-paced era, navigating the nuances of generative design requires more than technical skill. Let's break this down:\n- **Vision:** Define outcomes before picking tools.\n- **Iteration:** Harness the power of rapid prototyping.\n- **Ethics:** It's important to note that transparency builds lasting confidence.\nTo sum up, thoughtful design is not just aesthetics, it's strategy."
+  },
+  {
+    "id": "slop-013",
+    "context": "post",
+    "category": "ai-quora-slop",
+    "label": "slop",
+    "text": "Learning Python in 2026 is truly a game-changer, whether you're a novice or an experienced engineer. Let's delve into the key benefits:\n1. **Versatility:** From web backends to machine learning.\n2. **Community:** A rich tapestry of open-source libraries.\n3. **Career Growth:** Unlock the potential of high-demand roles.\nIn conclusion, starting today will revolutionize the way you solve problems."
+  },
+  {
+    "id": "slop-014",
+    "context": "post",
+    "category": "ai-marketing-slop",
+    "label": "slop",
+    "text": "Ready to unlock the full power of your creative workflow? In today's fast-paced digital age, navigating the challenges of content creation can feel overwhelming. Harnessing the power of modular templates is a game-changer — it's not merely about saving hours, it's about reclaiming your creative spark!"
+  },
+  {
+    "id": "slop-015",
+    "context": "post",
+    "category": "ai-broetry",
+    "label": "slop",
+    "text": "Unpopular opinion: Most managers don't want innovation.\n\nThey want predictability.\n\nThey want safe decks.\n\nThey want zero friction.\n\nMeanwhile, the builders are quietly shipping.\n\nRead that again.\n\nDisagree? Let me know in the comments"
+  },
+  {
+    "id": "slop-016",
+    "context": "post",
+    "category": "ai-linkedin-slop",
+    "label": "slop",
+    "text": "Hot take: AI won't replace you — someone harnessing the power of AI will.\nHere's why:\n🔥 Faster research and synthesis\n⚡ Seamless content repurposing\n💡 Smarter strategic decisions\n🚀 10x output without 10x burnout\nSave this post before your next sprint! #AI #FutureOfWork #Tech #Career #Growth"
+  },
+  {
+    "id": "slop-017",
+    "context": "tweet",
+    "category": "engagement-bait-thread",
+    "label": "slop",
+    "text": "Stop scrolling. Most people don't realize how easy it is to 10x your output.\nThread 🧵 1/12\n\n🚀 Build faster systems every morning\n✨ Ship without friction or overhead\n💡 Automate boring tasks immediately\n📌 Bookmark this thread before it gets deleted\n\nComment \"SYSTEM\" and I'll send you the Notion template. Agree? 👇"
+  },
+  {
+    "id": "slop-018",
+    "context": "tweet",
+    "category": "engagement-bait-dm",
+    "label": "slop",
+    "text": "I replaced a $150,000 marketing agency with 7 free AI workflows.\n\nNobody is talking about how fast this works.\n\nComment \"PLAYBOOK\" below and I'll DM you the entire swipe file for free (must be following).\n\nBookmark this post before I take it down!"
+  },
+  {
+    "id": "slop-019",
+    "context": "tweet",
+    "category": "engagement-bait-thread",
+    "label": "slop",
+    "text": "99% of people use ChatGPT completely wrong.\n\nI spent 400 hours studying prompt engineering so you don't have to.\n\nHere's what actually works (a thread 🧵):\n\n📌 Role-priming frameworks\n⚡ Recursive critique loops\n💡 Structured JSON outputs\n🔥 Zero-fluff system prompts"
+  },
+  {
+    "id": "slop-020",
+    "context": "tweet",
+    "category": "engagement-bait-dm",
+    "label": "slop",
+    "text": "Stop scrolling if you want to land remote tech roles in 2026.\n\nMost people don't realize recruiters spend 6 seconds per resume.\n\nReply \"RESUME\" and I'll send you my exact ATS template + cold email scripts.\n\nSave this thread for later!"
+  },
+  {
+    "id": "slop-021",
+    "context": "tweet",
+    "category": "engagement-bait-hot-take",
+    "label": "slop",
+    "text": "Unpopular opinion: College degrees are officially dead in 2026.\n\nMost people don't realize you can learn more in 90 days of shipping projects than 4 years of lectures.\n\nRead that again.\n\nAgree? 👇"
+  },
+  {
+    "id": "slop-022",
+    "context": "tweet",
+    "category": "engagement-bait-thread",
+    "label": "slop",
+    "text": "I analyzed 1,000 viral landing pages so you don't have to. 🧵 1/9\n\nHere's why 95% fail to convert:\n❌ Weak above-the-fold hooks\n❌ Zero social proof\n❌ Confusing pricing tiers\n❌ Missing urgency triggers\n\nBookmark this thread before it disappears!"
+  },
+  {
+    "id": "slop-023",
+    "context": "tweet",
+    "category": "engagement-bait-dm",
+    "label": "slop",
+    "text": "I built a $40k/mo micro-SaaS in one weekend using zero code.\n\nNobody is talking about this distribution hack.\n\nComment \"SAAS\" and I'll send you the 12-page breakdown.\n\nThoughts? 👇"
+  },
+  {
+    "id": "slop-024",
+    "context": "tweet",
+    "category": "engagement-bait-hustle",
+    "label": "slop",
+    "text": "Stop scrolling.\n\nYou are one skill away from financial freedom.\n\nNot five.\n\nNot ten.\n\nOne.\n\nMost people never realize the power of obsessive focus.\n\nRead that again.\n\n#Wealth #Mindset #Entrepreneur #Success #Grind #Freedom"
+  },
+  {
+    "id": "slop-025",
+    "context": "tweet",
+    "category": "engagement-bait-listicle",
+    "label": "slop",
+    "text": "7 free AI tools that feel illegal to know about in 2026 (Thread 🧵):\n\n🚀 Tool 1: Instant slide decks in 10 seconds\n✨ Tool 2: Automated video editing on autopilot\n💡 Tool 3: Cold outreach that writes itself\n🎯 Tool 4: One-click competitor teardown\n\nBookmark this now before it gets buried!"
+  },
+  {
+    "id": "slop-026",
+    "context": "tweet",
+    "category": "engagement-bait-dm",
+    "label": "slop",
+    "text": "Hot take: Cold emailing isn't dead — your personalization is.\n\nWe booked 64 enterprise demos last month with one 3-line template.\n\nDM \"DEMO\" and I'll share the exact sequence.\n\nSave this post for your next campaign!"
+  },
+  {
+    "id": "slop-027",
+    "context": "tweet",
+    "category": "engagement-bait-thread",
+    "label": "slop",
+    "text": "1/15 Every founder should memorize these 10 mental models.\n\nMost people don't realize how much faster decisions get when you apply first principles.\n\nLet's break it down:\n1. **Inversion:** Solve backwards from failure.\n2. **Leverage:** Code and media scale while you sleep.\n3. **Compounding:** Small daily edges win decades."
+  },
+  {
+    "id": "slop-028",
+    "context": "tweet",
+    "category": "engagement-bait-ragebait",
+    "label": "slop",
+    "text": "Unpopular opinion: If you aren't waking up at 5 AM, you aren't serious about winning.\n\nNobody is talking about how quiet mornings unlock the power of deep work.\n\nRead that again.\n\nAgree? 👇"
+  },
+  {
+    "id": "slop-029",
+    "context": "tweet",
+    "category": "engagement-bait-ai-hype",
+    "label": "slop",
+    "text": "This single AI agent just revolutionized the way startups do customer support.\n\nStop scrolling and watch this:\n⚡ 24/7 instant ticket resolution\n🔥 Zero human handoffs required\n🚀 90% lower operating cost\n\nComment \"AGENT\" and I'll send you the exact repo link 👇"
+  },
+  {
+    "id": "slop-030",
+    "context": "tweet",
+    "category": "engagement-bait-thread",
+    "label": "slop",
+    "text": "How to go from 0 to 100k followers in 90 days without paid ads. Thread 🧵\n\nMost people don't realize consistency is only half the game.\n\nHere's how:\n📌 Hook in line 1\n📌 Story in lines 2-5\n📌 Payoff + CTA at the end\n\nBookmark this thread for later! #CreatorEconomy #Growth #SocialMedia #Marketing #Branding"
+  },
+  {
+    "id": "slop-031",
+    "context": "tweet",
+    "category": "engagement-bait-broetry",
+    "label": "slop",
+    "text": "Hot take: Perfectionism is just procrastination in a nice suit.\n\nShip the ugly v1.\n\nCollect real feedback.\n\nIterate in public.\n\nRepeat for 365 days.\n\nRead that again.\n\nThoughts? 👇"
+  },
+  {
+    "id": "slop-032",
+    "context": "tweet",
+    "category": "engagement-bait-dm",
+    "label": "slop",
+    "text": "Nobody is talking about how easy it is to automate LinkedIn lead gen with AI.\n\nI turned 15 minutes a day into 40 inbound calls a month.\n\nComment \"LEADS\" below and I'll send you the complete blueprint + prompts. Agree? 👇"
+  },
+  {
+    "id": "slop-033",
+    "context": "post",
+    "category": "reddit-ai-slop",
+    "label": "slop",
+    "text": "Navigating the complexities of modern dating can truly feel like a double-edged sword. It's important to note that healthy boundaries aren't just about saying no — it's not just self-protection, it's self-respect — a rich tapestry of mutual trust that stands as a testament to emotional maturity. In conclusion, communicate openly and honor your peace."
+  },
+  {
+    "id": "slop-034",
+    "context": "post",
+    "category": "reddit-ai-slop",
+    "label": "slop",
+    "text": "In today's fast-paced world, let's delve into why minimalist workspaces are a game-changer for focus. Here's why:\n1. **Clutter-free desk:** Clear space equals clear thinking.\n2. **Intentional lighting:** Harness the power of warm ambient light.\n3. **Digital hygiene:** Silence notifications to unlock the potential of flow state.\nAll in all, small adjustments can revolutionize the way you work."
+  },
+  {
+    "id": "slop-035",
+    "context": "post",
+    "category": "reddit-ai-slop",
+    "label": "slop",
+    "text": "Whether you're a beginner or a seasoned investor, navigating the ever-evolving landscape of index funds is worth understanding. Let's break it down:\n- **Diversification:** Spread risk across entire markets.\n- **Low fees:** It's crucial to note that expense ratios compound over decades.\n- **Patience:** Staying the course stands as a testament to disciplined wealth building.\nIn conclusion, simplicity wins."
+  },
+  {
+    "id": "slop-036",
+    "context": "post",
+    "category": "medium-ai-slop",
+    "label": "slop",
+    "text": "Software engineering is undergoing a profound shift in today's fast-paced digital age. Let's delve deeper into what separates senior architects from the rest:\n1. **Systems Thinking:** Seeing beyond single tickets.\n2. **Communication:** It's not just about code, it's about alignment.\n3. **Adaptability:** Thriving in an ever-evolving ecosystem.\nTo sum up, mastering these pillars unlocks the full potential of your career."
+  },
+  {
+    "id": "slop-037",
+    "context": "post",
+    "category": "medium-ai-slop",
+    "label": "slop",
+    "text": "Sleep is the ultimate productivity hack — yet in today's fast-paced world — we treat rest as an afterthought — navigating the challenges of burnout — while ignoring a true game-changer that unlocks the power of cognitive clarity."
+  },
+  {
+    "id": "slop-038",
+    "context": "post",
+    "category": "quora-ai-slop",
+    "label": "slop",
+    "text": "Artificial intelligence is truly a double-edged sword in today's ever-evolving industry. Let's break it down:\n1. **Efficiency:** Automating routine workflows at scale.\n2. **Creativity:** Unlock the full power of rapid ideation.\n3. **Ethics:** It's important to note that human oversight remains vital.\nIn conclusion, those who harness the power of AI responsibly will lead the future."
+  },
+  {
+    "id": "slop-039",
+    "context": "post",
+    "category": "reddit-ai-slop",
+    "label": "slop",
+    "text": "Most people don't realize that stoicism isn't just ancient philosophy, it's a practical toolkit for navigating the complexities of modern stress. Let's delve into three habits:\n✅ Morning reflection on what you control\n✅ Evening journaling to process friction\n✅ Embracing discomfort to unlock the potential of resilience\nIn conclusion, steady habits stand as a testament to inner calm."
+  },
+  {
+    "id": "slop-040",
+    "context": "post",
+    "category": "blog-ai-slop",
+    "label": "slop",
+    "text": "In today's fast-paced landscape, cybersecurity is no longer optional — it's not just an IT checkbox, it's a boardroom imperative. Whether you're a beginner or a seasoned CISO, harnessing the power of zero-trust frameworks will revolutionize the way you protect customer data."
+  },
+  {
+    "id": "slop-041",
+    "context": "post",
+    "category": "reddit-ai-slop",
+    "label": "slop",
+    "text": "Here's why remote-first culture is a game-changer for hiring global talent:\n1. **Borderless talent:** Tap into a rich tapestry of perspectives.\n2. **Deep work:** Fewer drive-by interruptions mean better output.\n3. **Retention:** Flexibility stands as a testament to employee trust.\nIt's worth noting that clear documentation unlocks the full potential of distributed teams."
+  },
+  {
+    "id": "slop-042",
+    "context": "post",
+    "category": "blog-ai-slop",
+    "label": "slop",
+    "text": "Delve into the art of slow travel and you'll discover a rich tapestry of local traditions — it's not merely sightseeing — it's immersion — navigating the nuances of everyday life — and it stands as a testament to mindful exploration."
+  },
+  {
+    "id": "slop-043",
+    "context": "post",
+    "category": "quora-ai-slop",
+    "label": "slop",
+    "text": "Learning a second language as an adult can feel daunting, yet it's a game-changer for brain health. Let's break it down:\n1. **Immersion:** Surround yourself with native audio daily.\n2. **Consistency:** Fifteen focused minutes beat weekend cramming.\n3. **Community:** Practice with real speakers to unlock the power of fluency.\nAll in all, whether you're a novice or an intermediate learner, patience pays off."
+  },
+  {
+    "id": "slop-044",
+    "context": "post",
+    "category": "medium-ai-slop",
+    "label": "slop",
+    "text": "In today's fast-paced world of SaaS growth, customer onboarding is a make-or-break moment. Here's how to revolutionize the way users experience day one:\n✨ Eliminate friction in the first 60 seconds\n💡 Deliver an unmistakable aha-moment\n🚀 Harness the power of contextual nudges\n✅ Celebrate early wins to boost retention\nIn conclusion, great onboarding is not just UX, it's revenue."
+  },
+  {
+    "id": "slop-045",
+    "context": "post",
+    "category": "linkedin-ai-slop",
+    "label": "slop",
+    "text": "Stop scrolling and rethink how you run weekly 1-on-1s.\nMost people don't realize status updates kill psychological safety.\nLet's delve into a better format:\n1. **Energy check:** Ask what's draining them.\n2. **Blockers:** Remove friction fast.\n3. **Growth:** Unlock the full potential of their next quarter.\nBookmark this post for Monday! Agree? 👇"
+  },
+  {
+    "id": "slop-046",
+    "context": "post",
+    "category": "blog-ai-slop",
+    "label": "slop",
+    "text": "Navigating the challenges of an ever-evolving ecosystem requires resilient architecture. It is crucial to note that decoupling services is a double-edged sword — it's not just about scalability, it's about team autonomy — and when done well, it stands as a testament to thoughtful engineering."
+  },
+  {
+    "id": "slop-047",
+    "context": "comment",
+    "category": "bot-reply",
+    "label": "slop",
+    "text": "Came here to say this!! 💯"
+  },
+  {
+    "id": "slop-048",
+    "context": "comment",
+    "category": "bot-reply",
+    "label": "slop",
+    "text": "This is the way."
+  },
+  {
+    "id": "slop-049",
+    "context": "comment",
+    "category": "bot-reply",
+    "label": "slop",
+    "text": "Couldn't agree more! 🙌🔥"
+  },
+  {
+    "id": "slop-050",
+    "context": "comment",
+    "category": "bot-reply",
+    "label": "slop",
+    "text": "Great post, thanks for sharing! 🚀"
+  },
+  {
+    "id": "slop-051",
+    "context": "comment",
+    "category": "bot-reply",
+    "label": "slop",
+    "text": "100% this."
+  },
+  {
+    "id": "slop-052",
+    "context": "comment",
+    "category": "bot-reply",
+    "label": "slop",
+    "text": "Spot on!"
+  },
+  {
+    "id": "slop-053",
+    "context": "comment",
+    "category": "bot-reply",
+    "label": "slop",
+    "text": "Underrated comment 💯"
+  },
+  {
+    "id": "slop-054",
+    "context": "comment",
+    "category": "bot-reply",
+    "label": "slop",
+    "text": "Insightful share, thanks for sharing! 👏"
+  },
+  {
+    "id": "slop-055",
+    "context": "comment",
+    "category": "bot-reply",
+    "label": "slop",
+    "text": "Well said! 👏🔥"
+  },
+  {
+    "id": "slop-056",
+    "context": "comment",
+    "category": "bot-reply",
+    "label": "slop",
+    "text": "So true!!"
+  },
+  {
+    "id": "slop-057",
+    "context": "comment",
+    "category": "bot-reply",
+    "label": "slop",
+    "text": "Literally came here to say this 🙌"
+  },
+  {
+    "id": "slop-058",
+    "context": "comment",
+    "category": "ai-bot-comment",
+    "label": "slop",
+    "text": "Great insights! It's important to note that in today's fast-paced world, navigating the complexities of this shift is truly a game-changer. Stands as a testament to great leadership! 🚀"
+  },
+  {
+    "id": "slop-059",
+    "context": "comment",
+    "category": "ai-bot-comment",
+    "label": "slop",
+    "text": "Love this perspective! In today's ever-evolving landscape, unlocking the full potential of these habits isn't just smart, it's essential. Truly a game-changer! 💡"
+  },
+  {
+    "id": "slop-060",
+    "context": "comment",
+    "category": "spam-bot-comment",
+    "label": "slop",
+    "text": "Stop scrolling! Comment \"GUIDE\" below and I'll DM you the full automation checklist for free. Bookmark this now! 👇"
+  },
+  {
+    "id": "slop-061",
+    "context": "post",
+    "category": "modern-llm-slop",
+    "label": "slop",
+    "text": "Let's be honest: most productivity advice is broken.\nHere's the brutal truth: AI agents are quietly reshaping how top performers operate.\nUnlocking the full potential of automated systems will elevate your daily output and foster a culture of effortless execution."
+  },
+  {
+    "id": "slop-062",
+    "context": "post",
+    "category": "modern-broetry",
+    "label": "slop",
+    "text": "Here's the uncomfortable truth:\n\nNobody is coming to save your career.\n\nNot your manager.\n\nNot your degree.\n\nNot your company.\n\nLet that sink in.\n\nSave this post for later."
+  },
+  {
+    "id": "slop-063",
+    "context": "comment",
+    "category": "ai-bot-comment",
+    "label": "slop",
+    "text": "Love this perspective! In an era where everything moves fast, unlocking the full potential of these habits is truly a game-changer! 💡"
+  },
+  {
+    "id": "slop-064",
+    "context": "comment",
+    "category": "bot-reply",
+    "label": "slop",
+    "text": "This right here 💯"
+  },
+  {
+    "id": "slop-065",
+    "context": "comment",
+    "category": "bot-reply",
+    "label": "slop",
+    "text": "Preach!! 🙌"
+  },
+  {
+    "id": "slop-066",
+    "context": "comment",
+    "category": "bot-reply",
+    "label": "slop",
+    "text": "Louder for the people in the back!! 👏🔥"
+  },
+  {
+    "id": "slop-067",
+    "context": "comment",
+    "category": "bot-reply",
+    "label": "slop",
+    "text": "Needed to hear this today 🙏💯"
+  },
+  {
+    "id": "slop-068",
+    "context": "comment",
+    "category": "bot-reply",
+    "label": "slop",
+    "text": "Following for more! 🚀"
+  },
+  {
+    "id": "slop-069",
+    "context": "comment",
+    "category": "bot-reply",
+    "label": "slop",
+    "text": "Gold. Pure gold. 💯"
+  },
+  {
+    "id": "slop-070",
+    "context": "tweet",
+    "category": "engagement-bait-dm",
+    "label": "slop",
+    "text": "I built an AI agent that writes cold emails on autopilot.\n\nWant the full workflow?\n\nDrop \"AGENT\" in the comments and I'll DM it to you 👇"
+  },
+  {
+    "id": "slop-071",
+    "context": "tweet",
+    "category": "engagement-bait-dm",
+    "label": "slop",
+    "text": "I compiled 250 ChatGPT prompts for founders.\n\nLike + reply \"PROMPTS\" and I'll send you the Notion doc for free. Bookmark this now!"
+  },
+  {
+    "id": "slop-072",
+    "context": "tweet",
+    "category": "engagement-bait-thread",
+    "label": "slop",
+    "text": "99% of developers miss these 5 productivity hacks.\n\nI spent 200 hours testing them so you don't have to.\n\nA thread 🧵:\n🚀 Hack 1: Automate your standups\n✨ Hack 2: Let AI write your PR descriptions\n💡 Hack 3: Batch deep work blocks"
+  },
+  {
+    "id": "slop-073",
+    "context": "post",
+    "category": "modern-linkedin-slop",
+    "label": "slop",
+    "text": "In an era where digital transformation is quietly reshaping every industry, leaders must foster a culture of continuous learning. Unlocking the potential of agile mindsets isn't just an advantage — it's survival."
+  },
+  {
+    "id": "slop-074",
+    "context": "post",
+    "category": "modern-reddit-slop",
+    "label": "slop",
+    "text": "Let's be honest: setting boundaries at work can feel overwhelming in an era where hustle culture dominates. Here's the brutal truth: saying no isn't selfish — it's strategic. Elevate your mental clarity by protecting your calendar."
+  },
+  {
+    "id": "slop-075",
+    "context": "post",
+    "category": "modern-medium-slop",
+    "label": "slop",
+    "text": "Prompt engineering is quietly reshaping the future of software. Unlocking the power of structured context windows can elevate your daily output. Let's dive into why mastering this skill is no longer optional."
+  },
+  {
+    "id": "slop-076",
+    "context": "tweet",
+    "category": "modern-broetry-tweet",
+    "label": "slop",
+    "text": "Most people sleep on this.\n\nYou don't need VC funding.\n\nYou don't need a 10-person team.\n\nYou need one high-leverage skill.\n\nLet that sink in.\n\nAgree? 👇"
+  },
+  {
+    "id": "slop-077",
+    "context": "post",
+    "category": "modern-quora-slop",
+    "label": "slop",
+    "text": "Choosing between React and Vue in 2026 depends on your goals. Let's dive into the key considerations:\n1. **Ecosystem:** Vast community support and seamless integration.\n2. **Performance:** Elevate your user experience effortlessly.\n3. **Scalability:** Stands as a testament to modern frontend design."
+  },
+  {
+    "id": "slop-078",
+    "context": "post",
+    "category": "modern-blog-slop",
+    "label": "slop",
+    "text": "In an era where attention is the ultimate currency, standing out online requires more than luck. Unlocking the full potential of authentic storytelling can elevate your brand and foster a culture of loyal advocates."
+  },
+  {
+    "id": "slop-079",
+    "context": "comment",
+    "category": "ai-bot-comment",
+    "label": "slop",
+    "text": "Such a valuable reminder! Unlocking the full potential of consistent habits really is a game-changer. Let's be honest: small daily steps elevate your trajectory! 🙌"
+  },
+  {
+    "id": "slop-080",
+    "context": "tweet",
+    "category": "engagement-bait-thread",
+    "label": "slop",
+    "text": "Steal my 6-step content engine that generated 4M views last month (Thread 🧵):\n\n🔥 Step 1: Hook with a bold claim\n💡 Step 2: Deliver rapid-fire value\n📌 Step 3: End with a comment trigger\n\nSave this post before it gets buried!"
+  }
+]

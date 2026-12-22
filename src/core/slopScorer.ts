@@ -1,5 +1,6 @@
 import {
   AI_CLICHE_RULES,
+  AI_COMMENT_OPENER_RULES,
   BOT_REPLY_PATTERNS,
   ENGAGEMENT_BAIT_RULES,
   FALSE_POSITIVE_EXEMPTIONS,
@@ -15,7 +16,7 @@ const EMOJI_BULLET_LINE_RE =
   /^\s*(?:[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]|[✅❌⚡🔥🚀✨💡📌🎯👇👉🧵⭐️])\s+\S/u;
 
 const SYMMETRIC_BOLD_COLON_RE =
-  /^\s*(?:(?:\d+[.)]|[-*•])\s+)?(?:\*\*[^*\n]{2,40}:\*\*|\*\*[^*\n]{2,40}\*\*\s*[:—-]|(?:[A-Z][A-Za-z0-9 '&/-]{1,32}):\s+\S)/;
+  /^\s*(?:(?:\d+[.)]|[-*•])\s+(?:\*\*[^*\n]{2,40}:?\*\*\s*[:—-]?|(?:[A-Z][A-Za-z0-9 '&/-]{1,32}):\s+\S)|\*\*[^*\n]{2,40}:\*\*|\*\*[^*\n]{2,40}\*\*\s*[:—-])/;
 
 const NUMBERED_LIST_LINE_RE = /^\s*\d+[.)]\s+\S/;
 
@@ -36,14 +37,14 @@ function detectCadenceSignals(text: string): {
 
   let hasListicleCadence = false;
 
-  // 1. High em-dash density in short/medium posts (>= 3 em-dashes in <= 1200 chars)
+  // 1. High em-dash density in short/medium posts (>= 3 em-dashes in <= 1400 chars)
   const emDashCount = (text.match(/—/g) ?? []).length;
   if (emDashCount >= 3 && text.length <= 1400) {
     matches.push({
       id: 'cadence-em-dash-density',
       category: 'cadence',
       label: `High em-dash cadence (${emDashCount}× "—")`,
-      weight: emDashCount >= 5 ? 24 : 18,
+      weight: emDashCount >= 5 ? 16 : 10,
     });
   }
 
@@ -55,7 +56,7 @@ function detectCadenceSignals(text: string): {
       id: 'cadence-emoji-bullets',
       category: 'cadence',
       label: `Emoji-led listicle (${emojiBulletCount} bullet lines)`,
-      weight: emojiBulletCount >= 5 ? 28 : 22,
+      weight: emojiBulletCount >= 5 ? 20 : 16,
     });
   }
 
@@ -96,7 +97,7 @@ function detectCadenceSignals(text: string): {
       id: 'cadence-hashtag-stuffing',
       category: 'cadence',
       label: `Hashtag stuffing (${hashtagCount} tags)`,
-      weight: 16,
+      weight: 12,
     });
   }
 
@@ -183,6 +184,23 @@ export function scoreText(
   }
 
   if (text.length >= MIN_POST_LENGTH) {
+    // 0. Generic AI bot comment openers (only in comment context)
+    if (context === 'comment' && flagBotReplies) {
+      for (const rule of AI_COMMENT_OPENER_RULES) {
+        const m = rule.pattern.exec(text);
+        if (m) {
+          matches.push({
+            id: rule.id,
+            category: rule.category,
+            label: rule.label,
+            weight: rule.weight,
+            excerpt: m[0].trim(),
+          });
+          break;
+        }
+      }
+    }
+
     // 1. AI Cliché vocabulary
     for (const rule of AI_CLICHE_RULES) {
       const m = rule.pattern.exec(text);

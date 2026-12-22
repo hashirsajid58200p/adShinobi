@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { scoreText } from '@/core/slopScorer';
+import { DEFAULT_SETTINGS } from '@/core/storage';
 
 describe('slopScorer', () => {
   it('flags obvious multi-signal AI listicle slop with clear reasons', () => {
@@ -134,5 +137,63 @@ TypeError: Cannot read properties of undefined (reading 'observe')
     }
     const elapsedPerPost = (performance.now() - start) / iterations;
     expect(elapsedPerPost).toBeLessThan(1);
+  });
+
+  it('keeps AI slop filtering OFF by default and defaults to explainable collapse mode', () => {
+    expect(DEFAULT_SETTINGS.aiSlop.enabled).toBe(false);
+    expect(DEFAULT_SETTINGS.aiSlop.mode).toBe('collapse');
+    expect(DEFAULT_SETTINGS.aiSlop.sensitivity).toBe('balanced');
+  });
+
+  it('meets false-positive and recall guardrails on the 160-post labelled evaluation corpus', () => {
+    interface CorpusEntry {
+      id: string;
+      context: 'post' | 'comment' | 'tweet';
+      category: string;
+      label: 'clean' | 'slop';
+      text: string;
+    }
+
+    const corpusPath = resolve(process.cwd(), 'tests/fixtures/slop-corpus-160.json');
+    const corpus = JSON.parse(readFileSync(corpusPath, 'utf-8')) as CorpusEntry[];
+    expect(corpus.length).toBeGreaterThanOrEqual(100);
+
+    const evaluate = (sensitivity: 'light' | 'balanced' | 'strict') => {
+      let tp = 0;
+      let fp = 0;
+      let tn = 0;
+      let fn = 0;
+      for (const item of corpus) {
+        const res = scoreText(item.text, {
+          sensitivity,
+          context: item.context,
+          flagBotReplies: true,
+          flagEngagementBait: true,
+        });
+        if (res.verdict === 'slop') {
+          expect(res.reasons.length).toBeGreaterThan(0);
+        }
+        if (item.label === 'slop' && res.verdict === 'slop') tp++;
+        else if (item.label === 'clean' && res.verdict === 'slop') fp++;
+        else if (item.label === 'clean' && res.verdict === 'clean') tn++;
+        else fn++;
+      }
+      return {
+        fpr: fp / (fp + tn),
+        recall: tp / (tp + fn),
+        fp,
+        tp,
+      };
+    };
+
+    const light = evaluate('light');
+    const balanced = evaluate('balanced');
+    const strict = evaluate('strict');
+
+    expect(light.fpr).toBe(0);
+    expect(balanced.fpr).toBeLessThanOrEqual(0.025);
+    expect(balanced.recall).toBeGreaterThanOrEqual(0.9);
+    expect(strict.fpr).toBeLessThanOrEqual(0.06);
+    expect(strict.recall).toBeGreaterThanOrEqual(0.95);
   });
 });
