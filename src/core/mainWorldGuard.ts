@@ -263,11 +263,9 @@ export function installMainWorldRedirectGuard(win: Window = window): void {
     return el;
   };
 
-  const isGuardActive = (): boolean => {
-    const flag = win.document.documentElement?.getAttribute('data-webbroom-antiredirect');
-    // Default active until isolated script explicitly disables/pauses it
-    return flag !== '0';
-  };
+  // Script injection itself is gated via chrome.scripting.registerContentScripts + excludeMatches
+  // so pages can never turn protection off by mutating DOM attributes.
+  const isGuardActive = (): boolean => true;
 
   // Keep user allowlists/trusted sites private in the isolated world (never read from page DOM)
   const getTrustedSites = (): string[] => [];

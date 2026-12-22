@@ -432,10 +432,6 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
     applyRootGates(doc, {
       'data-webbroom-cosmetic': active && settings.adBlock.cosmeticFiltering,
     });
-    doc.documentElement?.setAttribute(
-      'data-webbroom-antiadblock',
-      active && settings.adBlock.antiAdblockBypass ? '1' : '0',
-    );
   };
 
   const scan = (doc: Document, settings: WebBroomSettings): number => {

@@ -300,22 +300,22 @@ export function createYouTubeAdapter(callbacks: AdapterCallbacks = {}): SiteAdap
     doc.querySelectorAll('[data-webbroom-ui="hide-channel"]').forEach((n) => n.remove());
   };
 
+  let ytAdSkipActive = false;
+
   const syncGates = (doc: Document, settings: WebBroomSettings) => {
-    const active = !isFilteringPaused(settings) && settings.sites.youtube.enabled;
     const href = doc.defaultView?.location?.href ?? '';
+    const siteAllowlisted = Boolean(href && isHostAllowlisted(href, settings.adBlock.allowlistedSites));
+    const active = !isFilteringPaused(settings) && settings.sites.youtube.enabled && !siteAllowlisted;
     const ytAdBlockOn =
       !isFilteringPaused(settings) &&
       settings.adBlock.enabled &&
-      !(href && isHostAllowlisted(href, settings.adBlock.allowlistedSites));
+      !siteAllowlisted;
+    ytAdSkipActive = ytAdBlockOn && settings.adBlock.youtubeAdSkip;
     applyRootGates(doc, {
       'data-webbroom-yt-shorts': active && settings.sites.youtube.hideShorts,
       'data-webbroom-yt-mixes': active && settings.sites.youtube.hideMixes,
       'data-webbroom-yt-ads': ytAdBlockOn,
     });
-    doc.documentElement?.setAttribute(
-      'data-webbroom-yt-adskip',
-      ytAdBlockOn && settings.adBlock.youtubeAdSkip ? '1' : '0',
-    );
   };
 
   const handleNavigation = (doc: Document, settings: WebBroomSettings) => {
@@ -365,7 +365,7 @@ export function createYouTubeAdapter(callbacks: AdapterCallbacks = {}): SiteAdap
         if (mainVideo && !boundVideos.has(mainVideo)) {
           boundVideos.add(mainVideo);
           const onVideoTick = () => {
-            if (doc.documentElement?.getAttribute('data-webbroom-yt-adskip') !== '0') {
+            if (ytAdSkipActive) {
               trySkipActiveYouTubeAd(doc);
             }
           };
@@ -379,10 +379,7 @@ export function createYouTubeAdapter(callbacks: AdapterCallbacks = {}): SiteAdap
           counts.ads++;
           if (activeAdWatcher === null && findActiveAdPlayer(doc)) {
             activeAdWatcher = setInterval(() => {
-              if (
-                doc.documentElement?.getAttribute('data-webbroom-yt-adskip') === '0' ||
-                !findActiveAdPlayer(doc)
-              ) {
+              if (!ytAdSkipActive || !findActiveAdPlayer(doc)) {
                 restoreVideoMuteIfNeeded(doc);
                 return;
               }

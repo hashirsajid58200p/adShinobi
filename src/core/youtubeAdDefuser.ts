@@ -121,7 +121,7 @@ export function stripYouTubeAdFields<T>(payload: T): T {
 
 /**
  * Installs MAIN-world YouTube player & feed ad sanitizer at `document_start` (only runs on youtube.com).
- * Controlled live via `data-webbroom-yt-adskip` on `<html>`.
+ * Controlled via `chrome.scripting.registerContentScripts` with `excludeMatches` (no DOM flags).
  */
 export function installYouTubeAdDefuser(win: Window = window): void {
   const host = (win.location?.hostname ?? '').toLowerCase();
@@ -131,10 +131,7 @@ export function installYouTubeAdDefuser(win: Window = window): void {
   installedWindows.add(win);
   const g = win as unknown as Record<string, unknown>;
 
-  const isAdSkipActive = (): boolean => {
-    const flag = win.document.documentElement?.getAttribute('data-webbroom-yt-adskip');
-    return flag !== '0';
-  };
+  const isAdSkipActive = (): boolean => true;
 
   // 1. Intercept `window.ytInitialPlayerResponse` & `window.ytInitialData` on initial page load
   for (const globalKey of ['ytInitialPlayerResponse', 'ytInitialData'] as const) {

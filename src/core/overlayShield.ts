@@ -292,20 +292,7 @@ export function mountOverlayAndRedirectShield(): void {
     isSiteTrusted(window.location.href, currentSettings.antiRedirect.trustedSites) ||
     isHostAllowlisted(window.location.href, currentSettings.adBlock.allowlistedSites);
 
-  const syncDomBridge = () => {
-    const root = document.documentElement;
-    if (!root) return;
-    const active =
-      !isFilteringPaused(currentSettings) &&
-      currentSettings.antiRedirect.enabled &&
-      currentSettings.antiRedirect.blockPopunders &&
-      !isTrustedOrAllowlisted();
-
-    root.setAttribute('data-webbroom-antiredirect', active ? '1' : '0');
-  };
-
   const runOverlayScan = () => {
-    syncDomBridge();
     if (
       isFilteringPaused(currentSettings) ||
       !currentSettings.antiRedirect.enabled ||
@@ -358,7 +345,6 @@ export function mountOverlayAndRedirectShield(): void {
     showBlockedToast(document, parsed.url, parsed.host, () => {
       void (async () => {
         currentSettings = await addTrustedRedirectSite(window.location.hostname);
-        syncDomBridge();
       })();
     });
   };
@@ -401,7 +387,6 @@ export function mountOverlayAndRedirectShield(): void {
     } catch {
       currentSettings = structuredClone(DEFAULT_SETTINGS);
     }
-    syncDomBridge();
 
     const startObserver = () => {
       runOverlayScan();

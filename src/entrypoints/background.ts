@@ -1,4 +1,5 @@
 import { syncDnrRules } from '@/core/dnrManager';
+import { syncMainWorldScripts } from '@/core/mainWorldManager';
 import {
   createEmptyCounts,
   DEFAULT_SETTINGS,
@@ -95,7 +96,7 @@ export default defineBackground(() => {
             pausedUntil: null,
           },
         });
-        await syncDnrRules(resumed);
+        await Promise.all([syncDnrRules(resumed), syncMainWorldScripts(resumed)]);
         return;
       }
       schedulePauseResume(current);
@@ -128,7 +129,7 @@ export default defineBackground(() => {
     try {
       await ensureActionIcon();
       const settings = await getSettings();
-      await syncDnrRules(settings);
+      await Promise.all([syncDnrRules(settings), syncMainWorldScripts(settings)]);
       schedulePauseResume(settings);
     } catch (err) {
       console.error('[WebBroom] Failed to sync rules on startup:', err);
@@ -144,7 +145,7 @@ export default defineBackground(() => {
       const saved = await saveSettings(settings ?? DEFAULT_SETTINGS);
       const stats = await getStats();
       await browser.storage.local.set({ [STATS_STORAGE_KEY]: stats ?? DEFAULT_STATS });
-      await syncDnrRules(saved);
+      await Promise.all([syncDnrRules(saved), syncMainWorldScripts(saved)]);
       schedulePauseResume(saved);
     } catch (err) {
       console.error('[WebBroom] Failed to initialize storage on install:', err);
@@ -169,6 +170,7 @@ export default defineBackground(() => {
     if (!nextRaw) return;
     const nextSettings = migrateSettings(nextRaw);
     void syncDnrRules(nextSettings);
+    void syncMainWorldScripts(nextSettings);
     schedulePauseResume(nextSettings);
   });
 

@@ -171,10 +171,9 @@ export function installAntiAdblockDefuser(win: Window = window): void {
   installedWindows.add(win);
   const g = win as unknown as Record<string, unknown>;
 
-  const isActive = (): boolean => {
-    const flag = win.document.documentElement?.getAttribute('data-webbroom-antiadblock');
-    return flag !== '0';
-  };
+  // Script injection is controlled via chrome.scripting.registerContentScripts + excludeMatches;
+  // never read page-writable DOM attributes.
+  const isActive = (): boolean => true;
 
   // 1. Lock canary globals so adblock detectors always read "no adblock"
   const lockedGlobals: Record<string, boolean | number> = {
@@ -472,9 +471,7 @@ export function installAntiAdblockDefuser(win: Window = window): void {
   try {
     const ElCtor = (win as unknown as { Element?: typeof Element }).Element;
     if (ElCtor?.prototype?.attachShadow) {
-      const isCosmeticEnabled = (): boolean =>
-        win.document.documentElement?.getAttribute('data-webbroom-antiadblock') !== '0' &&
-        win.document.documentElement?.getAttribute('data-webbroom-cosmetic') !== '0';
+      const isCosmeticEnabled = (): boolean => true;
 
       const evaluateShadowHost = (host: Element, shadow: ShadowRoot) => {
         if (!isCosmeticEnabled()) return;

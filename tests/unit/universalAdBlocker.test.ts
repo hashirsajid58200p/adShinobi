@@ -97,7 +97,7 @@ describe('universalAdBlocker', () => {
     const blocker = createUniversalAdBlocker();
     blocker.scan(doc, settings);
 
-    expect(doc.documentElement.getAttribute('data-webbroom-antiadblock')).toBe('1');
+    expect(doc.documentElement.getAttribute('data-webbroom-antiadblock')).toBeNull();
     expect(doc.getElementById('fc-wall')?.style.display).toBe('none');
     expect(doc.getElementById('article-main')?.style.filter).toBe('none');
     expect(doc.body.style.overflow).toBe('auto');
