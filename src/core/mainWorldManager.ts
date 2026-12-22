@@ -1,3 +1,4 @@
+import { DOMAIN_SCRIPTLETS } from '@/generated/domainScriptlets';
 import { isFilteringPaused, isHostAllowlisted, normalizeHostname } from './storage';
 import type { WebBroomSettings } from './types';
 
@@ -39,6 +40,19 @@ export interface MainWorldScriptSpec {
   world: 'MAIN';
   allFrames: boolean;
   persistAcrossSessions: boolean;
+}
+
+function buildDomainMatchPatterns(hosts: readonly string[]): string[] {
+  const patterns: string[] = [];
+  for (const raw of hosts) {
+    const host = normalizeHostname(raw);
+    if (!host || !host.includes('.')) continue;
+    patterns.push(`*://${host}/*`);
+    if (!/^\d+(?:\.\d+){3}$/.test(host)) {
+      patterns.push(`*://*.${host}/*`);
+    }
+  }
+  return patterns;
 }
 
 /**
@@ -96,16 +110,19 @@ export function buildMainWorldRegistrations(
 
   if (settings.adBlock.enabled && settings.adBlock.antiAdblockBypass) {
     const excludeMatches = buildExcludeMatches(allowlisted);
-    specs.push({
-      id: MAIN_SCRIPT_SCRIPTLETS,
-      js: ['main-scriptlets.js'],
-      matches: ['http://*/*', 'https://*/*'],
-      ...(excludeMatches.length > 0 ? { excludeMatches } : {}),
-      runAt: 'document_start',
-      world: 'MAIN',
-      allFrames: true,
-      persistAcrossSessions: true,
-    });
+    const scriptletMatches = buildDomainMatchPatterns(Object.keys(DOMAIN_SCRIPTLETS));
+    if (scriptletMatches.length > 0) {
+      specs.push({
+        id: MAIN_SCRIPT_SCRIPTLETS,
+        js: ['main-scriptlets.js'],
+        matches: scriptletMatches,
+        ...(excludeMatches.length > 0 ? { excludeMatches } : {}),
+        runAt: 'document_start',
+        world: 'MAIN',
+        allFrames: true,
+        persistAcrossSessions: true,
+      });
+    }
     specs.push({
       id: MAIN_SCRIPT_ANTI_ADBLOCK,
       js: ['main-anti-adblock.js'],
