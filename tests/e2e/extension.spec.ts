@@ -294,10 +294,17 @@ test('Video Streaming Portal: universal AdBlocker & Anti-Redirect Shield work ou
   // 3. Invisible overlay neutralized & click-hijack popunders (including timeline fresh-iframe escape) blocked with zero tabs opened
   await expect(page.locator('#invisible-trap')).toHaveCSS('pointer-events', 'none');
   await page.locator('#stream-player').click({ force: true });
-  await expect(page.locator('#webbroom-redirect-toast')).toBeVisible();
+  await expect(page.locator('[role="status"][aria-live="polite"]')).toBeVisible();
   await page.locator('#video-timeline').click();
-  await expect(page.locator('#webbroom-redirect-toast')).toBeVisible();
+  await expect(page.locator('[role="status"][aria-live="polite"]')).toBeVisible();
   expect(unexpectedPopupOpened).toBe(false);
+
+  // Stealth check: zero `webbroom` IDs or `data-webbroom-*` attributes in the page DOM
+  const leakedFingerprints = await page.evaluate(() => {
+    const html = document.documentElement.outerHTML;
+    return /webbroom/i.test(html);
+  });
+  expect(leakedFingerprints).toBe(false);
 
   expect(errors).toEqual([]);
   await page.close();
@@ -322,11 +329,11 @@ test('Anti-Redirect Shield on YouTube trap: neutralizes overlay, blocks video/te
   );
 
   await page.locator('#main-video').click({ force: true });
-  await expect(page.locator('#webbroom-redirect-toast')).toBeVisible();
+  await expect(page.locator('[role="status"][aria-live="polite"]')).toBeVisible();
   expect(unexpectedPopupOpened).toBe(false);
 
   await page.locator('#article-text').click();
-  await expect(page.locator('#webbroom-redirect-toast')).toBeVisible();
+  await expect(page.locator('[role="status"][aria-live="polite"]')).toBeVisible();
   expect(unexpectedPopupOpened).toBe(false);
 
   expect(errors).toEqual([]);
@@ -351,7 +358,7 @@ test('First-click clickunder hijack: blocks popunder & lands directly on target 
 
   expect(openedUrls.some((u) => u.includes('1xlite-368592.top'))).toBe(false);
   expect(newTab.url()).toBe('https://catalog.example.test/?genre=action');
-  await expect(page.locator('#webbroom-redirect-toast')).toBeVisible();
+  await expect(page.locator('[role="status"][aria-live="polite"]')).toBeVisible();
   await newTab.close();
 
   // Test mousedown href-swap card -> must restore original href and land on catalog.example.test/?genre=sci-fi
@@ -515,23 +522,25 @@ test('Hotfix 1.0.1 regressions: child tabs stay open, toast/guards resist tamper
       }),
     );
     await new Promise((r) => setTimeout(r, 150));
-    return { toastInjectedBySpoof: Boolean(document.getElementById('webbroom-redirect-toast')) };
+    return { toastInjectedBySpoof: Boolean(document.querySelector('[role="status"][aria-live="polite"]')) };
   });
   expect(spoofCheck.toastInjectedBySpoof).toBe(false);
 
-  // Trigger a genuine popunder block and confirm shadowRoot is CLOSED (null from page JS)
+  // Trigger a genuine popunder block and confirm shadowRoot is CLOSED (null from page JS) and no fixed extension ID exists
   const realBlockCheck = await page.evaluate(async () => {
     const blocked = window.open('https://popads.net/pop?zone=1', '_blank') === null;
     await new Promise((r) => setTimeout(r, 150));
-    const host = document.getElementById('webbroom-redirect-toast');
+    const host = document.querySelector('[role="status"][aria-live="polite"]');
     return {
       blocked,
       toastPresent: Boolean(host),
+      hasFixedId: Boolean(host?.id),
       shadowRootExposed: host ? host.shadowRoot !== null : false,
     };
   });
   expect(realBlockCheck.blocked).toBe(true);
   expect(realBlockCheck.toastPresent).toBe(true);
+  expect(realBlockCheck.hasFixedId).toBe(false);
   expect(realBlockCheck.shadowRootExposed).toBe(false);
 
   // 1.3 Page cannot disable MAIN-world guards by setting data-webbroom-* attributes on <html>

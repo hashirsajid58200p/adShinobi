@@ -65,64 +65,107 @@ export function applyRootGates(
   }
 }
 
+interface HiddenElementMeta {
+  reason: string;
+  category: string;
+  prevDisplay: string;
+  prevPriority: string;
+}
+
+const hiddenElementMeta = new WeakMap<HTMLElement, HiddenElementMeta>();
+const internalUiNodes = new WeakSet<Node>();
+
 /**
- * Hides a container element cleanly without losing its previous inline display value.
+ * Registers an extension-created DOM node in an isolated-world WeakSet so observers
+ * ignore it without requiring detectable `data-webbroom-*` attributes in the page DOM.
+ */
+export function registerInternalUiNode(node: Node): void {
+  internalUiNodes.add(node);
+}
+
+export function isElementHidden(el: HTMLElement): boolean {
+  return hiddenElementMeta.has(el);
+}
+
+export function hasHiddenAncestor(el: Element): boolean {
+  let curr: Element | null = el;
+  while (curr) {
+    if (curr instanceof HTMLElement && hiddenElementMeta.has(curr)) {
+      return true;
+    }
+    curr = curr.parentElement;
+  }
+  return false;
+}
+
+/**
+ * Hides a container element cleanly without losing its previous inline display value
+ * and without writing detectable `data-webbroom-*` attributes to the webpage DOM.
  */
 export function hideElementCleanly(
   el: HTMLElement,
   reason: string,
   category: string,
 ): void {
-  if (el.dataset.webbroomHidden === reason && el.style.display === 'none') {
+  const existing = hiddenElementMeta.get(el);
+  if (existing && existing.reason === reason && el.style.display === 'none') {
     return;
   }
-  if (el.dataset.webbroomPrevDisplay === undefined) {
-    el.dataset.webbroomPrevDisplay = el.style.getPropertyValue('display');
-    el.dataset.webbroomPrevDisplayPriority = el.style.getPropertyPriority('display');
+  if (!existing) {
+    hiddenElementMeta.set(el, {
+      reason,
+      category,
+      prevDisplay: el.style.getPropertyValue('display'),
+      prevPriority: el.style.getPropertyPriority('display'),
+    });
+  } else {
+    existing.reason = reason;
+    existing.category = category;
   }
-  el.dataset.webbroomHidden = reason;
-  el.dataset.webbroomCategory = category;
   el.style.setProperty('display', 'none', 'important');
 }
 
 /**
- * Restores an element previously hidden by WebBroom.
+ * Restores an element previously hidden by the engine.
  */
 export function restoreElement(el: HTMLElement): void {
-  if (el.dataset.webbroomHidden === undefined) return;
-  const prev = el.dataset.webbroomPrevDisplay ?? '';
-  const priority = el.dataset.webbroomPrevDisplayPriority ?? '';
-  if (prev) {
-    el.style.setProperty('display', prev, priority);
+  const meta = hiddenElementMeta.get(el);
+  if (!meta) return;
+  if (meta.prevDisplay) {
+    el.style.setProperty('display', meta.prevDisplay, meta.prevPriority);
   } else {
     el.style.removeProperty('display');
   }
-  delete el.dataset.webbroomHidden;
-  delete el.dataset.webbroomCategory;
-  delete el.dataset.webbroomPrevDisplay;
-  delete el.dataset.webbroomPrevDisplayPriority;
+  hiddenElementMeta.delete(el);
 }
 
-function isWebBroomUiNode(node: Node): boolean {
+export function isInternalUiNode(node: Node): boolean {
+  if (internalUiNodes.has(node)) return true;
   if (node.nodeType !== 1) return false;
   const el = node as Element;
-  return el.hasAttribute('data-webbroom-ui') || el.closest('[data-webbroom-ui]') !== null;
+  let curr: Element | null = el;
+  while (curr) {
+    if (internalUiNodes.has(curr)) return true;
+    if (curr.hasAttribute('data-webbroom-ui')) return true;
+    curr = curr.parentElement;
+  }
+  return false;
 }
 
 function isPureWebBroomMutation(records: MutationRecord[]): boolean {
   for (const record of records) {
     if (record.type === 'childList') {
       for (const n of Array.from(record.addedNodes)) {
-        if (!isWebBroomUiNode(n)) return false;
+        if (!isInternalUiNode(n)) return false;
       }
       for (const n of Array.from(record.removedNodes)) {
-        if (!isWebBroomUiNode(n)) return false;
+        if (!isInternalUiNode(n)) return false;
       }
     } else if (record.type === 'attributes') {
       if (record.attributeName?.startsWith('data-webbroom')) {
         continue;
       }
-      if (!isWebBroomUiNode(record.target)) {
+      if (!isInternalUiNode(record.target)) {
         return false;
       }
     } else {

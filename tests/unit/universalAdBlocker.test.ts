@@ -24,7 +24,8 @@ describe('universalAdBlocker', () => {
 
     const blocked = blocker.scan(doc, settings);
 
-    expect(doc.documentElement.getAttribute('data-webbroom-cosmetic')).toBe('1');
+    // Zero DOM fingerprint attributes leaked onto <html>
+    expect(doc.documentElement.getAttribute('data-webbroom-cosmetic')).toBeNull();
     expect(doc.getElementById('top-adsense')?.style.display).toBe('none');
     expect(doc.getElementById('adsterra-frame')?.style.display).toBe('none');
     expect(doc.getElementById('sticky-bottom-ad')?.style.display).toBe('none');

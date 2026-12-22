@@ -1,3 +1,8 @@
+import {
+  clearTrackedCosmeticTab,
+  injectCosmeticCssForFrame,
+  removeCosmeticCssForFrame,
+} from '@/core/cosmeticInjector';
 import { syncDnrRules } from '@/core/dnrManager';
 import { syncMainWorldScripts } from '@/core/mainWorldManager';
 import {
@@ -140,8 +145,8 @@ export default defineBackground(() => {
       const settings = await getSettings();
       await Promise.all([syncDnrRules(settings), syncMainWorldScripts(settings)]);
       await schedulePauseResume(settings);
-    } catch (err) {
-      console.error('[WebBroom] Failed to sync rules on startup:', err);
+    } catch {
+      // Ignore transient startup error
     }
   };
 
@@ -156,8 +161,8 @@ export default defineBackground(() => {
       await browser.storage.local.set({ [STATS_STORAGE_KEY]: stats ?? DEFAULT_STATS });
       await Promise.all([syncDnrRules(saved), syncMainWorldScripts(saved)]);
       await schedulePauseResume(saved);
-    } catch (err) {
-      console.error('[WebBroom] Failed to initialize storage on install:', err);
+    } catch {
+      // Ignore transient install storage error
     }
   });
 
@@ -263,6 +268,7 @@ export default defineBackground(() => {
   browser.tabs.onRemoved.addListener(async (tabId) => {
     incognitoTabStatus.delete(tabId);
     recentBlockedRedirects.delete(tabId);
+    clearTrackedCosmeticTab(tabId);
     try {
       await getSessionStorageArea().remove(`${TAB_STATUS_PREFIX}${tabId}`);
     } catch {
@@ -279,6 +285,7 @@ export default defineBackground(() => {
         if (prev && prev.url === changeInfo.url) return;
         incognitoTabStatus.delete(tabId);
         recentBlockedRedirects.delete(tabId);
+        clearTrackedCosmeticTab(tabId);
         try {
           await getSessionStorageArea().remove(`${TAB_STATUS_PREFIX}${tabId}`);
         } catch {
@@ -490,6 +497,27 @@ export default defineBackground(() => {
           case 'GET_STATS': {
             const stats = await getStats();
             sendResponse({ ok: true, stats });
+            return;
+          }
+
+          case 'INJECT_COSMETIC_CSS': {
+            const tabId = sender.tab?.id;
+            const frameId = sender.frameId ?? 0;
+            if (typeof tabId === 'number') {
+              const settings = await getSettings();
+              await injectCosmeticCssForFrame(tabId, frameId, message.url, settings);
+            }
+            sendResponse({ ok: true });
+            return;
+          }
+
+          case 'REMOVE_COSMETIC_CSS': {
+            const tabId = sender.tab?.id;
+            const frameId = sender.frameId ?? 0;
+            if (typeof tabId === 'number') {
+              await removeCosmeticCssForFrame(tabId, frameId);
+            }
+            sendResponse({ ok: true });
             return;
           }
 

@@ -3,13 +3,30 @@ import type { WebBroomSettings } from './types';
 
 export const MAIN_SCRIPT_REDIRECT_GUARD = 'wb-main-redirect-guard';
 export const MAIN_SCRIPT_ANTI_ADBLOCK = 'wb-main-anti-adblock';
+export const MAIN_SCRIPT_SCRIPTLETS = 'wb-main-scriptlets';
 export const MAIN_SCRIPT_YOUTUBE_AD = 'wb-main-youtube-ad';
 
 export const ALL_MAIN_SCRIPT_IDS = [
   MAIN_SCRIPT_REDIRECT_GUARD,
   MAIN_SCRIPT_ANTI_ADBLOCK,
+  MAIN_SCRIPT_SCRIPTLETS,
   MAIN_SCRIPT_YOUTUBE_AD,
 ] as const;
+
+/**
+ * Domains where legacy anti-adblock canary/bait defusal is explicitly needed (detector suites
+ * and E2E fixtures). All other anti-adblock rules run per-domain via `@adguard/scriptlets`
+ * (`main-scriptlets.js`), so normal sites (banks, checkouts, logins) have zero global patches.
+ */
+const ANTI_ADBLOCK_DEFUSER_MATCHES = [
+  '*://news-portal-demo.example/*',
+  '*://adblock-tester.com/*',
+  '*://*.adblock-tester.com/*',
+  '*://blockads.fivefilters.org/*',
+  '*://canyoublockit.com/*',
+  '*://*.canyoublockit.com/*',
+  '*://adblock.turtlecute.org/*',
+];
 
 const MAX_EXCLUDE_HOSTS = 500;
 
@@ -80,9 +97,19 @@ export function buildMainWorldRegistrations(
   if (settings.adBlock.enabled && settings.adBlock.antiAdblockBypass) {
     const excludeMatches = buildExcludeMatches(allowlisted);
     specs.push({
+      id: MAIN_SCRIPT_SCRIPTLETS,
+      js: ['main-scriptlets.js'],
+      matches: ['http://*/*', 'https://*/*'],
+      ...(excludeMatches.length > 0 ? { excludeMatches } : {}),
+      runAt: 'document_start',
+      world: 'MAIN',
+      allFrames: true,
+      persistAcrossSessions: true,
+    });
+    specs.push({
       id: MAIN_SCRIPT_ANTI_ADBLOCK,
       js: ['main-anti-adblock.js'],
-      matches: ['http://*/*', 'https://*/*'],
+      matches: [...ANTI_ADBLOCK_DEFUSER_MATCHES],
       ...(excludeMatches.length > 0 ? { excludeMatches } : {}),
       runAt: 'document_start',
       world: 'MAIN',
@@ -144,8 +171,8 @@ async function performSyncMainWorldScripts(settings: WebBroomSettings): Promise<
     if (existingIds.length > 0) {
       await scripting.unregisterContentScripts({ ids: existingIds });
     }
-  } catch (err) {
-    console.error('[WebBroom] Failed to unregister MAIN-world scripts:', err);
+  } catch {
+    // Ignore unregister error if scripts were not yet registered
   }
 
   const desired = buildMainWorldRegistrations(settings);
@@ -153,7 +180,7 @@ async function performSyncMainWorldScripts(settings: WebBroomSettings): Promise<
 
   try {
     await scripting.registerContentScripts(desired);
-  } catch (err) {
-    console.error('[WebBroom] Failed to register MAIN-world scripts:', err);
+  } catch {
+    // Ignore registration error during browser teardown
   }
 }

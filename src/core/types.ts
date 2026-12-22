@@ -340,4 +340,11 @@ export type RuntimeMessage =
   | {
       type: 'OPEN_ALLOWED_URL';
       url: string;
+    }
+  | {
+      type: 'INJECT_COSMETIC_CSS';
+      url: string;
+    }
+  | {
+      type: 'REMOVE_COSMETIC_CSS';
     };

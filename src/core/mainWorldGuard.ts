@@ -9,8 +9,8 @@ import {
 } from './redirectGuard';
 
 const patchedRealms = new WeakSet<Window>();
-export const PORT_HANDSHAKE_REQ = '__wb_rg_req_v1';
-export const PORT_HANDSHAKE_INIT = '__wb_rg_init_v1';
+export const PORT_HANDSHAKE_REQ = '__ch_req_v1';
+export const PORT_HANDSHAKE_INIT = '__ch_init_v1';
 
 interface PendingAnchorRescue {
   anchor: HTMLAnchorElement;

@@ -10,7 +10,13 @@ import {
   isRealVideoPlayerContainer,
   matchesIabAdSize,
 } from './adClassifier';
-import { applyRootGates, hideElementCleanly, restoreElement } from './domEngine';
+import {
+  hasHiddenAncestor,
+  hideElementCleanly,
+  isElementHidden,
+  isInternalUiNode,
+  restoreElement,
+} from './domEngine';
 import { isSameSiteOrigin } from './redirectGuard';
 import { isFilteringPaused, isHostAllowlisted } from './storage';
 import type { WebBroomSettings } from './types';
@@ -344,6 +350,7 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
   const cleanElementSignatures = new WeakMap<HTMLElement, string>();
   let blankedSubframeRoot = false;
   let unlockedBodyScroll = false;
+  let cosmeticActive = false;
 
   const isOwnedHidden = (el: HTMLElement): boolean =>
     hiddenCosmetic.has(el) || hiddenAntiAdblock.has(el);
@@ -430,9 +437,7 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
 
   const syncGates = (doc: Document, settings: WebBroomSettings) => {
     const active = isActiveOnDocument(doc, settings);
-    applyRootGates(doc, {
-      'data-webbroom-cosmetic': active && settings.adBlock.cosmeticFiltering,
-    });
+    cosmeticActive = active && settings.adBlock.cosmeticFiltering;
   };
 
   const scan = (doc: Document, settings: WebBroomSettings): number => {
@@ -506,8 +511,8 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
       // 1. Known ad slots & native ad widgets (skipping empty/offscreen anti-adblock bait elements!)
       const adNodes = doc.querySelectorAll<HTMLElement>(COSMETIC_AD_SELECTORS);
       for (const el of adNodes) {
-        if (el.hasAttribute('data-webbroom-ui') || el.closest('[data-webbroom-ui]')) continue;
-        if (el.dataset.webbroomHidden !== undefined && !isOwnedHidden(el)) continue;
+        if (isInternalUiNode(el)) continue;
+        if (isElementHidden(el) && !isOwnedHidden(el)) continue;
         if (handledInPass.has(el)) continue;
         if (isEmptyOrOffscreenBait(el, win)) continue;
         trackHide(el, 'Cosmetic ad slot');
@@ -519,7 +524,7 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
       // Strictly protects legitimate streaming/video embeds via `isLegitimateVideoEmbedFrame()`.
       const iframes = doc.querySelectorAll<HTMLIFrameElement>('iframe');
       for (const frame of iframes) {
-        if (frame.hasAttribute('data-webbroom-ui') || handledInPass.has(frame)) continue;
+        if (isInternalUiNode(frame) || handledInPass.has(frame)) continue;
         const meta = `${frame.src || ''} ${frame.id || ''} ${frame.name || ''} ${frame.className || ''}`;
         let isAdFrame = AD_IFRAME_HOST_PATTERN.test(meta);
 
@@ -567,14 +572,10 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
         const candidates = doc.querySelectorAll<HTMLElement>('div, aside, section, footer, a, ins');
 
         for (const el of candidates) {
-          if (
-            el.hasAttribute('data-webbroom-ui') ||
-            el.closest('[data-webbroom-ui]') ||
-            handledInPass.has(el)
-          ) {
+          if (isInternalUiNode(el) || handledInPass.has(el)) {
             continue;
           }
-          if (el.dataset.webbroomHidden !== undefined && !isOwnedHidden(el)) continue;
+          if (isElementHidden(el) && !isOwnedHidden(el)) continue;
           const sig = `${typeof el.className === 'string' ? el.className : ''}|${el.getAttribute('style') ?? ''}|${el.childElementCount}`;
           if (cleanElementSignatures.get(el) === sig) continue;
           if (isEmptyOrOffscreenBait(el, win)) {
@@ -660,8 +661,8 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
       // 4. In-page cross-origin betting/gambling/ad-network banner links
       const extLinks = doc.querySelectorAll<HTMLAnchorElement>('a[href^="http"]');
       for (const link of extLinks) {
-        if (link.hasAttribute('data-webbroom-ui') || link.closest('[data-webbroom-ui]')) continue;
-        if (link.closest('[data-webbroom-hidden]')) continue;
+        if (isInternalUiNode(link)) continue;
+        if (hasHiddenAncestor(link)) continue;
         if (currentUrl && isSameSiteOrigin(link.href, currentUrl)) continue;
 
         const img = link.querySelector<HTMLImageElement>('img');
@@ -689,12 +690,7 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
       if (win && doc.body) {
         const displayBoxes = doc.querySelectorAll<HTMLElement>('div, li, aside, section, ins');
         for (const box of displayBoxes) {
-          if (
-            box.hasAttribute('data-webbroom-ui') ||
-            box.closest('[data-webbroom-ui]') ||
-            box.closest('[data-webbroom-hidden]') ||
-            handledInPass.has(box)
-          ) {
+          if (isInternalUiNode(box) || hasHiddenAncestor(box) || handledInPass.has(box)) {
             continue;
           }
 
@@ -715,12 +711,7 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
         // 4c. In-player promotional overlay strips ("Click here to watch the full scene!")
         const promoOverlays = doc.querySelectorAll<HTMLElement>('div, a, section');
         for (const overlay of promoOverlays) {
-          if (
-            overlay.hasAttribute('data-webbroom-ui') ||
-            overlay.closest('[data-webbroom-ui]') ||
-            overlay.closest('[data-webbroom-hidden]') ||
-            handledInPass.has(overlay)
-          ) {
+          if (isInternalUiNode(overlay) || hasHiddenAncestor(overlay) || handledInPass.has(overlay)) {
             continue;
           }
           if (overlay.querySelector('video, input, [role="slider"]')) continue;
@@ -738,7 +729,7 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
 
         // 4d. Strict VAST / Pre-Roll Video Ad Skipper (hard-vetoes movies/long videos & generic Skip 10s / Skip Intro controls!)
         const handlePrerollVideo = (video: HTMLVideoElement): boolean => {
-          if (video.closest('[data-webbroom-hidden]')) return false;
+          if (hasHiddenAncestor(video)) return false;
           const adState = classifyVideoAdState(video, win);
 
           if (adState.isAd) {
@@ -775,7 +766,7 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
           if (!boundPrerollVideos.has(video)) {
             boundPrerollVideos.add(video);
             const onMediaEvent = () => {
-              if (doc.documentElement?.getAttribute('data-webbroom-cosmetic') === '1') {
+              if (cosmeticActive) {
                 handlePrerollVideo(video);
               }
             };
@@ -832,7 +823,7 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
       // 5a. Known commercial anti-adblock roots (FundingChoices, Admiral, generic adblock modals)
       const knownWalls = doc.querySelectorAll<HTMLElement>(KNOWN_ANTI_ADBLOCK_WALL_SELECTORS);
       for (const wall of knownWalls) {
-        if (wall.hasAttribute('data-webbroom-ui') || handledInPass.has(wall)) continue;
+        if (isInternalUiNode(wall) || handledInPass.has(wall)) continue;
         if (isEmptyOrOffscreenBait(wall, win)) continue;
         trackHide(wall, 'Anti-adblock wall', 'antiAdblock');
         handledInPass.add(wall);
@@ -846,14 +837,10 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
       );
 
       for (const el of modalCandidates) {
-        if (
-          el.hasAttribute('data-webbroom-ui') ||
-          el.closest('[data-webbroom-ui]') ||
-          handledInPass.has(el)
-        ) {
+        if (isInternalUiNode(el) || handledInPass.has(el)) {
           continue;
         }
-        if (el.dataset.webbroomHidden !== undefined && !isOwnedHidden(el)) continue;
+        if (isElementHidden(el) && !isOwnedHidden(el)) continue;
         if (el.tagName === 'BODY' || el.tagName === 'MAIN' || el.querySelector('video')) {
           continue;
         }
@@ -908,12 +895,7 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
       // 5c. In-flow slim anti-adblock notice bars (e.g. "If you are having issues with video playback, please try disabling Adblock...")
       const inFlowBars = doc.querySelectorAll<HTMLElement>('div, section, aside, p');
       for (const bar of inFlowBars) {
-        if (
-          bar.hasAttribute('data-webbroom-ui') ||
-          bar.closest('[data-webbroom-ui]') ||
-          bar.closest('[data-webbroom-hidden]') ||
-          handledInPass.has(bar)
-        ) {
+        if (isInternalUiNode(bar) || hasHiddenAncestor(bar) || handledInPass.has(bar)) {
           continue;
         }
         if (bar.tagName === 'BODY' || bar.tagName === 'MAIN') continue;
@@ -965,7 +947,7 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
           'body, main, #content, #app, #root, body > div, body > section',
         );
         for (const node of contentNodes) {
-          if (handledInPass.has(node) || node.hasAttribute('data-webbroom-ui')) continue;
+          if (handledInPass.has(node) || isInternalUiNode(node)) continue;
           const s = win.getComputedStyle(node);
           const bf = (s as unknown as { backdropFilter?: string }).backdropFilter || '';
           const nodeTokens = `${node.id} ${typeof node.className === 'string' ? node.className : ''}`;

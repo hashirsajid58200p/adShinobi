@@ -1,3 +1,4 @@
+import { isInternalUiNode, registerInternalUiNode } from './domEngine';
 import { PORT_HANDSHAKE_INIT, PORT_HANDSHAKE_REQ } from './mainWorldGuard';
 import {
   isSiteTrusted,
@@ -72,7 +73,14 @@ button:hover {
 }
 `;
 
-const SHIELD_MOUNTED_FLAG = '__webbroomOverlayShieldMounted';
+const SHIELD_MOUNTED_FLAG = '__as_os_m';
+const neutralizedOverlayMeta = new WeakMap<
+  HTMLElement,
+  { prevPe: string; prevPriority: string }
+>();
+const neutralizedOverlays = new Set<HTMLElement>();
+const unwrappedAnchors = new WeakSet<HTMLAnchorElement>();
+let activeToastHost: HTMLElement | null = null;
 
 function elementCoversMedia(doc: Document, rect: DOMRect): boolean {
   const mediaEls = doc.querySelectorAll('video, iframe');
@@ -107,7 +115,7 @@ export function scanAndNeutralizeOverlays(
     nodes ?? doc.querySelectorAll<HTMLElement>('div, a, section, aside, span');
   for (const el of candidates) {
     if (!el.isConnected || !OVERLAY_CANDIDATE_TAGS.has(el.tagName)) continue;
-    if (el.hasAttribute('data-webbroom-ui') || el.dataset.webbroomOverlay === 'neutralized') {
+    if (isInternalUiNode(el) || neutralizedOverlayMeta.has(el)) {
       continue;
     }
     const style = win.getComputedStyle(el);
@@ -166,11 +174,13 @@ export function scanAndNeutralizeOverlays(
     });
 
     if (suspicious) {
-      if (el.dataset.webbroomPrevPe === undefined) {
-        el.dataset.webbroomPrevPe = el.style.getPropertyValue('pointer-events');
-        el.dataset.webbroomPrevPePriority = el.style.getPropertyPriority('pointer-events');
+      if (!neutralizedOverlayMeta.has(el)) {
+        neutralizedOverlayMeta.set(el, {
+          prevPe: el.style.getPropertyValue('pointer-events'),
+          prevPriority: el.style.getPropertyPriority('pointer-events'),
+        });
+        neutralizedOverlays.add(el);
       }
-      el.dataset.webbroomOverlay = 'neutralized';
       el.style.setProperty('pointer-events', 'none', 'important');
       neutralized++;
     }
@@ -178,20 +188,19 @@ export function scanAndNeutralizeOverlays(
   return neutralized;
 }
 
-export function restoreNeutralizedOverlays(doc: Document): void {
-  const nodes = doc.querySelectorAll<HTMLElement>('[data-webbroom-overlay="neutralized"]');
-  for (const el of nodes) {
-    const prev = el.dataset.webbroomPrevPe ?? '';
-    const priority = el.dataset.webbroomPrevPePriority ?? '';
-    if (prev) {
-      el.style.setProperty('pointer-events', prev, priority);
-    } else {
-      el.style.removeProperty('pointer-events');
+export function restoreNeutralizedOverlays(_doc: Document): void {
+  for (const el of neutralizedOverlays) {
+    const meta = neutralizedOverlayMeta.get(el);
+    if (meta) {
+      if (meta.prevPe) {
+        el.style.setProperty('pointer-events', meta.prevPe, meta.prevPriority);
+      } else {
+        el.style.removeProperty('pointer-events');
+      }
+      neutralizedOverlayMeta.delete(el);
     }
-    delete el.dataset.webbroomOverlay;
-    delete el.dataset.webbroomPrevPe;
-    delete el.dataset.webbroomPrevPePriority;
   }
+  neutralizedOverlays.clear();
 }
 
 export function unwrapPageRedirectLinks(
@@ -201,12 +210,12 @@ export function unwrapPageRedirectLinks(
   let unwrapped = 0;
   const targets = links ?? doc.querySelectorAll<HTMLAnchorElement>('a[href^="http"]');
   for (const link of targets) {
-    if (!link.isConnected || link.dataset.webbroomUnwrapped === '1') continue;
+    if (!link.isConnected || unwrappedAnchors.has(link)) continue;
     if (!link.href || !link.href.startsWith('http')) continue;
     const direct = unwrapRedirectUrl(link.href);
     if (direct && direct !== link.href) {
       link.href = direct;
-      link.dataset.webbroomUnwrapped = '1';
+      unwrappedAnchors.add(link);
       unwrapped++;
     }
   }
@@ -240,13 +249,14 @@ function showBlockedToast(
   targetHost: string,
   onTrustSite: () => void,
 ): void {
-  doc.getElementById('webbroom-redirect-toast')?.remove();
+  activeToastHost?.remove();
 
+  // No fixed extension ID or custom data-* attributes in the page DOM
   const host = doc.createElement('div');
-  host.id = 'webbroom-redirect-toast';
-  host.setAttribute('data-webbroom-ui', 'toast');
   host.setAttribute('role', 'status');
   host.setAttribute('aria-live', 'polite');
+  registerInternalUiNode(host);
+  activeToastHost = host;
 
   // Closed shadow root so webpage scripts cannot inspect or invoke toast buttons
   const shadow = host.attachShadow({ mode: 'closed', delegatesFocus: true });
@@ -390,7 +400,7 @@ export function mountOverlayAndRedirectShield(): void {
 
   const enqueueSubtree = (node: Node) => {
     if (!(node instanceof HTMLElement)) return;
-    if (node.hasAttribute('data-webbroom-ui') || node.closest('[data-webbroom-ui]')) return;
+    if (isInternalUiNode(node)) return;
     if (OVERLAY_CANDIDATE_TAGS.has(node.tagName)) {
       pendingOverlayNodes.add(node);
     }
@@ -518,7 +528,7 @@ export function mountOverlayAndRedirectShield(): void {
             }
           } else if (rec.type === 'attributes' && rec.target instanceof HTMLElement) {
             if (rec.attributeName?.startsWith('data-webbroom')) continue;
-            if (rec.target.hasAttribute('data-webbroom-ui')) continue;
+            if (isInternalUiNode(rec.target)) continue;
             if (OVERLAY_CANDIDATE_TAGS.has(rec.target.tagName)) {
               pendingOverlayNodes.add(rec.target);
             }

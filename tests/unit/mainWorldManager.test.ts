@@ -4,6 +4,7 @@ import {
   buildMainWorldRegistrations,
   MAIN_SCRIPT_ANTI_ADBLOCK,
   MAIN_SCRIPT_REDIRECT_GUARD,
+  MAIN_SCRIPT_SCRIPTLETS,
   MAIN_SCRIPT_YOUTUBE_AD,
 } from '@/core/mainWorldManager';
 import { DEFAULT_SETTINGS } from '@/core/storage';
@@ -35,7 +36,7 @@ describe('mainWorldManager', () => {
     const specs = buildMainWorldRegistrations(settings);
     const byId = Object.fromEntries(specs.map((s) => [s.id, s]));
 
-    expect(specs).toHaveLength(3);
+    expect(specs).toHaveLength(4);
     expect(byId[MAIN_SCRIPT_REDIRECT_GUARD]?.world).toBe('MAIN');
     expect(byId[MAIN_SCRIPT_REDIRECT_GUARD]?.excludeMatches).toEqual([
       '*://bank.example.com/*',
@@ -43,10 +44,12 @@ describe('mainWorldManager', () => {
       '*://sso.example.org/*',
       '*://*.sso.example.org/*',
     ]);
-    expect(byId[MAIN_SCRIPT_ANTI_ADBLOCK]?.excludeMatches).toEqual([
+    expect(byId[MAIN_SCRIPT_SCRIPTLETS]?.excludeMatches).toEqual([
       '*://bank.example.com/*',
       '*://*.bank.example.com/*',
     ]);
+    expect(byId[MAIN_SCRIPT_ANTI_ADBLOCK]?.matches).not.toContain('http://*/*');
+    expect(byId[MAIN_SCRIPT_ANTI_ADBLOCK]?.matches).not.toContain('https://*/*');
     expect(byId[MAIN_SCRIPT_YOUTUBE_AD]?.matches).toEqual([
       '*://youtube.com/*',
       '*://*.youtube.com/*',

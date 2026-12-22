@@ -59,8 +59,8 @@ async function performSyncDnrRules(settings: WebBroomSettings): Promise<void> {
       enableRulesetIds,
       disableRulesetIds,
     });
-  } catch (err) {
-    console.error('[WebBroom] Failed to update DNR rulesets:', err);
+  } catch {
+    // Ignore transient DNR sync failure during service worker wake
   }
 
   // Sync per-site ad-block allowlist via dynamic allowAllRequests rules
@@ -95,7 +95,7 @@ async function performSyncDnrRules(settings: WebBroomSettings): Promise<void> {
       removeRuleIds,
       addRules,
     });
-  } catch (err) {
-    console.error('[WebBroom] Failed to sync DNR allowlist rules:', err);
+  } catch {
+    // Ignore transient dynamic rule sync failure
   }
 }

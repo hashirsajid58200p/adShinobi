@@ -16,11 +16,7 @@ import {
   SETTINGS_STORAGE_KEY,
 } from '@/core/storage';
 import type { CategoryCounts, WebBroomSettings, RuntimeMessage } from '@/core/types';
-import {
-  createUniversalAdBlocker,
-  UNIVERSAL_COSMETIC_CSS,
-  UNIVERSAL_COSMETIC_STYLE_ID,
-} from '@/core/universalAdBlocker';
+import { createUniversalAdBlocker } from '@/core/universalAdBlocker';
 import { extractCleanHostname, stripTrackingParams } from '@/core/urlCleaner';
 
 export function mountContentAdapter(
@@ -94,8 +90,21 @@ export function mountContentAdapter(
     },
   });
 
-  // 1. Pre-paint CSS + optimistic default gates immediately at document_start (Zero FOUS)
-  injectEarlyStyle(document, UNIVERSAL_COSMETIC_STYLE_ID, UNIVERSAL_COSMETIC_CSS);
+  const syncUserOriginCosmetics = () => {
+    const enabled =
+      !isSiteOff() && currentSettings.adBlock.enabled && currentSettings.adBlock.cosmeticFiltering;
+    const msg: RuntimeMessage = enabled
+      ? { type: 'INJECT_COSMETIC_CSS', url: window.location.href }
+      : { type: 'REMOVE_COSMETIC_CSS' };
+    try {
+      void browser.runtime.sendMessage(msg).catch(() => {});
+    } catch {
+      // Ignore messaging error in test/restricted environments
+    }
+  };
+
+  // 1. Pre-paint CSS via browser USER-origin insertCSS (invisible to page JS, per-domain scoped)
+  syncUserOriginCosmetics();
   universalAdBlocker.syncGates(document, currentSettings);
 
   if (adapter.prepaintCss) {
@@ -205,6 +214,7 @@ export function mountContentAdapter(
       currentSettings = structuredClone(DEFAULT_SETTINGS);
     }
 
+    syncUserOriginCosmetics();
     universalAdBlocker.syncGates(document, currentSettings);
     adapter.syncGates(document, currentSettings);
     adapter.handleNavigation?.(document, currentSettings);
@@ -232,6 +242,7 @@ export function mountContentAdapter(
     const nextRaw = changes[SETTINGS_STORAGE_KEY]?.newValue;
     if (!nextRaw) return;
     currentSettings = migrateSettings(nextRaw);
+    syncUserOriginCosmetics();
     universalAdBlocker.syncGates(document, currentSettings);
     adapter.syncGates(document, currentSettings);
     if (isSiteOff()) {

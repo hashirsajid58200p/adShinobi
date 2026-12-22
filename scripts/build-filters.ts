@@ -93,7 +93,8 @@ const REVIEWED_SCRIPTLET_MAP: Record<string, string> = {
   'prevent-window-open': 'prevent-window-open',
   'json-prune': 'json-prune',
   'noeval': 'noeval',
-  'noeval-if': 'noeval-if',
+  'noeval-if': 'prevent-eval-if',
+  'prevent-eval-if': 'prevent-eval-if',
 };
 
 const EXTENDED_CSS_PATTERN =
