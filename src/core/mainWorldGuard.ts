@@ -9,7 +9,8 @@ import {
 } from './redirectGuard';
 
 const patchedRealms = new WeakSet<Window>();
-export const REDIRECT_BLOCKED_EVENT = 'webbroom:redirect-blocked';
+export const PORT_HANDSHAKE_REQ = '__wb_rg_req_v1';
+export const PORT_HANDSHAKE_INIT = '__wb_rg_init_v1';
 
 interface PendingAnchorRescue {
   anchor: HTMLAnchorElement;
@@ -304,19 +305,67 @@ export function installMainWorldRedirectGuard(win: Window = window): void {
     }, 60);
   };
 
-  const emitBlocked = (targetUrl: string, targetHost: string, reason: string) => {
+  let bridgePort: MessagePort | null = null;
+  let bridgeAcked = false;
+  const queuedBlockedUrls: string[] = [];
+
+  const sendInitPort = () => {
+    if (bridgeAcked) return;
+    try {
+      bridgePort?.close();
+    } catch {
+      // Ignore close error
+    }
+    const ch = new MessageChannel();
+    bridgePort = ch.port1;
+    ch.port1.onmessage = (ev: MessageEvent) => {
+      const payload = ev.data as { kind?: string } | null;
+      if (payload?.kind === 'ack') {
+        bridgeAcked = true;
+        win.removeEventListener('message', handleHandshakeReq);
+        for (const pendingUrl of queuedBlockedUrls.splice(0)) {
+          try {
+            ch.port1.postMessage({ kind: 'blocked', targetUrl: pendingUrl });
+          } catch {
+            // Ignore closed port error
+          }
+        }
+      }
+    };
+    try {
+      win.postMessage({ type: PORT_HANDSHAKE_INIT }, '*', [ch.port2]);
+    } catch {
+      // Ignore restricted frames
+    }
+  };
+
+  const handleHandshakeReq = (ev: MessageEvent) => {
+    if (ev.source !== win || bridgeAcked) return;
+    const data = ev.data as { type?: string } | null;
+    if (data?.type !== PORT_HANDSHAKE_REQ) return;
+    if (win.document.readyState !== 'loading') {
+      win.removeEventListener('message', handleHandshakeReq);
+      return;
+    }
+    sendInitPort();
+  };
+
+  win.addEventListener('message', handleHandshakeReq);
+  sendInitPort();
+
+  const emitBlocked = (targetUrl: string, _targetHost: string, _reason: string) => {
     if (pendingRescue && Date.now() - pendingRescue.timestamp <= 1200) {
       pendingRescue.hijackBlocked = true;
       scheduleStuckAnchorRescue(pendingRescue);
     }
     try {
-      win.dispatchEvent(
-        new CustomEvent(REDIRECT_BLOCKED_EVENT, {
-          detail: { targetUrl, targetHost, reason },
-        }),
-      );
+      if (bridgePort && bridgeAcked) {
+        bridgePort.postMessage({ kind: 'blocked', targetUrl });
+      } else if (queuedBlockedUrls.length < 10) {
+        queuedBlockedUrls.push(targetUrl);
+      }
     } catch {
-      // Ignore event dispatch errors on restricted frames
+      // Ignore closed port errors on restricted frames
     }
   };
 

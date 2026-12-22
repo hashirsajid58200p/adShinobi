@@ -175,6 +175,56 @@ export default defineBackground(() => {
   // Keep Incognito / Private Window tab statuses strictly in memory (zero disk footprint)
   const incognitoTabStatus = new Map<number, SessionTabStatus>();
 
+  // Track genuinely blocked redirect URLs per tab so OPEN_ALLOWED_URL only opens recently blocked targets
+  const BLOCKED_URL_TTL_MS = 20_000;
+  const recentBlockedRedirects = new Map<number, Map<string, number>>();
+
+  const recordRecentBlockedUrl = (tabId: number, rawUrl: string | undefined) => {
+    if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) return;
+    let normalized = '';
+    try {
+      const parsed = new URL(rawUrl);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return;
+      normalized = parsed.toString();
+    } catch {
+      return;
+    }
+    const now = Date.now();
+    let tabMap = recentBlockedRedirects.get(tabId);
+    if (!tabMap) {
+      tabMap = new Map<string, number>();
+      recentBlockedRedirects.set(tabId, tabMap);
+    }
+    for (const [k, ts] of tabMap) {
+      if (now - ts > BLOCKED_URL_TTL_MS) tabMap.delete(k);
+    }
+    if (tabMap.size >= 25) {
+      const oldestKey = tabMap.keys().next().value;
+      if (oldestKey) tabMap.delete(oldestKey);
+    }
+    tabMap.set(normalized, now);
+  };
+
+  const consumeRecentBlockedUrl = (tabId: number, rawUrl: string): string | null => {
+    let normalized = '';
+    try {
+      const parsed = new URL(rawUrl);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+      normalized = parsed.toString();
+    } catch {
+      return null;
+    }
+    const tabMap = recentBlockedRedirects.get(tabId);
+    if (!tabMap) return null;
+    const ts = tabMap.get(normalized);
+    if (ts === undefined || Date.now() - ts > BLOCKED_URL_TTL_MS) {
+      tabMap.delete(normalized);
+      return null;
+    }
+    tabMap.delete(normalized);
+    return normalized;
+  };
+
   const readTabStatus = async (
     tabId: number,
     isIncognito: boolean,
@@ -201,6 +251,7 @@ export default defineBackground(() => {
 
   browser.tabs.onRemoved.addListener(async (tabId) => {
     incognitoTabStatus.delete(tabId);
+    recentBlockedRedirects.delete(tabId);
     try {
       await getSessionStorageArea().remove(`${TAB_STATUS_PREFIX}${tabId}`);
     } catch {
@@ -216,6 +267,7 @@ export default defineBackground(() => {
         const prev = await readTabStatus(tabId, isIncognito);
         if (prev && prev.url === changeInfo.url) return;
         incognitoTabStatus.delete(tabId);
+        recentBlockedRedirects.delete(tabId);
         try {
           await getSessionStorageArea().remove(`${TAB_STATUS_PREFIX}${tabId}`);
         } catch {
@@ -358,6 +410,9 @@ export default defineBackground(() => {
 
           case 'REPORT_REDIRECT_BLOCKED': {
             const tabId = sender.tab?.id;
+            if (typeof tabId === 'number' && message.blockedUrl) {
+              recordRecentBlockedUrl(tabId, message.blockedUrl);
+            }
             await enqueueStorageWrite(async () => {
               if (typeof tabId === 'number') {
                 const prevStatus = await readTabStatus(tabId, isIncognito);
@@ -388,10 +443,15 @@ export default defineBackground(() => {
           }
 
           case 'OPEN_ALLOWED_URL': {
+            const tabId = sender.tab?.id;
             const rawUrl = typeof message.url === 'string' ? message.url.trim() : '';
-            if (/^https?:\/\//i.test(rawUrl) && browser.tabs?.create) {
+            const verifiedUrl =
+              typeof tabId === 'number' && rawUrl
+                ? consumeRecentBlockedUrl(tabId, rawUrl)
+                : null;
+            if (verifiedUrl && browser.tabs?.create) {
               await browser.tabs.create({
-                url: rawUrl,
+                url: verifiedUrl,
                 active: true,
                 ...(typeof sender.tab?.windowId === 'number'
                   ? { windowId: sender.tab.windowId }
@@ -399,7 +459,7 @@ export default defineBackground(() => {
               });
               sendResponse({ ok: true });
             } else {
-              sendResponse({ ok: false, error: 'Invalid URL' });
+              sendResponse({ ok: false, error: 'URL was not recently blocked on this tab' });
             }
             return;
           }

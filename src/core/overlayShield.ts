@@ -1,5 +1,5 @@
 import { createDomObserver } from './domEngine';
-import { REDIRECT_BLOCKED_EVENT } from './mainWorldGuard';
+import { PORT_HANDSHAKE_INIT, PORT_HANDSHAKE_REQ } from './mainWorldGuard';
 import {
   isSiteTrusted,
   isSuspiciousOverlay,
@@ -194,6 +194,27 @@ export function unwrapPageRedirectLinks(doc: Document): number {
   return unwrapped;
 }
 
+/**
+ * Strictly validates an HTTP(S) target URL and derives its display hostname directly
+ * from the parsed URL (never trusting page-supplied host labels).
+ */
+export function parseSafeBlockedUrl(
+  rawUrl: unknown,
+): { url: string; host: string } | null {
+  if (typeof rawUrl !== 'string') return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed || !/^https?:\/\//i.test(trimmed)) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    const host = parsed.hostname.toLowerCase();
+    if (!host) return null;
+    return { url: parsed.toString(), host };
+  } catch {
+    return null;
+  }
+}
+
 function showBlockedToast(
   doc: Document,
   targetUrl: string,
@@ -208,7 +229,8 @@ function showBlockedToast(
   host.setAttribute('role', 'status');
   host.setAttribute('aria-live', 'polite');
 
-  const shadow = host.attachShadow({ mode: 'open', delegatesFocus: true });
+  // Closed shadow root so webpage scripts cannot inspect or invoke toast buttons
+  const shadow = host.attachShadow({ mode: 'closed', delegatesFocus: true });
   const style = doc.createElement('style');
   style.textContent = TOAST_CSS;
   shadow.appendChild(style);
@@ -230,7 +252,8 @@ function showBlockedToast(
   allowOnceBtn.type = 'button';
   allowOnceBtn.dataset.action = 'allow-once';
   allowOnceBtn.textContent = 'Allow once';
-  allowOnceBtn.addEventListener('click', () => {
+  allowOnceBtn.addEventListener('click', (ev) => {
+    if (!ev.isTrusted) return;
     host.remove();
     const msg: RuntimeMessage = {
       type: 'OPEN_ALLOWED_URL',
@@ -243,7 +266,8 @@ function showBlockedToast(
   trustBtn.type = 'button';
   trustBtn.dataset.action = 'trust-site';
   trustBtn.textContent = 'Trust site';
-  trustBtn.addEventListener('click', () => {
+  trustBtn.addEventListener('click', (ev) => {
+    if (!ev.isTrusted) return;
     host.remove();
     onTrustSite();
   });
@@ -307,37 +331,69 @@ export function mountOverlayAndRedirectShield(): void {
     }
   };
 
-  window.addEventListener(REDIRECT_BLOCKED_EVENT, ((
-    event: CustomEvent<{ targetUrl?: string; targetHost?: string; reason?: string }>,
-  ) => {
-    const targetUrl = event.detail?.targetUrl ?? '';
-    const targetHost = event.detail?.targetHost ?? 'external site';
+  // Establish a private one-time MessageChannel with our MAIN-world guard at document_start.
+  // Never listen to public page CustomEvents or trust page-supplied host labels.
+  let receivedBridgePort = false;
 
-    // Handle trusted destination URLs privately in the isolated world without exposing allowlists to page DOM
+  const handleBlockedReport = (rawTargetUrl: unknown) => {
     if (
-      /^https?:\/\//i.test(targetUrl) &&
-      (isSiteTrusted(targetUrl, currentSettings.antiRedirect.trustedSites) ||
-        isHostAllowlisted(targetUrl, currentSettings.adBlock.allowlistedSites))
+      isFilteringPaused(currentSettings) ||
+      !currentSettings.antiRedirect.enabled ||
+      isTrustedOrAllowlisted()
     ) {
-      const openMsg: RuntimeMessage = { type: 'OPEN_ALLOWED_URL', url: targetUrl };
-      void browser.runtime.sendMessage(openMsg).catch(() => {});
       return;
     }
 
-    showBlockedToast(document, targetUrl, targetHost, () => {
+    const parsed = parseSafeBlockedUrl(rawTargetUrl);
+    if (!parsed) return;
+
+    const msg: RuntimeMessage = {
+      type: 'REPORT_REDIRECT_BLOCKED',
+      url: window.location.href,
+      blockedTarget: parsed.host,
+      blockedUrl: parsed.url,
+    };
+    void browser.runtime.sendMessage(msg).catch(() => {});
+
+    showBlockedToast(document, parsed.url, parsed.host, () => {
       void (async () => {
         currentSettings = await addTrustedRedirectSite(window.location.hostname);
         syncDomBridge();
       })();
     });
+  };
 
-    const msg: RuntimeMessage = {
-      type: 'REPORT_REDIRECT_BLOCKED',
-      url: window.location.href,
-      blockedTarget: targetHost,
+  const onHandshakeInit = (ev: MessageEvent) => {
+    if (ev.source !== window || receivedBridgePort) return;
+    const data = ev.data as { type?: string } | null;
+    if (data?.type !== PORT_HANDSHAKE_INIT) return;
+    const port = ev.ports?.[0];
+    if (!port) return;
+    receivedBridgePort = true;
+    window.removeEventListener('message', onHandshakeInit);
+    port.onmessage = (portEv: MessageEvent) => {
+      const payload = portEv.data as { kind?: string; targetUrl?: unknown } | null;
+      if (payload?.kind === 'blocked') {
+        handleBlockedReport(payload.targetUrl);
+      }
     };
-    void browser.runtime.sendMessage(msg).catch(() => {});
-  }) as EventListener);
+    try {
+      port.postMessage({ kind: 'ack' });
+    } catch {
+      // Ignore closed port errors
+    }
+  };
+
+  window.addEventListener('message', onHandshakeInit);
+  window.setTimeout(() => {
+    if (!receivedBridgePort && document.readyState === 'loading') {
+      try {
+        window.postMessage({ type: PORT_HANDSHAKE_REQ }, '*');
+      } catch {
+        // Ignore restricted frames
+      }
+    }
+  }, 0);
 
   const init = async () => {
     try {

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { parseSafeBlockedUrl } from '@/core/overlayShield';
 import {
   isKnownClickunderUrl,
   isSuspiciousOverlay,
@@ -311,6 +312,17 @@ describe('redirectGuard', () => {
       expect(typeof (rule.condition.urlFilter ?? rule.condition.regexFilter)).toBe('string');
       expect(Array.isArray(rule.condition.resourceTypes)).toBe(true);
     }
+  });
+
+  it('derives toast hostname strictly from valid HTTP(S) URLs and rejects non-HTTP schemes', () => {
+    expect(parseSafeBlockedUrl('https://Evil.Example/phish?x=1')).toEqual({
+      url: 'https://evil.example/phish?x=1',
+      host: 'evil.example',
+    });
+    expect(parseSafeBlockedUrl('javascript:alert(1)')).toBeNull();
+    expect(parseSafeBlockedUrl('chrome://settings')).toBeNull();
+    expect(parseSafeBlockedUrl('about:blank')).toBeNull();
+    expect(parseSafeBlockedUrl('')).toBeNull();
   });
 
   it('never leaks user allowlists or trusted sites into webpage DOM attributes', () => {

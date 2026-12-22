@@ -322,6 +322,7 @@ export type RuntimeMessage =
       type: 'REPORT_REDIRECT_BLOCKED';
       url: string;
       blockedTarget: string;
+      blockedUrl?: string;
     }
   | {
       type: 'GET_TAB_STATUS';
