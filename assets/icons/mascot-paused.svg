@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="pBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#171B24"/>
+      <stop offset="100%" stop-color="#0C0F16"/>
+    </linearGradient>
+    <linearGradient id="pHood" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="10" y="10" width="236" height="236" rx="48" fill="url(#pBg)" stroke="#293142" stroke-width="4"/>
+
+  <!-- Cloak Torso -->
+  <path d="M62 222 C70 176 92 154 128 154 C164 154 186 176 194 222 Z" fill="#182130" stroke="#334155" stroke-width="4"/>
+
+  <!-- Hooded Head -->
+  <path d="M128 50 C88 50 62 80 60 122 L58 164 C78 180 102 188 128 188 C154 188 178 180 198 164 L196 122 C194 80 168 50 128 50 Z" fill="url(#pHood)" stroke="#475569" stroke-width="4"/>
+
+  <!-- Muted Amber Headband (Paused state) -->
+  <path d="M72 104 Q128 91 184 104 L186 115 Q128 103 70 115 Z" fill="#F59E0B" fill-opacity="0.85"/>
+
+  <!-- Eye Opening + Calm Closed Resting Eyes -->
+  <path d="M78 119 Q128 110 178 119 L174 145 Q128 152 82 145 Z" fill="#06080D"/>
+  <path d="M90 133 Q104 140 118 133" fill="none" stroke="#FBBF24" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M138 133 Q152 140 166 133" fill="none" stroke="#FBBF24" stroke-width="4.5" stroke-linecap="round"/>
+
+  <!-- Face Mask -->
+  <path d="M74 150 Q128 140 182 150 L186 174 C168 186 148 192 128 192 C108 192 88 186 70 174 Z" fill="#1E293B" stroke="#334155" stroke-width="3"/>
+
+  <!-- Quiet Crescent Moon (Paused indicator, no text) -->
+  <path d="M196 46 C185 52 182 66 189 77 C196 88 210 90 220 83 C208 86 196 79 194 67 C192 58 194 51 196 46 Z" fill="#FBBF24"/>
+</svg>
