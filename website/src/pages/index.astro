@@ -24,163 +24,249 @@ const platformIcons = [
   description="Block ads, popunders, and surprise tabs on Chrome, Edge, and Firefox without breaking logins or tracking you. Open source under GPL-3.0."
   currentPath="/"
 >
-  <!-- Asymmetric Hero on True Black (#09090B) + React Bits Ghost Fibers (#22C55E) + Custom Artwork -->
-  <section class="hero-editorial">
+  <!-- Extension-Native Hero: Compact Split Top + Full-Width Real Browser Window with Pinned Toolbar Popup -->
+  <section class="ext-hero">
     <GhostFibers class="hero-fibers-layer" />
     <div class="hero-fibers-scrim" aria-hidden="true"></div>
 
-    <div class="container hero-inner hero-art-grid">
-      <div class="hero-left">
-        <h1>Quiet the web.</h1>
-        <p class="lead">
-          Block ads, popunders, and surprise tabs without breaking logins or video players.
-        </p>
-
-        <div class="hero-actions">
-          <a
-            href="https://github.com/hashirsajid58200p/webbroom"
-            class="btn btn-accent"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            <img src={withBase('/icons/iconify/github.svg')} alt="" width="16" height="16" class="icon-invert-dark" />
-            <span>Get on GitHub</span>
-          </a>
-          <a href={withBase('/compare')} class="btn">
-            30-site benchmark
-          </a>
+    <div class="container ext-hero-inner">
+      <!-- Top Row: Monumental Headline Left, Direct Browser Install Bar Right -->
+      <div class="ext-hero-top">
+        <div class="ext-hero-title">
+          <h1>Quiet the web.</h1>
+          <p class="ext-hero-sub">
+            Open-source ad, popunder, and redirect blocker for Chrome, Edge, and Firefox.
+          </p>
         </div>
 
-        <div class="hero-browsers" aria-label="Supported browsers">
-          <div class="browser-row">
-            <span class="browser-mark">
-              <img src={withBase('/icons/iconify/chrome.svg')} alt="" width="18" height="18" />
-              <span>Chrome</span>
-            </span>
-            <span class="browser-mark">
-              <img src={withBase('/icons/iconify/edge.svg')} alt="" width="18" height="18" />
-              <span>Edge</span>
-            </span>
-            <span class="browser-mark">
-              <img src={withBase('/icons/iconify/firefox.svg')} alt="" width="18" height="18" />
-              <span>Firefox</span>
-            </span>
+        <div class="ext-install-cluster">
+          <div class="ext-cta-pair">
+            <a
+              href="https://github.com/hashirsajid58200p/webbroom"
+              class="btn btn-accent"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              <img src={withBase('/icons/iconify/github.svg')} alt="" width="16" height="16" class="icon-invert-dark" />
+              <span>Install from GitHub</span>
+            </a>
+            <div class="ext-browser-strip" aria-label="Supported browsers">
+              <span class="ext-browser-ico" title="Chrome Web Store — pending review">
+                <img src={withBase('/icons/iconify/chrome.svg')} alt="Chrome" width="20" height="20" />
+              </span>
+              <span class="ext-browser-ico" title="Edge Add-ons — pending review">
+                <img src={withBase('/icons/iconify/edge.svg')} alt="Edge" width="20" height="20" />
+              </span>
+              <span class="ext-browser-ico" title="Firefox Add-ons — pending review">
+                <img src={withBase('/icons/iconify/firefox.svg')} alt="Firefox" width="20" height="20" />
+              </span>
+            </div>
           </div>
-          <p class="hero-note">Store listings pending review · Free &amp; GPL-3.0</p>
+          <span class="ext-install-meta">v2.0.0 · GPL-3.0 · Store listings pending review</span>
         </div>
       </div>
 
-      <div class="hero-artwork-wrap">
-        <img
-          src={withBase('/images/web-hero.webp')}
-          alt="AdShinobi shielding a clean browser video player while slicing away popup ads and fake alerts"
-          width="1600"
-          height="1000"
-          fetchpriority="high"
-          class="showcase-artwork"
-        />
-      </div>
-    </div>
-  </section>
-
-  <!-- Visual Use-Case Split: Clean Feeds & Optional AI Slop -->
-  <section class="section">
-    <div class="container art-split">
-      <div class="art-frame">
-        <img
-          src={withBase('/images/web-feeds.webp')}
-          alt="AdShinobi peeling away AD, AI slop, and Shorts clutter from a dark social and search feed"
-          width="1600"
-          height="1000"
-          loading="lazy"
-          class="showcase-artwork"
-        />
-      </div>
-
-      <div class="art-copy">
-        <h2>Cleaner feeds, your way.</h2>
-        <p class="lead">
-          Hide YouTube Shorts, Google AI Overviews, and promoted clutter — or turn on the optional AI Slop filter whenever you want quieter feeds.
-        </p>
-
-        <div class="quick-specs">
-          <div class="quick-spec-item">
-            <img src={withBase('/icons/iconify/shield.svg')} alt="" width="18" height="18" />
-            <span>97,193 local MV3 rules — zero remote code</span>
+      <!-- Centerpiece: Browser Window with Pinned AdShinobi Toolbar Icon & Interactive Floating Popup -->
+      <div class="chrome-stage" id="chrome-stage" data-protected="true">
+        <!-- Realistic Chrome Tab + Toolbar Chrome -->
+        <div class="chrome-bar">
+          <div class="chrome-lights" aria-hidden="true">
+            <span></span><span></span><span></span>
           </div>
-          <div class="quick-spec-item">
-            <img src={withBase('/icons/iconify/ban.svg')} alt="" width="18" height="18" />
-            <span>Stops popunders while keeping Ctrl+T &amp; OAuth logins safe</span>
-          </div>
-          <div class="quick-spec-item">
-            <img src={withBase('/icons/iconify/sparkles-off.svg')} alt="" width="18" height="18" />
-            <span>AI Slop stays off by default with one-click &ldquo;Show anyway&rdquo;</span>
-          </div>
-        </div>
 
-        <div style="margin-top: 28px;">
-          <a href={withBase('/features')} class="btn">Explore all features</a>
-        </div>
-      </div>
-    </div>
-  </section>
+          <div class="chrome-omnibox">
+            <img src={withBase('/icons/iconify/lock.svg')} alt="" width="12" height="12" />
+            <span class="mono">streamkite.example/watch</span>
+          </div>
 
-  <!-- Real Chrome Test Proof (Dark-Mode Real Chromium Capture) -->
-  <section class="section section-bordered">
-    <div class="container proof-grid">
-      <div>
-        <h2>Real Chrome test.</h2>
-        <div class="proof-facts">
-          <div class="proof-fact-row">
-            <span>30 live sites vs uBlock Lite</span>
-            <span class="proof-fact-val accent">216 vs 165</span>
-          </div>
-          <div class="proof-fact-row">
-            <span>Broken logins or checkouts</span>
-            <span class="proof-fact-val">0</span>
-          </div>
-          <div class="proof-fact-row">
-            <span>Tracking or accounts</span>
-            <span class="proof-fact-val">0</span>
-          </div>
-        </div>
-        <div style="margin-top: 24px;">
-          <a href={withBase('/compare')} class="btn">Full benchmark table</a>
-        </div>
-      </div>
-
-      <div class="proof-viewer">
-        <div class="proof-viewer-bar">
-          <span class="proof-url">adblock.turtlecute.org</span>
-          <div class="proof-switcher" role="group" aria-label="Toggle real screenshot">
-            <button type="button" class="proof-btn" data-proof="before" aria-pressed="false">
-              Off (12%)
-            </button>
-            <button type="button" class="proof-btn" data-proof="after" aria-pressed="true">
-              AdShinobi On (71%)
+          <!-- Pinned Extension Toolbar Icon with Live Counter Badge -->
+          <div class="chrome-toolbar">
+            <button
+              type="button"
+              class="toolbar-ext-btn"
+              id="toolbar-popup-toggle"
+              aria-expanded="true"
+              aria-controls="floating-ext-popup"
+              title="Toggle AdShinobi popup"
+            >
+              <img src={withBase('/images/icon-128.png')} alt="AdShinobi extension icon" width="20" height="20" />
+              <span class="toolbar-badge" id="toolbar-badge">4</span>
             </button>
           </div>
         </div>
-        <div class="proof-img-wrap">
+
+        <!-- Browser Viewport with Custom Artwork + Anchored Extension Popup -->
+        <div class="chrome-viewport">
           <img
-            id="proof-img"
-            src={withBase('/images/real/turtlecute-after.png')}
-            data-before={withBase('/images/real/turtlecute-before.png')}
-            data-after={withBase('/images/real/turtlecute-after.png')}
-            alt="Real Chrome capture of adblock.turtlecute.org with AdShinobi blocking 71%"
-            width="1280"
-            height="720"
-            loading="lazy"
+            src={withBase('/images/web-hero.webp')}
+            alt="AdShinobi slicing popup ads while shielding a clean video player"
+            width="1600"
+            height="1000"
+            fetchpriority="high"
+            class="chrome-art-img"
           />
+
+          <!-- Anchored Extension Popup Directly Beneath Pinned Toolbar Icon (Dark Reader / Ghostery / AdGuard style) -->
+          <aside class="ext-popup-dock" id="floating-ext-popup" aria-label="Interactive AdShinobi popup">
+            <div class="ext-pop-head">
+              <div class="ext-pop-brand">
+                <img src={withBase('/images/icon-128.png')} alt="" width="18" height="18" />
+                <span translate="no">AdShinobi</span>
+              </div>
+              <span class="ext-pop-ver mono">v2.0</span>
+            </div>
+
+            <div class="ext-pop-power">
+              <button
+                type="button"
+                class="ext-power-btn"
+                id="ext-power-btn"
+                role="switch"
+                aria-checked="true"
+                aria-label="Toggle AdShinobi protection"
+              >
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                  <path d="M12 2v10" />
+                  <path d="M18.4 6.6a9 9 0 1 1-12.77.04" />
+                </svg>
+              </button>
+              <span class="ext-power-pill" id="ext-power-pill">Protection On</span>
+            </div>
+
+            <div class="ext-pop-stats">
+              <div>
+                <strong class="mono" id="ext-page-count">4</strong>
+                <span>This page</span>
+              </div>
+              <div>
+                <strong class="mono">97,193</strong>
+                <span>Local rules</span>
+              </div>
+            </div>
+
+            <div class="ext-pop-site">
+              <span>streamkite.example</span>
+              <span class="ext-pop-state" id="ext-site-state">Active</span>
+            </div>
+          </aside>
+
+          <!-- In-Page Closed-ShadowRoot Toast (Hidden When Toggled Off) -->
+          <div class="chrome-toast" id="chrome-toast" role="status" aria-live="polite">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span><strong>AdShinobi</strong> blocked redirect to popads.net</span>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 17 Sites Iconify Matrix -->
+  <!-- Raindrop.io-Style Interactive Feature Explorer (Click Row -> Zoomed Visual Swaps) -->
+  <section class="section">
+    <div class="container">
+      <div class="explorer-grid">
+        <div class="explorer-nav">
+          <h2>Built for quiet browsing.</h2>
+
+          <div role="tablist" aria-label="Explore AdShinobi features" class="explorer-tabs">
+            <button type="button" class="explorer-row" role="tab" aria-selected="true" data-exp="feeds">
+              <img src={withBase('/images/mascot-detective.png')} alt="" width="40" height="40" loading="lazy" />
+              <div>
+                <strong>Cleaner feeds &amp; optional AI Slop</strong>
+                <span>Hide Shorts, AI Overviews, or opt in to collapse AI slop with &ldquo;Show anyway&rdquo;.</span>
+              </div>
+            </button>
+
+            <button type="button" class="explorer-row" role="tab" aria-selected="false" data-exp="proof">
+              <img src={withBase('/images/mascot-shield.png')} alt="" width="40" height="40" loading="lazy" />
+              <div>
+                <strong>Measured in real Chrome</strong>
+                <span>71% on Ad Blocker Test and 216 vs 165 blocked across 30 live sites with 0 broken logins.</span>
+              </div>
+            </button>
+
+            <button type="button" class="explorer-row" role="tab" aria-selected="false" data-exp="shield">
+              <img src={withBase('/images/mascot-sweep.png')} alt="" width="40" height="40" loading="lazy" />
+              <div>
+                <strong>Popunder &amp; click-trap shield</strong>
+                <span>Neutralizes invisible player overlays and surprise tabs while keeping OAuth &amp; checkouts safe.</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Visual Canvas -->
+        <div class="explorer-stage">
+          <!-- Panel 1: Custom Feed Artwork -->
+          <div class="explorer-panel" role="tabpanel" data-exp-panel="feeds">
+            <img
+              src={withBase('/images/web-feeds.webp')}
+              alt="AdShinobi peeling away AD, AI slop, and Shorts stickers from a dark feed"
+              width="1600"
+              height="1000"
+              loading="lazy"
+              class="explorer-img"
+            />
+            <div class="explorer-caption">
+              <span>Optional AI Slop stays off by default</span>
+              <a href={withBase('/features')}>See all features</a>
+            </div>
+          </div>
+
+          <!-- Panel 2: Real Chrome Ad Blocker Test Toggle -->
+          <div class="explorer-panel" role="tabpanel" data-exp-panel="proof" hidden>
+            <div class="proof-viewer-bar">
+              <span class="proof-url">adblock.turtlecute.org</span>
+              <div class="proof-switcher" role="group" aria-label="Toggle real screenshot">
+                <button type="button" class="proof-btn" data-proof="before" aria-pressed="false">
+                  Off (12%)
+                </button>
+                <button type="button" class="proof-btn" data-proof="after" aria-pressed="true">
+                  AdShinobi On (71%)
+                </button>
+              </div>
+            </div>
+            <div class="proof-img-wrap">
+              <img
+                id="proof-img"
+                src={withBase('/images/real/turtlecute-after.png')}
+                data-before={withBase('/images/real/turtlecute-before.png')}
+                data-after={withBase('/images/real/turtlecute-after.png')}
+                alt="Real Chrome capture of adblock.turtlecute.org with AdShinobi blocking 71%"
+                width="1280"
+                height="720"
+                loading="lazy"
+              />
+            </div>
+            <div class="explorer-caption">
+              <span>Real headless Chromium capture</span>
+              <a href={withBase('/compare')}>Full 30-site benchmark</a>
+            </div>
+          </div>
+
+          <!-- Panel 3: Custom Shield Artwork -->
+          <div class="explorer-panel" role="tabpanel" data-exp-panel="shield" hidden>
+            <img
+              src={withBase('/images/web-hero.webp')}
+              alt="AdShinobi deflecting popup traps with an emerald shield over a clean video player"
+              width="1600"
+              height="1000"
+              loading="lazy"
+              class="explorer-img"
+            />
+            <div class="explorer-caption">
+              <span>97,193 local MV3 rules · 0 remote code</span>
+              <a href={withBase('/privacy')}>Privacy promise</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 17 Platforms Iconify Matrix -->
   <section class="section section-bordered">
     <div class="container">
-      <h2>Extra cleanup on 17 sites.</h2>
+      <h2>Extra cleanup where feeds get noisy.</h2>
       <div class="platform-matrix" role="list" aria-label="Supported platforms">
         {platformIcons.map((p) => (
           <div class="platform-cell" role="listitem">
@@ -199,10 +285,18 @@ const platformIcons = [
     </div>
   </section>
 
-  <!-- Minimal Closing CTA -->
+  <!-- Indie Closing Band -->
   <section class="section section-bordered">
     <div class="container closing-band">
-      <h2>Free, open source, local forever.</h2>
+      <div class="closing-brand-row">
+        <img src={withBase('/images/mascot-shield.png')} alt="" width="64" height="64" loading="lazy" />
+        <div>
+          <h2>Free, open source, local forever.</h2>
+          <p class="hero-note" style="margin-top: 6px;">
+            Zero accounts, zero analytics. Upgrading from WebBroom keeps your saved settings.
+          </p>
+        </div>
+      </div>
       <div class="closing-actions">
         <a
           href="https://github.com/hashirsajid58200p/webbroom"
@@ -213,14 +307,58 @@ const platformIcons = [
           <img src={withBase('/icons/iconify/github.svg')} alt="" width="16" height="16" class="icon-invert-dark" />
           <span>Get AdShinobi</span>
         </a>
-        <a href={withBase('/privacy')} class="btn">
-          Privacy Policy
+        <a href={withBase('/compare')} class="btn">
+          30-site benchmark
         </a>
       </div>
     </div>
   </section>
 
   <script is:inline>
+    // Interactive Toolbar Popup inside Hero Browser Window
+    const chromeStage = document.getElementById('chrome-stage');
+    const powerBtn = document.getElementById('ext-power-btn');
+    const powerPill = document.getElementById('ext-power-pill');
+    const pageCount = document.getElementById('ext-page-count');
+    const siteState = document.getElementById('ext-site-state');
+    const badge = document.getElementById('toolbar-badge');
+    const toast = document.getElementById('chrome-toast');
+    const popupToggle = document.getElementById('toolbar-popup-toggle');
+    const popupDock = document.getElementById('floating-ext-popup');
+
+    let isOn = true;
+    powerBtn?.addEventListener('click', () => {
+      isOn = !isOn;
+      chromeStage?.setAttribute('data-protected', String(isOn));
+      powerBtn.setAttribute('aria-checked', String(isOn));
+      if (powerPill) powerPill.textContent = isOn ? 'Protection On' : 'Paused';
+      if (pageCount) pageCount.textContent = isOn ? '4' : '0';
+      if (siteState) siteState.textContent = isOn ? 'Active' : 'Paused';
+      if (badge) badge.textContent = isOn ? '4' : 'OFF';
+      if (toast) toast.hidden = !isOn;
+    });
+
+    popupToggle?.addEventListener('click', () => {
+      if (!popupDock) return;
+      const open = !popupDock.hidden;
+      popupDock.hidden = open;
+      popupToggle.setAttribute('aria-expanded', String(!open));
+    });
+
+    // Raindrop-style Interactive Feature Explorer
+    const expRows = document.querySelectorAll('[data-exp]');
+    const expPanels = document.querySelectorAll('[data-exp-panel]');
+    expRows.forEach((row) => {
+      row.addEventListener('click', () => {
+        const target = row.getAttribute('data-exp');
+        expRows.forEach((r) => r.setAttribute('aria-selected', String(r === row)));
+        expPanels.forEach((p) => {
+          p.hidden = p.getAttribute('data-exp-panel') !== target;
+        });
+      });
+    });
+
+    // Real Chrome Proof Switcher
     const proofImg = document.getElementById('proof-img');
     const proofBtns = document.querySelectorAll('[data-proof]');
     proofBtns.forEach((btn) => {
