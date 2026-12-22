@@ -432,6 +432,53 @@ p {
   padding: 56px 0 64px;
 }
 
+.hero-with-fibers {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 18%, rgba(34, 197, 94, 0.08), transparent 62%);
+}
+
+.hero-fibers-layer {
+  opacity: 0.85;
+}
+
+.hero-fibers-fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--bg-canvas) 22%, transparent) 0%,
+    transparent 35%,
+    color-mix(in srgb, var(--bg-canvas) 70%, transparent) 78%,
+    var(--bg-canvas) 100%
+  );
+}
+
+.hero-foreground {
+  position: relative;
+  z-index: 2;
+}
+
+.compare-footerbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border-hairline);
+  background: var(--bg-elevated);
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.compare-footerbar strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
 .hero-copy {
   display: flex;
   flex-direction: column;

@@ -1,4 +1,5 @@
 ---
+import GhostFibers from '../components/GhostFibers.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { withBase } from '../utils/url';
 
@@ -16,6 +17,36 @@ const platformIcons = [
   { name: 'Bluesky', icon: 'bluesky.svg' },
   { name: 'DuckDuckGo', icon: 'duckduckgo.svg' },
 ];
+
+const realCaptures = [
+  {
+    id: 'turtlecute',
+    label: 'AdBlock Test',
+    site: 'adblock.turtlecute.org',
+    before: withBase('/images/real/turtlecute-before.png'),
+    after: withBase('/images/real/turtlecute-after.png'),
+    beforeAlt: 'Real Chromium capture of adblock.turtlecute.org without AdShinobi scoring 12%',
+    afterAlt: 'Real Chromium capture of adblock.turtlecute.org with AdShinobi scoring 71% (92 blocked)',
+  },
+  {
+    id: 'bbc',
+    label: 'BBC News',
+    site: 'bbc.com',
+    before: withBase('/images/real/bbc-before.png'),
+    after: withBase('/images/real/bbc-after.png'),
+    beforeAlt: 'Real Chromium capture of bbc.com without AdShinobi showing top ad space',
+    afterAlt: 'Real Chromium capture of bbc.com with AdShinobi hiding the top ad banner',
+  },
+  {
+    id: 'w3schools',
+    label: 'W3Schools',
+    site: 'w3schools.com',
+    before: withBase('/images/real/w3schools-before.png'),
+    after: withBase('/images/real/w3schools-after.png'),
+    beforeAlt: 'Real Chromium capture of w3schools.com without AdShinobi showing top banner slot',
+    afterAlt: 'Real Chromium capture of w3schools.com with AdShinobi removing the top banner slot',
+  },
+];
 ---
 
 <BaseLayout
@@ -23,9 +54,12 @@ const platformIcons = [
   description="Browse without ads, popups, or surprise tabs. Free, open-source ad and popup blocker for Chrome, Edge, and Firefox with an optional AI slop filter."
   currentPath="/"
 >
-  <!-- Centered Editorial Hero + Interactive Before/After Drag Compare -->
-  <section class="hero-center">
-    <div class="container">
+  <!-- Hero with React Bits Ghost Fibers WebGL2 Background -->
+  <section class="hero-center hero-with-fibers">
+    <GhostFibers class="hero-fibers-layer" />
+    <div class="hero-fibers-fade" aria-hidden="true"></div>
+
+    <div class="container hero-foreground">
       <div class="hero-copy enter-rise">
         <div class="hero-eyebrow">
           <img src={withBase('/images/icon-128.png')} alt="" width="20" height="20" />
@@ -66,36 +100,55 @@ const platformIcons = [
         <p class="hero-footnote">Store listings pending review · Upgrade keeps WebBroom settings</p>
       </div>
 
-      <!-- Interactive Before / After Drag-to-Compare Showcase (Aceternity / 21st.dev style) -->
+      <!-- Real Live-Website Interactive Before / After Compare Showcase -->
       <div class="compare-shell enter-rise enter-delay-1">
         <div class="compare-topbar">
           <div class="stage-dots" aria-hidden="true">
             <span></span><span></span><span></span>
           </div>
-          <span class="compare-hint">Drag slider to compare real Chrome capture</span>
+
+          <div class="stage-tabs" role="tablist" aria-label="Real website captures">
+            {realCaptures.map((cap, idx) => (
+              <button
+                type="button"
+                class="stage-tab"
+                role="tab"
+                aria-selected={idx === 0 ? 'true' : 'false'}
+                data-real-site={cap.id}
+                data-before={cap.before}
+                data-after={cap.after}
+                data-before-alt={cap.beforeAlt}
+                data-after-alt={cap.afterAlt}
+                data-site-label={cap.site}
+              >
+                {cap.label}
+              </button>
+            ))}
+          </div>
+
           <div class="compare-quick-btns">
-            <button type="button" class="compare-chip-btn" data-set-compare="12">After</button>
+            <button type="button" class="compare-chip-btn" data-set-compare="10">After</button>
             <button type="button" class="compare-chip-btn" data-set-compare="50">Split</button>
-            <button type="button" class="compare-chip-btn" data-set-compare="88">Before</button>
+            <button type="button" class="compare-chip-btn" data-set-compare="90">Before</button>
           </div>
         </div>
 
-        <div class="compare-stage" id="compare-stage" style="--pos: 52%;">
-          <!-- Base Layer: AdShinobi ON (Clean) -->
+        <div class="compare-stage" id="compare-stage" style="--pos: 50%;">
           <img
-            src={withBase('/images/demo-after.png')}
-            alt="Streaming page protected by AdShinobi with ads hidden and redirect blocked"
+            id="compare-after-img"
+            src={realCaptures[0].after}
+            alt={realCaptures[0].afterAlt}
             width="1280"
             height="720"
             fetchpriority="high"
             class="compare-img"
           />
 
-          <!-- Top Clipped Layer: Protection OFF (Before) -->
           <div class="compare-before-layer">
             <img
-              src={withBase('/images/demo-before.png')}
-              alt="Same streaming page without AdShinobi covered in popup ads and alerts"
+              id="compare-before-img"
+              src={realCaptures[0].before}
+              alt={realCaptures[0].beforeAlt}
               width="1280"
               height="720"
               class="compare-img"
@@ -105,29 +158,32 @@ const platformIcons = [
           <span class="compare-badge compare-badge-left">Without AdShinobi</span>
           <span class="compare-badge compare-badge-right">AdShinobi On</span>
 
-          <!-- Vertical Divider + Handle -->
           <div class="compare-divider" aria-hidden="true">
             <div class="compare-handle">
               <span>↔</span>
             </div>
           </div>
 
-          <!-- Accessible native range slider -->
           <input
             type="range"
             min="4"
             max="96"
-            value="52"
-            aria-label="Compare before and after AdShinobi protection"
+            value="50"
+            aria-label="Compare before and after AdShinobi on real websites"
             class="compare-range"
             id="compare-range"
           />
+        </div>
+
+        <div class="compare-footerbar">
+          <span>Real Chrome capture on <strong id="compare-site-name">{realCaptures[0].site}</strong></span>
+          <span>Drag handle left or right</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 3 Simple Benefits (Zero Jargon) -->
+  <!-- 3 Simple Benefits -->
   <section class="section">
     <div class="container">
       <div class="pillars-grid">
@@ -152,7 +208,7 @@ const platformIcons = [
     </div>
   </section>
 
-  <!-- Simple Popup Showcase (Clean, Zero Dense Settings Clutter) -->
+  <!-- Simple Popup Showcase -->
   <section class="section section-bordered">
     <div class="container split-showcase">
       <div>
@@ -198,7 +254,7 @@ const platformIcons = [
     </div>
   </section>
 
-  <!-- Interactive Iconify Platform Dock (Magic UI / React Bits Dock style) -->
+  <!-- Interactive Iconify Platform Dock -->
   <section class="section section-bordered">
     <div class="container dock-section">
       <img src={withBase('/images/mascot-platforms.png')} alt="" width="60" height="60" loading="lazy" />
@@ -273,6 +329,10 @@ const platformIcons = [
   <script is:inline>
     const stage = document.getElementById('compare-stage');
     const range = document.getElementById('compare-range');
+    const beforeImg = document.getElementById('compare-before-img');
+    const afterImg = document.getElementById('compare-after-img');
+    const siteName = document.getElementById('compare-site-name');
+
     if (stage && range) {
       const setPos = (val) => {
         stage.style.setProperty('--pos', `${val}%`);
@@ -282,6 +342,25 @@ const platformIcons = [
       document.querySelectorAll('[data-set-compare]').forEach((btn) => {
         btn.addEventListener('click', () => {
           setPos(btn.getAttribute('data-set-compare') || '50');
+        });
+      });
+
+      const siteTabs = document.querySelectorAll('[data-real-site]');
+      siteTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          siteTabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+          if (beforeImg) {
+            beforeImg.setAttribute('src', tab.getAttribute('data-before') || '');
+            beforeImg.setAttribute('alt', tab.getAttribute('data-before-alt') || '');
+          }
+          if (afterImg) {
+            afterImg.setAttribute('src', tab.getAttribute('data-after') || '');
+            afterImg.setAttribute('alt', tab.getAttribute('data-after-alt') || '');
+          }
+          if (siteName) {
+            siteName.textContent = tab.getAttribute('data-site-label') || '';
+          }
+          setPos('50');
         });
       });
     }
