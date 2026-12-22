@@ -170,6 +170,18 @@ describe('redirectGuard', () => {
       unwrapRedirectUrl('https://spam.example/out?url=https%3A%2F%2Freal-dest.org%2Fpage'),
     ).toBe('https://real-dest.org/page');
 
+    expect(
+      unwrapRedirectUrl('https://out.reddit.com/t3_xyz?url=https%3A%2F%2Fnews.ycombinator.com%2F'),
+    ).toBe('https://news.ycombinator.com/');
+
+    expect(
+      unwrapRedirectUrl('https://l.instagram.com/?u=https%3A%2F%2Fdocs.example.org%2Fguide'),
+    ).toBe('https://docs.example.org/guide');
+
+    // Never unwrap dangerous non-HTTP schemes
+    expect(unwrapRedirectUrl('https://spam.example/out?url=javascript%3Aalert(1)')).toBeNull();
+    expect(unwrapRedirectUrl('https://spam.example/out?url=data%3Atext%2Fhtml%2C%3Cscript%3E')).toBeNull();
+
     expect(unwrapRedirectUrl('https://developer.mozilla.org/en-US/')).toBeNull();
   });
 

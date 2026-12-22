@@ -1,4 +1,4 @@
-import { hideElementCleanly, restoreElement } from '@/core/domEngine';
+import { hideElementCleanly, isElementHidden, restoreElement } from '@/core/domEngine';
 import type { SlopActionMode } from '@/core/types';
 
 export interface SlopUiOptions {
@@ -316,7 +316,7 @@ export function applySlopAction(
     target.dataset.webbroomSlopMode === options.mode &&
     target.dataset.webbroomSignature === options.signature
   ) {
-    if (options.mode === 'hide' && target.dataset.webbroomHidden) {
+    if (options.mode === 'hide' && isElementHidden(target)) {
       return;
     }
     if (existingUi && existingUi.isConnected) {

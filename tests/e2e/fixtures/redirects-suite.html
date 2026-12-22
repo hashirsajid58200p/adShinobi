@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Redirects & Legitimate Popups Test Suite</title>
+  </head>
+  <body>
+    <h1>Redirects Test Suite</h1>
+
+    <!-- Attack 1: Invisible full-screen click-hijack overlay -->
+    <div
+      id="evil-overlay"
+      style="position:fixed;inset:0;width:100vw;height:100vh;z-index:99999;opacity:0;background:transparent;"
+    ></div>
+
+    <!-- Legitimate UI: Modal backdrop that MUST NOT be neutralized -->
+    <div
+      id="legit-backdrop"
+      role="presentation"
+      class="modal-backdrop"
+      style="position:fixed;top:0;left:0;width:10px;height:10px;z-index:2000;background:transparent;"
+    ></div>
+
+    <!-- Attack 2: Click-hijack targets -->
+    <video id="demo-video" width="320" height="180" controls></video>
+    <p id="article-para">Normal paragraph text that clickunder scripts try to hijack.</p>
+    <div id="iframe-escape-trigger">Click to trigger blank-iframe window.open escape</div>
+    <div id="detached-anchor-trigger">Click to trigger detached synthetic anchor click</div>
+    <div id="hidden-form-trigger">Click to trigger hidden form target=_blank submit</div>
+
+    <!-- Attack 3: Wrapped links -->
+    <a id="wrap-fb" href="https://l.facebook.com/l.php?u=https%3A%2F%2Fexample.org%2Ffb-dest&h=abc">FB wrapped</a>
+    <a id="wrap-google" href="https://www.google.com/url?q=https%3A%2F%2Fexample.org%2Fgoogle-dest&sa=t">Google wrapped</a>
+    <a id="wrap-reddit" href="https://out.reddit.com/t3_abc?url=https%3A%2F%2Fexample.org%2Freddit-dest">Reddit wrapped</a>
+    <a id="wrap-generic" href="https://tracker.example/out?url=https%3A%2F%2Fexample.org%2Fout-dest">Generic wrapped</a>
+    <a id="wrap-xss" href="https://tracker.example/out?url=javascript%3Aalert(1)">XSS wrapper</a>
+
+    <!-- Legitimate popups that MUST STILL WORK -->
+    <a id="legit-external-link" href="https://dest.example.test/page" target="_blank">Legit External Link</a>
+    <button id="legit-oauth-btn" type="button">Sign in with SSO</button>
+    <button id="legit-checkout-btn" type="button">Pay Now (Async Blank Shell)</button>
+    <button id="legit-samesite-btn" type="button">Open Same-Site Receipt</button>
+    <form id="legit-form" action="https://dest.example.test/form-result" target="_blank" method="GET">
+      <button id="legit-form-submit" type="submit">Submit Legit Form</button>
+    </form>
+
+    <form id="evil-form" action="https://popads.net/form-pop" target="_blank" method="GET" style="display:none;"></form>
+
+    <script>
+      document.getElementById('demo-video').addEventListener('click', () => {
+        window.__videoHijackWin = window.open('https://popads.net/video-pop', '_blank');
+      });
+
+      document.getElementById('article-para').addEventListener('click', () => {
+        window.__textHijackWin = window.open('https://random-casino.example/offer', '_blank');
+      });
+
+      document.getElementById('iframe-escape-trigger').addEventListener('click', () => {
+        const f = document.createElement('iframe');
+        f.style.display = 'none';
+        document.body.appendChild(f);
+        window.__iframeEscapeWin = f.contentWindow.open('https://clickadu.com/escape', '_blank');
+        f.remove();
+      });
+
+      document.getElementById('detached-anchor-trigger').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = 'https://propellerads.com/hidden-click';
+        a.target = '_blank';
+        a.click();
+      });
+
+      document.getElementById('hidden-form-trigger').addEventListener('click', () => {
+        document.getElementById('evil-form').submit();
+      });
+
+      document.getElementById('legit-oauth-btn').addEventListener('click', () => {
+        window.__legitOauthWin = window.open('https://idp.enterprise.test/oauth/authorize', '_blank', 'width=500,height=600');
+      });
+
+      document.getElementById('legit-checkout-btn').addEventListener('click', () => {
+        const w = window.open('', '_blank');
+        window.__legitCheckoutWin = w;
+        if (w) {
+          setTimeout(() => {
+            w.location.href = 'https://dest.example.test/checkout';
+          }, 50);
+        }
+      });
+
+      document.getElementById('legit-samesite-btn').addEventListener('click', () => {
+        window.__legitSameSiteWin = window.open('/receipt', '_blank');
+      });
+    </script>
+  </body>
+</html>
