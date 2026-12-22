@@ -53,28 +53,60 @@ describe('tabSweeper', () => {
     expect(resLoading.close).toBe(false);
   });
 
-  it('auto-closes orphaned about:blank ghost tabs after grace period once status is complete', () => {
-    // Freshly allocated tab at 50ms must NOT be closed prematurely
-    const resEarly = evaluateChildTabForSweep({
+  it('never closes tabs with unknown/empty URLs (Chrome Ctrl+T / newtab / blob / data without tabs permission)', () => {
+    const resUnknown = evaluateChildTabForSweep({
       openerTabId: 12,
-      openerUrl: 'https://streamhub.example.test/watch/177335',
+      openerUrl: 'https://news.example.com/article',
+      url: '',
+      pendingUrl: '',
+      status: 'complete',
+      elapsedMs: 600,
+      settings,
+    });
+    expect(resUnknown.close).toBe(false);
+
+    const resUndefined = evaluateChildTabForSweep({
+      openerTabId: 12,
+      openerUrl: 'https://news.example.com/article',
+      url: undefined,
+      pendingUrl: undefined,
+      status: 'complete',
+      elapsedMs: 1200,
+      settings,
+    });
+    expect(resUndefined.close).toBe(false);
+
+    const resAboutBlank = evaluateChildTabForSweep({
+      openerTabId: 12,
+      openerUrl: 'https://checkout.example.com/cart',
       url: 'about:blank',
       status: 'complete',
+      elapsedMs: 600,
+      settings,
+    });
+    expect(resAboutBlank.close).toBe(false);
+  });
+
+  it('never closes legitimate OAuth popups, middle-clicked links, or target=_blank tabs', () => {
+    const resOAuth = evaluateChildTabForSweep({
+      openerTabId: 7,
+      openerUrl: 'https://app.example.com/login',
+      pendingUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
+      status: 'loading',
       elapsedMs: 50,
       settings,
     });
-    expect(resEarly.close).toBe(false);
+    expect(resOAuth.close).toBe(false);
 
-    // Still dead at about:blank after grace window -> close it!
-    const resTimedOut = evaluateChildTabForSweep({
-      openerTabId: 12,
-      openerUrl: 'https://streamhub.example.test/watch/177335',
-      url: 'about:blank',
+    const resBlob = evaluateChildTabForSweep({
+      openerTabId: 7,
+      openerUrl: 'https://bank.example.com/statements',
+      url: 'blob:https://bank.example.com/abc-123',
       status: 'complete',
-      elapsedMs: 500,
+      elapsedMs: 800,
       settings,
     });
-    expect(resTimedOut.close).toBe(true);
+    expect(resBlob.close).toBe(false);
   });
 
   it('skips trusted sites, allowlisted sites, and internal browser pages', () => {

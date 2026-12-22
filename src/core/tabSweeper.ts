@@ -20,8 +20,12 @@ export interface ChildTabSweepDecision {
 const INTERNAL_SCHEME_PATTERN = /^(?:about:|chrome:|chrome-extension:|moz-extension:|edge:|view-source:)/i;
 
 /**
- * Pure decision function determining whether a newly spawned child tab is a clickunder
- * or an orphaned `about:blank` ghost tab left behind after a DNR main_frame block.
+ * Pure decision function determining whether a newly spawned child tab is a confirmed
+ * clickunder/popunder tab.
+ *
+ * CRITICAL: Never close a tab whose URL is unknown/empty (e.g. `chrome://newtab`, `blob:`,
+ * `data:`, or slow redirects when `tabs` permission is absent) or `about:blank`.
+ * Close ONLY on positive evidence that the destination URL is a known clickunder/popunder.
  */
 export function evaluateChildTabForSweep(input: ChildTabEvalInput): ChildTabSweepDecision {
   const {
@@ -29,8 +33,6 @@ export function evaluateChildTabForSweep(input: ChildTabEvalInput): ChildTabSwee
     openerUrl = '',
     url = '',
     pendingUrl = '',
-    status = '',
-    elapsedMs,
     settings,
   } = input;
 
@@ -58,30 +60,17 @@ export function evaluateChildTabForSweep(input: ChildTabEvalInput): ChildTabSwee
 
   const candidateUrl = (pendingUrl || url).trim();
 
-  // 1. Instant kill for known clickunder / rotating betting popunder URLs
-  if (candidateUrl && isKnownClickunderUrl(candidateUrl)) {
+  // Never close tabs with unknown/empty/internal URLs (`chrome://newtab`, `about:blank`, `blob:`, `data:`, etc.)
+  if (!candidateUrl || !/^https?:\/\//i.test(candidateUrl)) {
+    return { close: false, reason: 'URL unknown or non-HTTP(S); never close without positive evidence' };
+  }
+
+  // Close ONLY on positive evidence: destination matches a known clickunder / rotating popunder URL
+  if (isKnownClickunderUrl(candidateUrl)) {
     return { close: true, reason: 'Blocked clickunder tab' };
   }
 
-  // If navigating to any legitimate http/https or extension page, keep it untouched!
-  if (/^(?:https?|chrome-extension|moz-extension):\/\//i.test(candidateUrl)) {
-    return { close: false, reason: 'Legitimate navigation' };
-  }
-
-  // 2. Orphaned `about:blank` ghost tab (left behind after MV3 DNR cancels a popunder main_frame).
-  // CRITICAL: NEVER close a tab while `status === 'loading'` (real sites doing DNS/TLS/302 redirects
-  // in Firefox temporarily report `url: 'about:blank'` while `status === 'loading'`).
-  // Only sweep when the browser finished loading (`status === 'complete'`) AND it is still dead on `about:blank`.
-  const isBlankGhost =
-    candidateUrl === '' ||
-    candidateUrl === 'about:blank' ||
-    candidateUrl.startsWith('chrome-error://');
-
-  if (isBlankGhost && status === 'complete' && !pendingUrl && elapsedMs >= 450) {
-    return { close: true, reason: 'Closed orphaned blocked popunder tab' };
-  }
-
-  return { close: false, reason: 'Still resolving navigation' };
+  return { close: false, reason: 'Legitimate navigation' };
 }
 
 interface TrackedChildTab {
@@ -198,8 +187,8 @@ export function installTabSweeper(callbacks: TabSweeperCallbacks): void {
       }
 
       const timerId = setTimeout(() => {
-        void inspectTab(tabId);
-      }, 500);
+        cleanup(tabId);
+      }, 4000);
 
       tracked.set(tabId, {
         openerTabId,
