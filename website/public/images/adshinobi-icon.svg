@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#171E2B"/>
+      <stop offset="100%" stop-color="#0B0F17"/>
+    </linearGradient>
+    <linearGradient id="hoodGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="55%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="maskGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#273244"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="jadeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22C55E"/>
+      <stop offset="50%" stop-color="#4ADE80"/>
+      <stop offset="100%" stop-color="#16A34A"/>
+    </linearGradient>
+    <filter id="eyeGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Outer stealth shield / badge container -->
+  <path
+    d="M256 26 L440 94 C452 98.5 460 110 460 123 L460 264 C460 368 380 444 268 484 C260 487 252 487 244 484 C132 444 52 368 52 264 L52 123 C52 110 60 98.5 72 94 Z"
+    fill="url(#bgGrad)"
+    stroke="#334155"
+    stroke-width="14"
+    stroke-linejoin="round"
+  />
+
+  <!-- Inner subtle emerald shield rim -->
+  <path
+    d="M256 48 L422 110 C430 113 436 121 436 130 L436 262 C436 352 366 420 264 458 C259 460 253 460 248 458 C146 420 76 352 76 262 L76 130 C76 121 82 113 90 110 Z"
+    fill="none"
+    stroke="#22C55E"
+    stroke-opacity="0.32"
+    stroke-width="6"
+    stroke-linejoin="round"
+  />
+
+  <!-- Hooded Shinobi Silhouette -->
+  <!-- Shoulders / Cloak Base -->
+  <path
+    d="M116 364 C136 318 182 292 256 292 C330 292 376 318 396 364 C362 406 314 436 256 456 C198 436 150 406 116 364 Z"
+    fill="#111827"
+  />
+
+  <!-- Outer Sculpted Hood -->
+  <path
+    d="M256 96 C192 96 144 146 136 218 L124 316 C158 346 204 366 256 366 C308 366 354 346 388 316 L376 218 C368 146 320 96 256 96 Z"
+    fill="url(#hoodGrad)"
+    stroke="#475569"
+    stroke-width="6"
+    stroke-linejoin="round"
+  />
+
+  <!-- Top Hood Peak Highlight -->
+  <path
+    d="M256 102 L222 146 L256 136 L290 146 Z"
+    fill="#64748B"
+    fill-opacity="0.35"
+  />
+
+  <!-- Emerald Stealth Headband Ribbon across Hood Forehead -->
+  <path
+    d="M158 184 Q256 164 354 184 L358 202 Q256 184 154 202 Z"
+    fill="url(#jadeGrad)"
+  />
+
+  <!-- Center Geometric Crest on Headband -->
+  <polygon
+    points="256,169 274,185 256,201 238,185"
+    fill="#0B0F17"
+    stroke="#4ADE80"
+    stroke-width="4"
+  />
+
+  <!-- Deep Shadowed Eye Slit Opening -->
+  <path
+    d="M168 208 Q256 192 344 208 L336 256 Q256 266 176 256 Z"
+    fill="#06080D"
+  />
+
+  <!-- Sharp Glowing Emerald Eyes -->
+  <g filter="url(#eyeGlow)">
+    <path
+      d="M188 225 L234 233 L228 247 L193 241 Z"
+      fill="#4ADE80"
+    />
+    <path
+      d="M324 225 L278 233 L284 247 L319 241 Z"
+      fill="#4ADE80"
+    />
+  </g>
+  <!-- Crisp Eye Core Highlights -->
+  <path d="M196 230 L226 235 L223 242 L198 238 Z" fill="#DCFCE7"/>
+  <path d="M316 230 L286 235 L289 242 L314 238 Z" fill="#DCFCE7"/>
+
+  <!-- Lower Face Mask / Scarf Wrap -->
+  <path
+    d="M160 264 Q256 244 352 264 L366 322 C332 350 296 368 256 368 C216 368 180 350 146 322 Z"
+    fill="url(#maskGrad)"
+    stroke="#334155"
+    stroke-width="5"
+    stroke-linejoin="round"
+  />
+
+  <!-- Subtle Diagonal Wrap Folds on Mask -->
+  <path
+    d="M164 288 Q256 274 348 288"
+    fill="none"
+    stroke="#475569"
+    stroke-width="5"
+    stroke-linecap="round"
+    stroke-opacity="0.65"
+  />
+  <path
+    d="M174 316 Q256 306 338 316"
+    fill="none"
+    stroke="#22C55E"
+    stroke-width="4"
+    stroke-linecap="round"
+    stroke-opacity="0.45"
+  />
+</svg>

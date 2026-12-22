@@ -1,0 +1,178 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/url';
+---
+
+<BaseLayout
+  title="AdShinobi — Stealth Ad & Popup Blocker for Chrome, Edge & Firefox"
+  description="Block ads, popunders, click hijacks, and trackers with 97,193 local MV3 rules and an opt-in AI slop filter. Open source under GPL-3.0 with zero tracking."
+  currentPath="/"
+>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="meta-line">Manifest V3 · 97,193 local rules · GPL-3.0</p>
+        <h1>Block ads, popunders, and redirect traps without breaking the web</h1>
+        <p class="lead">
+          AdShinobi is a local-first ad and popup blocker for Chrome, Edge, and Firefox. It runs
+          compiled EasyList, EasyPrivacy, and uBlock filters natively in your browser with
+          per-domain cosmetic CSS, targeted scriptlets, and an optional AI slop filter that stays
+          off until you turn it on.
+        </p>
+
+        <div class="hero-actions">
+          <a
+            href="https://github.com/hashirsajid58200p/webbroom"
+            class="btn btn-primary"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            Build from source on GitHub
+          </a>
+          <a href={withBase('/compare')} class="btn">
+            Read 30-site benchmark
+          </a>
+        </div>
+
+        <div class="store-row" aria-label="Browser store listings">
+          <span class="btn btn-store-pending" aria-disabled="true">
+            Chrome Web Store <span class="store-tag">Pending review</span>
+          </span>
+          <span class="btn btn-store-pending" aria-disabled="true">
+            Edge Add-ons <span class="store-tag">Pending review</span>
+          </span>
+          <span class="btn btn-store-pending" aria-disabled="true">
+            Firefox Add-ons <span class="store-tag">Pending review</span>
+          </span>
+        </div>
+        <p class="store-note">
+          Store install buttons go live only after each listing passes review. Existing WebBroom
+          v1.0.x users keep all settings and counters automatically on upgrade.
+        </p>
+      </div>
+
+      <div class="hero-visual">
+        <div class="frame">
+          <div class="frame-bar">
+            <span>AdShinobi Settings — Shield</span>
+            <span>v2.0.0</span>
+          </div>
+          <img
+            src={withBase('/images/options-ad-redirect.png')}
+            alt="AdShinobi Settings screen showing Universal AdBlocker, Anti-Redirect controls, and allowlists"
+            width="1180"
+            height="820"
+            fetchpriority="high"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-bordered" aria-label="Measured engine numbers">
+    <div class="container">
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <span class="metric-value accent">97,193</span>
+          <span class="metric-label">Validated static MV3 DNR rules across 5 rulesets</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-value">130.9%</span>
+          <span class="metric-label">Request-blocking parity vs uBlock Origin Lite (30 sites)</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-value">0</span>
+          <span class="metric-label">Broken logins, video players, or checkouts across test matrix</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-value">0%</span>
+          <span class="metric-label">Telemetry, remote code downloads, or account requirements</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-bordered">
+    <div class="container">
+      <h2>Real capture: blocking popunders and ad overlays in Chromium</h2>
+      <p class="lead">
+        Recorded directly in real Chromium with the compiled AdShinobi v2.0.0 extension loaded.
+        Cosmetic ads collapse, invisible click overlays are neutralized, and click-hijack popunders
+        are stopped before opening a tab.
+      </p>
+
+      <div class="grid-2" style="align-items: start;">
+        <div class="frame">
+          <div class="frame-bar">
+            <span>Real Chromium recording</span>
+            <span>adshinobi-demo.webm</span>
+          </div>
+          <video
+            controls
+            muted
+            playsinline
+            preload="metadata"
+            poster={withBase('/images/options-ad-redirect.png')}
+            width="960"
+            height="540"
+          >
+            <source src={withBase('/media/adshinobi-demo.webm')} type="video/webm" />
+            <p>Your browser does not support WebM video playback.</p>
+          </video>
+        </div>
+
+        <div class="frame" style="max-width: 340px; margin: 0 auto; width: 100%;">
+          <div class="frame-bar">
+            <span>Focused Popup</span>
+            <span>320px</span>
+          </div>
+          <img
+            src={withBase('/images/popup-overview.png')}
+            alt="AdShinobi popup showing main on/off power switch, page and 7-day blocked counts, per-site switch, and 15-minute pause button"
+            width="320"
+            height="444"
+            loading="lazy"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-bordered">
+    <div class="container">
+      <h2>Built for quiet, dependable browsing</h2>
+      <div class="grid-2">
+        <article class="card">
+          <h3>Full MV3 filter compilation</h3>
+          <p>
+            Compiles EasyList, EasyPrivacy, uBlock filters, and popunder lists at build time into
+            validated static JSON rulesets. No runtime filter downloads and no remote code execution.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Harder to fingerprint</h3>
+          <p>
+            Injects per-domain cosmetic CSS as USER-origin styles, uses dynamic URLs for Chromium
+            surrogates, scopes scriptlets strictly to domains that need them, and leaves no custom
+            DOM attributes or page events behind.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Popunder and click-hijack shield</h3>
+          <p>
+            Stops hidden click overlays, blank-iframe escapes, detached anchor hijacks, and tracking
+            redirect wrappers while keeping Ctrl+T tabs, OAuth logins, and async checkouts working.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Optional AI slop filter (off by default)</h3>
+          <p>
+            Opt in from Settings to collapse repetitive AI listicles, engagement-bait threads, and
+            low-signal bot replies locally. Every collapsed item explains why it was hidden and
+            includes a one-click &quot;Show anyway&quot; button.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

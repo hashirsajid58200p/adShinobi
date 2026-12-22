@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../utils/url';
+---
+
+<BaseLayout
+  title="Why we rebuilt WebBroom into AdShinobi — AdShinobi Blog"
+  description="How we fixed v1.0.0 regressions first, compiled 97,193 static MV3 rules, eliminated DOM fingerprints, and measured real parity against uBlock Origin Lite."
+  currentPath="/blog/introducing-adshinobi"
+>
+  <article class="section">
+    <div class="container prose">
+      <p class="meta-line">December 22, 2026 · Engineering</p>
+      <h1>Why we rebuilt WebBroom into AdShinobi</h1>
+
+      <p>
+        When the first version of WebBroom shipped, it had three real problems that users noticed
+        immediately: 595 hand-written rules missed too many ads, aggressive page patches broke
+        legitimate flows, and a bug in the tab sweeper could close newly opened tabs that had an
+        invisible <code>chrome://newtab</code> URL.
+      </p>
+
+      <h2>1. Fix the bugs before touching the brand</h2>
+      <p>
+        Before changing a single logo or label, we reproduced every complaint in real Chromium and
+        shipped the v1.0.1 hotfix first. The tab sweeper now never closes a tab whose URL is
+        unknown. The blocked-redirect toast moved into a closed ShadowRoot with
+        <code>event.isTrusted</code> verification and single-use background URL checks. MAIN-world
+        scripts moved from page-writable HTML attributes to
+        <code>chrome.scripting.registerContentScripts</code>.
+      </p>
+
+      <h2>2. Replace 595 rules with 97,193 compiled MV3 rules</h2>
+      <p>
+        A modern ad blocker cannot rely on a small manual list. We built a build-time compiler and
+        strict validator that compiles EasyList, EasyPrivacy, uBlock filters, and popunder lists
+        into five MV3 <code>declarativeNetRequest</code> rulesets totaling 97,193 static rules,
+        with per-domain <code>USER</code>-origin cosmetic CSS for 6,537 domains and bundled
+        <code>@adguard/scriptlets</code> registered only on the 1,039 domains that need them.
+      </p>
+
+      <h2>3. Measure honestly instead of guessing</h2>
+      <p>
+        We ran AdShinobi head-to-head against uBlock Origin Lite across 30 real sites (news,
+        streaming, search, social, shopping, banking, OAuth, and checkout) and tuned the optional
+        AI Slop filter on 160 labelled posts before enabling it for users. You can inspect the full
+        numbers on our <a href={withBase('/compare')}>Comparison page</a>.
+      </p>
+
+      <p style="margin-top: 12px;">
+        <a href={withBase('/blog')}>← Back to Blog</a>
+      </p>
+    </div>
+  </article>
+</BaseLayout>

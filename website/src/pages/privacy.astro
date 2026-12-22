@@ -1,0 +1,104 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Privacy Policy — AdShinobi"
+  description="AdShinobi collects zero user data. No accounts, no analytics, no telemetry, and no remote code downloads. Everything runs locally in your browser."
+  currentPath="/privacy"
+>
+  <section class="section">
+    <div class="container prose">
+      <p class="meta-line">Effective Date: December 22, 2026</p>
+      <h1>Privacy Policy</h1>
+
+      <div class="callout">
+        <strong>Short version:</strong> AdShinobi collects zero user data. Everything runs 100%
+        locally inside your browser. There are no accounts, no analytics, no telemetry, no remote
+        filter downloads, and no external servers.
+      </div>
+
+      <h2>1. Data we do not collect</h2>
+      <p>AdShinobi never collects, transmits, stores remotely, sells, or shares:</p>
+      <ul>
+        <li>Browsing history or visited URLs</li>
+        <li>Search queries or webpage content</li>
+        <li>Personal information, IP addresses, or device identifiers</li>
+        <li>Usage analytics, crash reports, or telemetry events</li>
+        <li>Cookies, authentication tokens, or form inputs</li>
+      </ul>
+
+      <h2>2. Local storage only</h2>
+      <p>
+        AdShinobi stores only your settings and aggregate daily block counts locally on your device
+        via your browser&apos;s <code>storage.local</code> API:
+      </p>
+      <ul>
+        <li>Your on/off toggles, allowlisted sites, trusted redirect sites, and custom domain rules</li>
+        <li>Aggregate 7-day numeric counters (such as ads or popups blocked — never which URLs you visited)</li>
+      </ul>
+      <p>
+        You can export, inspect, or reset this data anytime in <strong>AdShinobi Settings → Backup</strong>.
+        Uninstalling the extension removes all local storage automatically.
+      </p>
+
+      <h2>3. Private / Incognito browsing</h2>
+      <p>
+        When enabled in Private / Incognito windows, per-tab counts stay strictly in temporary
+        memory and are cleared as soon as the private tab closes. Private tabs never write counts
+        or state to disk.
+      </p>
+
+      <h2>4. Permissions explained</h2>
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">Extension permissions and why each is requested</caption>
+          <thead>
+            <tr>
+              <th scope="col">Permission</th>
+              <th scope="col">Why it is needed</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>declarativeNetRequest</code></td>
+              <td>Blocks ads, trackers, and popunder networks natively using bundled static JSON rulesets.</td>
+            </tr>
+            <tr>
+              <td><code>scripting</code></td>
+              <td>Injects per-domain USER-origin cosmetic CSS and registers MAIN-world popup/scriptlet guards only where enabled.</td>
+            </tr>
+            <tr>
+              <td><code>alarms</code></td>
+              <td>Resumes protection automatically when a timed pause expires.</td>
+            </tr>
+            <tr>
+              <td><code>storage</code></td>
+              <td>Saves your local preferences, allowlists, and 7-day numeric counters on your device.</td>
+            </tr>
+            <tr>
+              <td><code>activeTab</code></td>
+              <td>Shows the active site&apos;s name, icon, and live blocked count when you open the popup.</td>
+            </tr>
+            <tr>
+              <td><code>http://*/*</code> &amp; <code>https://*/*</code></td>
+              <td>Applies cosmetic ad hiding, popunder/redirect protection, and platform feed rules directly on visited pages.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>5. Contact</h2>
+      <p>
+        Questions or security reports can be submitted on GitHub at
+        <a
+          href="https://github.com/hashirsajid58200p/webbroom/issues"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          github.com/hashirsajid58200p/webbroom/issues
+        </a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

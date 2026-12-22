@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../utils/url';
+
+const posts = [
+  {
+    slug: 'introducing-adshinobi',
+    date: '2026-12-22',
+    title: 'Why we rebuilt WebBroom into AdShinobi',
+    summary:
+      'Fixing every v1.0.0 bug first, scaling from 595 hand-written rules to 97,193 compiled MV3 rules, hardening popup protection, and publishing real benchmark numbers.',
+  },
+];
+---
+
+<BaseLayout
+  title="Blog — AdShinobi"
+  description="Engineering notes, release writeups, and practical guides on popup blocking, MV3 filter engineering, and cutting feed noise."
+  currentPath="/blog"
+>
+  <section class="section">
+    <div class="container">
+      <p class="meta-line">Engineering &amp; Guides</p>
+      <h1>Blog</h1>
+      <p class="lead">
+        Technical notes on Manifest V3 ad blocking, stopping redirect traps without breaking logins,
+        and measuring what actually works.
+      </p>
+
+      <div class="grid-2" style="margin-top: 28px;">
+        {posts.map((post) => (
+          <article class="card">
+            <span class="mono" style="font-size: 12px; color: var(--text-muted);">{post.date}</span>
+            <h2>
+              <a href={withBase(`/blog/${post.slug}`)} style="color: var(--text-primary); text-decoration: none;">
+                {post.title}
+              </a>
+            </h2>
+            <p>{post.summary}</p>
+            <a href={withBase(`/blog/${post.slug}`)} style="font-size: 14px; font-weight: 500;">
+              Read article →
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

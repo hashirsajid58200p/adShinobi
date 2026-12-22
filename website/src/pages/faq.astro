@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/url';
+
+const faqs = [
+  {
+    q: 'What happened to WebBroom? Will I lose my settings on upgrade?',
+    a: 'AdShinobi v2.0.0 is the direct successor to WebBroom v1.0.1 with a rebuilt 97,193-rule MV3 engine and hardened popup shield. It updates the existing browser store item, preserves the Firefox add-on ID, and automatically migrates your saved settings, allowlists, blocked domains, and block counts to the new storage keys.',
+  },
+  {
+    q: 'Why is the AI Slop filter off by default?',
+    a: 'Heuristic text filtering can occasionally misclassify human writing that happens to stack common idioms. Keeping AI Slop strictly opt-in lets you choose when to turn it on. When enabled, it defaults to Collapse Stub mode, shows the exact trigger reason, and gives you a one-click "Show anyway" button.',
+  },
+  {
+    q: 'Does AdShinobi block all ads or guarantee zero detection?',
+    a: 'No browser extension can honestly promise that. Ad networks and sites like YouTube change constantly. AdShinobi focuses on strong compiled MV3 filter coverage, targeted bundled scriptlets, low DOM fingerprinting, and honest benchmarks rather than inflated claims.',
+  },
+  {
+    q: 'Why does AdShinobi ask for access to all websites?',
+    a: 'Host permissions are needed so AdShinobi can inject per-domain cosmetic CSS to collapse leftover ad boxes, stop click-hijacks and invisible overlays on any site, and apply optional feed rules. None of your page data ever leaves your device.',
+  },
+  {
+    q: 'How are filter lists updated without downloading remote code?',
+    a: 'AdShinobi never downloads executable code or remote filter lists at runtime. A weekly GitHub Action compiles upstream EasyList, EasyPrivacy, and uBlock filters into static MV3 JSON rulesets, validates every rule against browser limits, and opens a pull request for review before release.',
+  },
+  {
+    q: 'Does AdShinobi work in Private / Incognito windows?',
+    a: 'Yes, once you enable "Allow in Incognito / Private Windows" in your browser settings. Per-tab block counts in private windows are stored strictly in memory and cleared as soon as the tab closes.',
+  },
+  {
+    q: 'Why do the Chrome, Edge, and Firefox store buttons say "Pending review"?',
+    a: 'We only mark store install buttons as live after each store listing is approved. Until then, you can inspect the GPL-3.0 source code and build local Chrome, Edge, or Firefox bundles directly from GitHub.',
+  },
+];
+---
+
+<BaseLayout
+  title="FAQ — AdShinobi"
+  description="Answers to common questions about AdShinobi, upgrading from WebBroom, permissions, filter updates, Private mode, and the optional AI Slop filter."
+  currentPath="/faq"
+>
+  <section class="section">
+    <div class="container">
+      <p class="meta-line">Frequently Asked Questions</p>
+      <h1>Plain answers, no fine print</h1>
+      <p class="lead">
+        Everything you need to know about how AdShinobi blocks ads and popups locally, how upgrades
+        work, and what it does and does not claim to do.
+      </p>
+
+      <div class="faq-list">
+        {faqs.map((item, idx) => (
+          <details class="faq-item" open={idx === 0}>
+            <summary>{item.q}</summary>
+            <div class="faq-answer">{item.a}</div>
+          </details>
+        ))}
+      </div>
+
+      <p class="lead" style="margin-top: 28px;">
+        Need details on data handling? Read the <a href={withBase('/privacy')}>Privacy Policy</a> or
+        inspect the <a href={withBase('/compare')}>30-site benchmark</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

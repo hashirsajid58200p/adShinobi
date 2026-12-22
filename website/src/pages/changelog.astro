@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Changelog — AdShinobi"
+  description="Release history for AdShinobi v2.0.0 and WebBroom v1.0.x hotfixes, including blocking engine upgrades, security fixes, and UI changes."
+  currentPath="/changelog"
+>
+  <section class="section">
+    <div class="container prose">
+      <p class="meta-line">Release History</p>
+      <h1>Changelog</h1>
+
+      <h2>v2.0.0 — December 22, 2026 (AdShinobi)</h2>
+      <ul>
+        <li>
+          <strong>Rebrand &amp; seamless upgrade:</strong> Rebranded to <em>AdShinobi: Stealth Ad &amp; Popup Blocker</em> with original hooded-shinobi icons (16–512 px), preserved Firefox <code>gecko.id</code>, and automatic migration of saved <code>v1.0.1</code> settings and stats.
+        </li>
+        <li>
+          <strong>Rebuilt MV3 blocking engine:</strong> Compiled EasyList, EasyPrivacy, uBlock core, and popunder/streaming lists at build time into <strong>97,193 validated static DNR rules</strong> across 5 rulesets, plus per-domain <code>USER</code>-origin cosmetic CSS (6,537 domains) and targeted bundled <code>@adguard/scriptlets</code> (1,039 domains).
+        </li>
+        <li>
+          <strong>Stealth hardening:</strong> Enabled <code>use_dynamic_url</code> on Chromium surrogates and removed detectable DOM attributes, fixed IDs, custom page events, and production console logs.
+        </li>
+        <li>
+          <strong>Redirects &amp; AI Slop evaluation:</strong> Added dedicated browser test suites for popunders, click hijacks, wrapped links, and legitimate popups. Tuned the optional AI Slop filter (off by default) on 160 labelled posts, reducing Balanced false positives from 12.5% to 0.0% while raising recall from 73.8% to 98.8%.
+        </li>
+        <li>
+          <strong>Focused Popup &amp; modular Settings:</strong> Simplified popup to main power switch, page + 7-day counts, per-site switch, and 15-minute pause; split Options into 6 modular accessible panels with keyboard navigation and WCAG AA contrast.
+        </li>
+        <li>
+          <strong>CI &amp; release pipeline:</strong> Added GitHub Actions CI for typecheck, unit tests, real Chromium Playwright E2E, Chrome/Firefox builds, and zip packaging.
+        </li>
+      </ul>
+
+      <h2>v1.0.1 — December 22, 2026 (WebBroom Hotfix)</h2>
+      <ul>
+        <li>Fixed new tabs (<code>Ctrl+T</code>, <code>about:blank</code>, <code>blob:</code>) closing themselves by requiring positive popunder URL evidence before sweeping.</li>
+        <li>Hardened the blocked-redirect toast using a closed ShadowRoot, <code>event.isTrusted</code> checks, URL-derived hostnames, private <code>MessageChannel</code> signaling, and single-use background URL validation.</li>
+        <li>Replaced page-writable MAIN-world DOM switches with <code>chrome.scripting.registerContentScripts</code> and <code>excludeMatches</code>.</li>
+        <li>Preserved legitimate OAuth popups, async <code>window.open(&apos;&apos;)</code> checkouts, modal backdrops, and consent managers; ensured &quot;Off for this site&quot; disables URL cleanup too.</li>
+        <li>Switched overlay scans to incremental idle observation, moved timed pause to <code>chrome.alarms</code>, and scoped <code>si</code>/<code>pp</code>/<code>feature</code> URL stripping to YouTube only.</li>
+      </ul>
+
+      <h2>v1.0.0 — December 8, 2026 (Initial Release)</h2>
+      <ul>
+        <li>Initial open-source GPL-3.0 release of WebBroom for Chrome, Edge, and Firefox.</li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

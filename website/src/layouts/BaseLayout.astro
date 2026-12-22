@@ -1,0 +1,136 @@
+---
+import '../styles/global.css';
+import { withBase } from '../utils/url';
+
+interface Props {
+  title: string;
+  description: string;
+  currentPath?: string;
+}
+
+const { title, description, currentPath = '/' } = Astro.props;
+const canonicalUrl = new URL(withBase(currentPath), Astro.site ?? 'https://hashirsajid58200p.github.io');
+
+const navItems = [
+  { href: '/features', label: 'Features' },
+  { href: '/compare', label: 'Compare' },
+  { href: '/privacy', label: 'Privacy' },
+  { href: '/faq', label: 'FAQ' },
+  { href: '/changelog', label: 'Changelog' },
+  { href: '/blog', label: 'Blog' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl.toString()} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/images/adshinobi-icon.svg')} />
+    <link rel="icon" type="image/png" href={withBase('/images/icon-128.png')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl.toString()} />
+    <meta property="og:image" content={new URL(withBase('/images/icon-512.png'), Astro.site ?? 'https://hashirsajid58200p.github.io').toString()} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href={withBase('/')} class="brand-link">
+          <img
+            src={withBase('/images/icon-128.png')}
+            alt=""
+            width="28"
+            height="28"
+          />
+          <span>AdShinobi</span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Primary">
+          {navItems.map((item) => (
+            <a
+              href={withBase(item.href)}
+              aria-current={currentPath === item.href || (item.href === '/blog' && currentPath.startsWith('/blog')) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <a
+          href="https://github.com/hashirsajid58200p/webbroom"
+          class="btn header-cta"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          GitHub Source
+        </a>
+
+        <details class="mobile-menu">
+          <summary aria-label="Open navigation menu">Menu</summary>
+          <nav class="mobile-menu-panel" aria-label="Mobile">
+            <a href={withBase('/')}>Home</a>
+            {navItems.map((item) => (
+              <a href={withBase(item.href)}>{item.label}</a>
+            ))}
+            <a
+              href="https://github.com/hashirsajid58200p/webbroom"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              GitHub Source
+            </a>
+          </nav>
+        </details>
+      </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <div class="brand-link" style="margin-bottom: 6px;">
+            <img
+              src={withBase('/images/icon-128.png')}
+              alt=""
+              width="22"
+              height="22"
+              loading="lazy"
+            />
+            <span>AdShinobi</span>
+          </div>
+          <p class="footer-meta">
+            Free and open source under GPL-3.0. Zero accounts, zero analytics, zero remote code.
+          </p>
+        </div>
+
+        <nav class="footer-links" aria-label="Footer">
+          <a href={withBase('/features')}>Features</a>
+          <a href={withBase('/compare')}>Compare</a>
+          <a href={withBase('/privacy')}>Privacy Policy</a>
+          <a href={withBase('/faq')}>FAQ</a>
+          <a href={withBase('/changelog')}>Changelog</a>
+          <a href={withBase('/blog')}>Blog</a>
+          <a
+            href="https://github.com/hashirsajid58200p/webbroom"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            GitHub
+          </a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
