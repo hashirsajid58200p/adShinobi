@@ -88,6 +88,8 @@ const navItems = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f8f8fa" media="(prefers-color-scheme: light)" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl.toString()} />
@@ -106,7 +108,7 @@ const navItems = [
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="AdShinobi: Stealth Ad & Popup Blocker preview" />
+    <meta property="og:image:alt" content="AdShinobi: Stealth Ad & Popup Blocker" />
     {publishedTime ? <meta property="article:published_time" content={publishedTime} /> : null}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
@@ -122,59 +124,56 @@ const navItems = [
 
     <header class="site-header">
       <div class="container header-inner">
-        <a href={withBase('/')} class="brand-link">
-          <img
-            src={withBase('/images/icon-128.png')}
-            alt=""
-            width="28"
-            height="28"
-          />
+        <a href={withBase('/')} class="brand-link" translate="no">
+          <img src={withBase('/images/icon-128.png')} alt="" width="28" height="28" />
           <span>AdShinobi</span>
         </a>
 
-        <nav class="desktop-nav" aria-label="Primary">
-          {navItems.map((item) => (
-            <a
-              href={withBase(item.href)}
-              aria-current={
-                currentPath === item.href ||
-                (item.href === '/blog' && currentPath.startsWith('/blog'))
-                  ? 'page'
-                  : undefined
-              }
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-
-        <a
-          href="https://github.com/hashirsajid58200p/webbroom"
-          class="btn header-cta"
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          <img src={withBase('/icons/iconify/github.svg')} alt="" width="15" height="15" class="icon-invert-light" />
-          <span>GitHub</span>
-        </a>
-
-        <details class="mobile-menu">
-          <summary aria-label="Open navigation menu">Menu</summary>
-          <nav class="mobile-menu-panel" aria-label="Mobile">
-            <a href={withBase('/')}>Home</a>
+        <div class="header-right">
+          <nav class="desktop-nav" aria-label="Primary">
             {navItems.map((item) => (
-              <a href={withBase(item.href)}>{item.label}</a>
+              <a
+                href={withBase(item.href)}
+                aria-current={
+                  currentPath === item.href ||
+                  (item.href === '/blog' && currentPath.startsWith('/blog'))
+                    ? 'page'
+                    : undefined
+                }
+              >
+                {item.label}
+              </a>
             ))}
-            <a href={withBase('/changelog')}>Changelog</a>
-            <a
-              href="https://github.com/hashirsajid58200p/webbroom"
-              rel="noopener noreferrer"
-              target="_blank"
-            >
-              GitHub
-            </a>
           </nav>
-        </details>
+
+          <a
+            href="https://github.com/hashirsajid58200p/webbroom"
+            class="header-github"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            <img src={withBase('/icons/iconify/github.svg')} alt="" width="15" height="15" class="icon-invert-light" />
+            <span>GitHub</span>
+          </a>
+
+          <details class="mobile-menu">
+            <summary aria-label="Open navigation menu">Menu</summary>
+            <nav class="mobile-menu-panel" aria-label="Mobile">
+              <a href={withBase('/')}>Home</a>
+              {navItems.map((item) => (
+                <a href={withBase(item.href)}>{item.label}</a>
+              ))}
+              <a href={withBase('/changelog')}>Changelog</a>
+              <a
+                href="https://github.com/hashirsajid58200p/webbroom"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                GitHub
+              </a>
+            </nav>
+          </details>
+        </div>
       </div>
     </header>
 
@@ -185,64 +184,29 @@ const navItems = [
     <footer class="site-footer">
       <div class="container footer-inner">
         <div>
-          <div class="brand-link" style="margin-bottom: 6px;">
-            <img
-              src={withBase('/images/icon-128.png')}
-              alt=""
-              width="24"
-              height="24"
-              loading="lazy"
-            />
+          <div class="brand-link" translate="no">
+            <img src={withBase('/images/icon-128.png')} alt="" width="24" height="24" loading="lazy" />
             <span>AdShinobi</span>
           </div>
           <p class="footer-meta">
-            Free, open source (GPL-3.0). No accounts, no tracking.
+            Open source under GPL-3.0. Runs locally inside your browser with zero tracking.
           </p>
-          <div class="footer-support">
-            <a
-              href="https://www.patreon.com/c/HashirSajid"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="footer-patreon"
-              aria-label="Tip me — Support on Patreon"
-            >
-              <img
-                src={withBase('/images/tip-patreon-banner.png')}
-                alt="Tip me — Support on Patreon"
-                width="540"
-                height="120"
-                loading="lazy"
-              />
+          <div class="footer-socials" aria-label="Community and support">
+            <a href="https://github.com/hashirsajid58200p/webbroom" rel="noopener noreferrer" target="_blank" class="social-link">
+              <img src={withBase('/icons/iconify/github.svg')} alt="" width="15" height="15" class="icon-invert-light" />
+              <span>GitHub</span>
             </a>
-            <div class="footer-socials" aria-label="Community links">
-              <a
-                href="https://github.com/hashirsajid58200p/webbroom"
-                rel="noopener noreferrer"
-                target="_blank"
-                class="social-pill"
-                aria-label="GitHub"
-              >
-                <img src={withBase('/icons/iconify/github.svg')} alt="" width="16" height="16" class="icon-invert-light" />
-              </a>
-              <a
-                href="https://x.com/hs58200p"
-                rel="noopener noreferrer"
-                target="_blank"
-                class="social-pill"
-                aria-label="X"
-              >
-                <img src={withBase('/icons/iconify/x.svg')} alt="" width="14" height="14" class="icon-invert-light" />
-              </a>
-              <a
-                href="https://discord.com/users/1348037205976940547"
-                rel="noopener noreferrer"
-                target="_blank"
-                class="social-pill"
-                aria-label="Discord"
-              >
-                <img src={withBase('/icons/iconify/discord.svg')} alt="" width="16" height="16" />
-              </a>
-            </div>
+            <a href="https://x.com/hs58200p" rel="noopener noreferrer" target="_blank" class="social-link">
+              <img src={withBase('/icons/iconify/x.svg')} alt="" width="13" height="13" class="icon-invert-light" />
+              <span>X</span>
+            </a>
+            <a href="https://discord.com/users/1348037205976940547" rel="noopener noreferrer" target="_blank" class="social-link">
+              <img src={withBase('/icons/iconify/discord.svg')} alt="" width="15" height="15" />
+              <span>Discord</span>
+            </a>
+            <a href="https://www.patreon.com/c/HashirSajid" rel="noopener noreferrer" target="_blank" class="social-link">
+              <span>Support on Patreon</span>
+            </a>
           </div>
         </div>
 
@@ -256,17 +220,5 @@ const navItems = [
         </nav>
       </div>
     </footer>
-
-    <script is:inline>
-      if (window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
-        document.querySelectorAll('.spotlight-card').forEach((card) => {
-          card.addEventListener('pointermove', (e) => {
-            const rect = card.getBoundingClientRect();
-            card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-            card.style.setProperty('--my', `${e.clientY - rect.top}px`);
-          });
-        });
-      }
-    </script>
   </body>
 </html>
