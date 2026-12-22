@@ -93,6 +93,12 @@ const navItems = [
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl.toString()} />
     <link rel="icon" type="image/png" href={withBase('/images/icon-128.png')} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    />
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="AdShinobi" />
     <meta property="og:title" content={title} />
@@ -131,7 +137,12 @@ const navItems = [
           {navItems.map((item) => (
             <a
               href={withBase(item.href)}
-              aria-current={currentPath === item.href || (item.href === '/blog' && currentPath.startsWith('/blog')) ? 'page' : undefined}
+              aria-current={
+                currentPath === item.href ||
+                (item.href === '/blog' && currentPath.startsWith('/blog'))
+                  ? 'page'
+                  : undefined
+              }
             >
               {item.label}
             </a>
@@ -177,8 +188,8 @@ const navItems = [
             <img
               src={withBase('/images/icon-128.png')}
               alt=""
-              width="22"
-              height="22"
+              width="24"
+              height="24"
               loading="lazy"
             />
             <span>AdShinobi</span>
@@ -186,24 +197,49 @@ const navItems = [
           <p class="footer-meta">
             Free and open source under GPL-3.0. Zero accounts, zero analytics, zero remote code.
           </p>
+          <div class="footer-support">
+            <a
+              href="https://www.patreon.com/c/HashirSajid"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-patreon"
+              aria-label="Tip me — Support on Patreon"
+            >
+              <img
+                src={withBase('/images/tip-patreon-banner.png')}
+                alt="Tip me — Support on Patreon"
+                width="540"
+                height="120"
+                loading="lazy"
+              />
+            </a>
+          </div>
         </div>
 
         <nav class="footer-links" aria-label="Footer">
           <a href={withBase('/features')}>Features</a>
           <a href={withBase('/compare')}>Compare</a>
-          <a href={withBase('/privacy')}>Privacy Policy</a>
+          <a href={withBase('/privacy')}>Privacy</a>
           <a href={withBase('/faq')}>FAQ</a>
           <a href={withBase('/changelog')}>Changelog</a>
           <a href={withBase('/blog')}>Blog</a>
-          <a
-            href="https://github.com/hashirsajid58200p/webbroom"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            GitHub
-          </a>
+          <a href="https://github.com/hashirsajid58200p/webbroom" rel="noopener noreferrer" target="_blank">GitHub</a>
+          <a href="https://x.com/hs58200p" rel="noopener noreferrer" target="_blank">X</a>
+          <a href="https://discord.com/users/1348037205976940547" rel="noopener noreferrer" target="_blank">Discord</a>
         </nav>
       </div>
     </footer>
+
+    <script is:inline>
+      if (window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
+        document.querySelectorAll('.spotlight-card').forEach((card) => {
+          card.addEventListener('pointermove', (e) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+            card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+          });
+        });
+      }
+    </script>
   </body>
 </html>

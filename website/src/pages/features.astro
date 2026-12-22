@@ -10,7 +10,10 @@ import { withBase } from '../utils/url';
 >
   <section class="section">
     <div class="container">
-      <p class="meta-line">Architecture &amp; Capabilities</p>
+      <p class="meta-line">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Architecture &amp; Capabilities</span>
+      </p>
       <h1>Every layer built for Manifest V3</h1>
       <p class="lead">
         AdShinobi combines browser-native network blocking, per-domain cosmetic filtering,
@@ -18,54 +21,69 @@ import { withBase } from '../utils/url';
         extension bundle.
       </p>
 
-      <div class="grid-2">
-        <article class="card">
-          <h2 style="font-size: 1.0625rem;">97,193 build-time DNR rules</h2>
-          <p>
-            Compiled weekly from EasyList (44,988), EasyPrivacy (44,918), uBlock core (7,025),
-            popunder/redirect lists (179), and streaming annoyances (83). Every build validates schema
-            integrity, unique IDs, and regex budgets (8 of 1,000 allowed).
-          </p>
-        </article>
+      <div class="bento-stack">
+        <div class="bento-row bento-row-wide-left">
+          <article class="spotlight-card">
+            <div class="card-head">
+              <h2 style="font-size: 1.125rem;">97,193 build-time DNR rules</h2>
+              <img src={withBase('/images/mascot-sweep.png')} alt="" width="52" height="52" class="card-mascot" />
+            </div>
+            <p class="card-copy">
+              Compiled weekly from EasyList (44,988), EasyPrivacy (44,918), uBlock core (7,025),
+              popunder/redirect lists (179), and streaming annoyances (83). Every build validates
+              schema integrity, unique IDs, and regex budgets (8 of 1,000 allowed).
+            </p>
+          </article>
 
-        <article class="card">
-          <h2 style="font-size: 1.0625rem;">Per-domain USER-origin cosmetics</h2>
-          <p>
-            Cosmetic selectors for 6,537 domains are injected on demand via
-            <code>chrome.scripting.insertCSS</code> with <code>origin: USER</code> instead of
-            appending detectable style tags into every webpage DOM.
-          </p>
-        </article>
+          <article class="spotlight-card">
+            <div class="card-head">
+              <h2 style="font-size: 1.125rem;">Per-domain USER cosmetics</h2>
+              <img src={withBase('/images/mascot-shield.png')} alt="" width="52" height="52" class="card-mascot" />
+            </div>
+            <p class="card-copy">
+              Cosmetic selectors for 6,537 domains are injected on demand via
+              <code>chrome.scripting.insertCSS</code> with <code>origin: USER</code> instead of
+              appending detectable style tags into every webpage DOM.
+            </p>
+          </article>
+        </div>
 
-        <article class="card">
-          <h2 style="font-size: 1.0625rem;">Targeted bundled scriptlets</h2>
-          <p>
-            Uses reviewed <code>@adguard/scriptlets</code> registered via
-            <code>chrome.scripting.registerContentScripts</code> strictly on the 1,039 domains that
-            require anti-adblock resistance — never loaded on unrelated sites.
-          </p>
-        </article>
+        <div class="bento-row bento-row-wide-right">
+          <article class="spotlight-card">
+            <h2 style="font-size: 1.125rem;">Targeted bundled scriptlets</h2>
+            <p class="card-copy">
+              Uses reviewed <code>@adguard/scriptlets</code> registered via
+              <code>chrome.scripting.registerContentScripts</code> strictly on the 1,039 domains that
+              require anti-adblock resistance — never loaded on unrelated sites.
+            </p>
+          </article>
 
-        <article class="card">
-          <h2 style="font-size: 1.0625rem;">Hardened popup &amp; redirect shield</h2>
-          <p>
-            Blocks unsolicited popunders, blank-iframe escapes, detached programmatic anchors,
-            hidden forms, and invisible overlays while preserving legitimate OAuth popups, async
-            checkout flows, modal backdrops, and new tabs.
-          </p>
-        </article>
+          <article class="spotlight-card">
+            <h2 style="font-size: 1.125rem;">Hardened popup &amp; redirect shield</h2>
+            <p class="card-copy">
+              Blocks unsolicited popunders, blank-iframe escapes, detached programmatic anchors,
+              hidden forms, and invisible overlays while preserving legitimate OAuth popups, async
+              checkout flows, modal backdrops, and new tabs.
+            </p>
+          </article>
+        </div>
       </div>
     </div>
   </section>
 
   <section class="section section-bordered">
     <div class="container">
-      <h2>17-platform feed controls</h2>
-      <p class="lead">
-        Toggle platform-specific clutter rules independently across YouTube, Google Search, Bing,
-        DuckDuckGo, Reddit, X, Instagram, Facebook, LinkedIn, TikTok, Threads, Twitch, Pinterest,
-        Bluesky, Quora, Medium, and Tumblr.
-      </p>
+      <div class="ribbon-title-wrap">
+        <img src={withBase('/images/mascot-platforms.png')} alt="" width="56" height="56" loading="lazy" />
+        <div>
+          <h2>17-platform feed controls</h2>
+          <p class="lead" style="margin-top: 6px;">
+            Toggle platform-specific clutter rules independently across YouTube, Google Search, Bing,
+            DuckDuckGo, Reddit, X, Instagram, Facebook, LinkedIn, TikTok, Threads, Twitch, Pinterest,
+            Bluesky, Quora, Medium, and Tumblr.
+          </p>
+        </div>
+      </div>
       <div class="frame" style="margin-top: 24px;">
         <div class="frame-bar">
           <span>AdShinobi Settings — Platforms</span>
@@ -74,8 +92,8 @@ import { withBase } from '../utils/url';
         <img
           src={withBase('/images/options-sites-rules.png')}
           alt="AdShinobi Settings showing toggle cards for 17 supported platforms including YouTube, Google Search, Reddit, and X"
-          width="1180"
-          height="820"
+          width="1280"
+          height="800"
           loading="lazy"
         />
       </div>
@@ -84,13 +102,18 @@ import { withBase } from '../utils/url';
 
   <section class="section section-bordered">
     <div class="container">
-      <h2>Optional AI Slop Filter</h2>
-      <p class="lead">
-        Stays off by default so you decide whether to enable it. When turned on, it runs a
-        deterministic local scorer (&lt; 0.1 ms per post) tuned on a 160-post labelled corpus
-        (0.0% false positive rate and 98.8% recall at Balanced sensitivity) and collapses matched
-        posts with the exact trigger reason and a &quot;Show anyway&quot; button.
-      </p>
+      <div class="ribbon-title-wrap">
+        <img src={withBase('/images/mascot-detective.png')} alt="" width="56" height="56" loading="lazy" />
+        <div>
+          <h2>Optional AI Slop Filter</h2>
+          <p class="lead" style="margin-top: 6px;">
+            Stays off by default so you decide whether to enable it. When turned on, it runs a
+            deterministic local scorer (&lt; 0.1 ms per post) tuned on a 160-post labelled corpus
+            (0.0% false positive rate and 98.8% recall at Balanced sensitivity) and collapses matched
+            posts with the exact trigger reason and a &quot;Show anyway&quot; button.
+          </p>
+        </div>
+      </div>
 
       <div class="grid-2">
         <div class="frame">
@@ -101,8 +124,8 @@ import { withBase } from '../utils/url';
           <img
             src={withBase('/images/options-ai-slop.png')}
             alt="AdShinobi optional AI Slop Filter settings showing toggle off by default, Collapse Stub action mode, and Balanced sensitivity"
-            width="1180"
-            height="820"
+            width="1280"
+            height="800"
             loading="lazy"
           />
         </div>
@@ -114,8 +137,8 @@ import { withBase } from '../utils/url';
           <img
             src={withBase('/images/options-slop-tester.png')}
             alt="AdShinobi local AI Slop Scorer Sandbox showing verdict, score, threshold, and matched signals table"
-            width="1180"
-            height="820"
+            width="1280"
+            height="800"
             loading="lazy"
           />
         </div>

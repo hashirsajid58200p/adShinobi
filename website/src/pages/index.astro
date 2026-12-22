@@ -1,6 +1,34 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { withBase } from '../utils/url';
+
+const platforms = [
+  'YouTube',
+  'Google Search',
+  'Reddit',
+  'X / Twitter',
+  'Instagram',
+  'Facebook',
+  'LinkedIn',
+  'TikTok',
+  'Threads',
+  'Twitch',
+  'Pinterest',
+  'Bluesky',
+  'Quora',
+  'Bing Search',
+  'DuckDuckGo',
+  'Medium',
+  'Tumblr',
+];
+
+const rulesets = [
+  { name: 'EasyList', count: '44,988', pct: '100%', lead: true },
+  { name: 'EasyPrivacy', count: '44,918', pct: '99.8%', lead: true },
+  { name: 'uBlock Core', count: '7,025', pct: '22%', lead: false },
+  { name: 'Popunders & Redirects', count: '179', pct: '7%', lead: false },
+  { name: 'Streaming Annoyances', count: '83', pct: '4%', lead: false },
+];
 ---
 
 <BaseLayout
@@ -10,14 +38,16 @@ import { withBase } from '../utils/url';
 >
   <section class="hero">
     <div class="container hero-grid">
-      <div>
-        <p class="meta-line">Manifest V3 · 97,193 local rules · GPL-3.0</p>
-        <h1>Block ads, popunders, and redirect traps without breaking the web</h1>
+      <div class="enter-rise">
+        <p class="meta-line">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Manifest V3 · 97,193 compiled rules · GPL-3.0</span>
+        </p>
+        <h1>Silence ads, popunders, and redirect traps</h1>
         <p class="lead">
-          AdShinobi is a local-first ad and popup blocker for Chrome, Edge, and Firefox. It runs
-          compiled EasyList, EasyPrivacy, and uBlock filters natively in your browser with
-          per-domain cosmetic CSS, targeted scriptlets, and an optional AI slop filter that stays
-          off until you turn it on.
+          AdShinobi is a local-first ad and popup blocker for Chrome, Edge, and Firefox. Compiled
+          EasyList, EasyPrivacy, and uBlock filters run natively inside your browser alongside a
+          hardened redirect shield and an optional AI slop filter that stays off until you enable it.
         </p>
 
         <div class="hero-actions">
@@ -34,79 +64,123 @@ import { withBase } from '../utils/url';
           </a>
         </div>
 
-        <div class="store-row" aria-label="Browser store listings">
-          <span class="btn btn-store-pending" aria-disabled="true">
-            Chrome Web Store <span class="store-tag">Pending review</span>
-          </span>
-          <span class="btn btn-store-pending" aria-disabled="true">
-            Edge Add-ons <span class="store-tag">Pending review</span>
-          </span>
-          <span class="btn btn-store-pending" aria-disabled="true">
-            Firefox Add-ons <span class="store-tag">Pending review</span>
-          </span>
+        <div class="store-ledger" aria-label="Browser store listings">
+          <div class="store-chips">
+            <span class="store-chip">Chrome Web Store <span class="store-chip-tag">Pending review</span></span>
+            <span class="store-chip">Edge Add-ons <span class="store-chip-tag">Pending review</span></span>
+            <span class="store-chip">Firefox Add-ons <span class="store-chip-tag">Pending review</span></span>
+          </div>
+          <p class="store-note">
+            Store install buttons go live only after approval. WebBroom v1.0.x users keep all saved
+            settings and counts automatically on upgrade.
+          </p>
         </div>
-        <p class="store-note">
-          Store install buttons go live only after each listing passes review. Existing WebBroom
-          v1.0.x users keep all settings and counters automatically on upgrade.
-        </p>
       </div>
 
-      <div class="hero-visual">
-        <div class="frame">
-          <div class="frame-bar">
-            <span>AdShinobi Settings — Shield</span>
-            <span>v2.0.0</span>
+      <!-- Interactive Product Stage -->
+      <div class="stage-shell enter-rise enter-delay-1" id="hero-stage">
+        <div class="stage-toolbar">
+          <div class="stage-dots" aria-hidden="true">
+            <span></span><span></span><span></span>
           </div>
+          <div class="stage-tabs" role="tablist" aria-label="Interactive product preview">
+            <button type="button" class="stage-tab" role="tab" aria-selected="true" data-stage-tab="sim">
+              Live Shield
+            </button>
+            <button type="button" class="stage-tab" role="tab" aria-selected="false" data-stage-tab="popup">
+              Popup UI
+            </button>
+            <button type="button" class="stage-tab" role="tab" aria-selected="false" data-stage-tab="video">
+              Chromium Capture
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 1: Interactive Live Shield Simulator -->
+        <div class="stage-panel sim-root" data-stage-panel="sim" data-protected="true" id="shield-sim">
+          <div class="sim-bar">
+            <div class="sim-brand-status">
+              <img
+                id="sim-mascot-img"
+                src={withBase('/images/mascot-sweep.png')}
+                data-on-src={withBase('/images/mascot-sweep.png')}
+                data-off-src={withBase('/images/mascot-paused.png')}
+                alt="AdShinobi mascot status"
+                width="38"
+                height="38"
+                class="sim-mascot"
+              />
+              <div class="sim-status-copy">
+                <span class="sim-status-title" id="sim-status-title">AdShinobi Active</span>
+                <span class="sim-status-sub" id="sim-status-sub">3 ads collapsed · 1 popunder blocked</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="sim-toggle"
+              id="sim-toggle-btn"
+              aria-pressed="true"
+            >
+              Protection: ON
+            </button>
+          </div>
+
+          <div class="sim-viewport">
+            <div class="sim-page-nav">
+              <span class="sim-page-brand">streamkite.example/watch</span>
+              <span class="mono">Demo sandbox</span>
+            </div>
+
+            <div class="sim-ad-slot">
+              <span>SpinVault 777 — Claim 500 Bonus Spins</span>
+              <span class="sim-ad-tag">BANNER AD</span>
+            </div>
+
+            <div class="sim-video-box">
+              <div class="sim-video-row">
+                <div>
+                  <div class="sim-video-title">Night Trains Across Hokkaido</div>
+                  <div class="sim-video-meta">4K Indie Documentary · 18:42</div>
+                </div>
+                <span class="mono" id="sim-play-state" style="font-size: 11.5px; color: var(--accent-ink);">PLAYING</span>
+              </div>
+              <div class="sim-progress" aria-hidden="true">
+                <div class="sim-progress-fill"></div>
+              </div>
+              <div class="sim-trap-overlay">
+                <span>Invisible full-player click trap active</span>
+                <span>window.open → popads.net</span>
+              </div>
+            </div>
+
+            <div class="sim-ad-slot">
+              <span>TurboClean Pro found 19 issues — Download Now</span>
+              <span class="sim-ad-tag">STICKY AD</span>
+            </div>
+
+            <div class="sim-toast" role="status" aria-live="polite">
+              <span class="sim-toast-left">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span><strong>AdShinobi</strong> blocked redirect to popads.net</span>
+              </span>
+              <span class="sim-toast-pill">Closed ShadowRoot</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Real Popup UI -->
+        <div class="stage-panel stage-popup-wrap" data-stage-panel="popup" hidden>
           <img
-            src={withBase('/images/options-ad-redirect.png')}
-            alt="AdShinobi Settings screen showing Universal AdBlocker, Anti-Redirect controls, and allowlists"
-            width="1180"
-            height="820"
-            fetchpriority="high"
+            src={withBase('/images/popup-overview.png')}
+            alt="AdShinobi v2.0.0 popup showing main on/off switch, page and 7-day blocked counts, per-site toggle, and Patreon/social footer"
+            width="320"
+            height="566"
+            loading="lazy"
           />
         </div>
-      </div>
-    </div>
-  </section>
 
-  <section class="section section-bordered" aria-label="Measured engine numbers">
-    <div class="container">
-      <div class="metrics-grid">
-        <div class="metric-card">
-          <span class="metric-value accent">97,193</span>
-          <span class="metric-label">Validated static MV3 DNR rules across 5 rulesets</span>
-        </div>
-        <div class="metric-card">
-          <span class="metric-value">130.9%</span>
-          <span class="metric-label">Request-blocking parity vs uBlock Origin Lite (30 sites)</span>
-        </div>
-        <div class="metric-card">
-          <span class="metric-value">0</span>
-          <span class="metric-label">Broken logins, video players, or checkouts across test matrix</span>
-        </div>
-        <div class="metric-card">
-          <span class="metric-value">0%</span>
-          <span class="metric-label">Telemetry, remote code downloads, or account requirements</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section section-bordered">
-    <div class="container">
-      <h2>Real capture: blocking popunders and ad overlays in Chromium</h2>
-      <p class="lead">
-        Recorded directly in real Chromium with the compiled AdShinobi v2.0.0 extension loaded.
-        Cosmetic ads collapse, invisible click overlays are neutralized, and click-hijack popunders
-        are stopped before opening a tab.
-      </p>
-
-      <div class="grid-2" style="align-items: start;">
-        <div class="frame">
-          <div class="frame-bar">
-            <span>Real Chromium recording</span>
-            <span>adshinobi-demo.webm</span>
-          </div>
+        <!-- Tab 3: Real Chromium Recording -->
+        <div class="stage-panel stage-video-wrap" data-stage-panel="video" hidden>
           <video
             controls
             muted
@@ -120,59 +194,348 @@ import { withBase } from '../utils/url';
             <p>Your browser does not support WebM video playback.</p>
           </video>
         </div>
+      </div>
+    </div>
+  </section>
 
-        <div class="frame" style="max-width: 340px; margin: 0 auto; width: 100%;">
-          <div class="frame-bar">
-            <span>Focused Popup</span>
-            <span>320px</span>
-          </div>
-          <img
-            src={withBase('/images/popup-overview.png')}
-            alt="AdShinobi popup showing main on/off power switch, page and 7-day blocked counts, per-site switch, and 15-minute pause button"
-            width="320"
-            height="444"
-            loading="lazy"
-          />
+  <!-- Telemetry Ledger -->
+  <section aria-label="Measured engine telemetry">
+    <div class="container">
+      <div class="telemetry-strip">
+        <div class="telemetry-cell">
+          <span class="telemetry-num accent">97,193</span>
+          <span class="telemetry-label">Validated static MV3 DNR rules</span>
+        </div>
+        <div class="telemetry-cell">
+          <span class="telemetry-num">130.9%</span>
+          <span class="telemetry-label">Request-blocking parity vs uBOL (30 sites)</span>
+        </div>
+        <div class="telemetry-cell">
+          <span class="telemetry-num">0</span>
+          <span class="telemetry-label">Broken logins, video players, or checkouts</span>
+        </div>
+        <div class="telemetry-cell">
+          <span class="telemetry-num">0 B</span>
+          <span class="telemetry-label">Telemetry, remote code, or account data</span>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section section-bordered">
+  <!-- Asymmetric Spotlight Bento -->
+  <section class="section">
     <div class="container">
-      <h2>Built for quiet, dependable browsing</h2>
-      <div class="grid-2">
-        <article class="card">
-          <h3>Full MV3 filter compilation</h3>
-          <p>
-            Compiles EasyList, EasyPrivacy, uBlock filters, and popunder lists at build time into
-            validated static JSON rulesets. No runtime filter downloads and no remote code execution.
-          </p>
-        </article>
-        <article class="card">
-          <h3>Harder to fingerprint</h3>
-          <p>
-            Injects per-domain cosmetic CSS as USER-origin styles, uses dynamic URLs for Chromium
-            surrogates, scopes scriptlets strictly to domains that need them, and leaves no custom
-            DOM attributes or page events behind.
-          </p>
-        </article>
-        <article class="card">
-          <h3>Popunder and click-hijack shield</h3>
-          <p>
-            Stops hidden click overlays, blank-iframe escapes, detached anchor hijacks, and tracking
-            redirect wrappers while keeping Ctrl+T tabs, OAuth logins, and async checkouts working.
-          </p>
-        </article>
-        <article class="card">
-          <h3>Optional AI slop filter (off by default)</h3>
-          <p>
-            Opt in from Settings to collapse repetitive AI listicles, engagement-bait threads, and
-            low-signal bot replies locally. Every collapsed item explains why it was hidden and
-            includes a one-click &quot;Show anyway&quot; button.
-          </p>
-        </article>
+      <p class="meta-line">Built from the ground up for Manifest V3</p>
+      <h2>Four layers that stay out of your way</h2>
+      <p class="lead">
+        No background polling, no remote filter downloads, and no bloated injected scripts. Each
+        layer runs only where the page actually needs it.
+      </p>
+
+      <div class="bento-stack">
+        <!-- Row 1: Wide left + Compact right -->
+        <div class="bento-row bento-row-wide-left">
+          <article class="spotlight-card">
+            <div class="card-head">
+              <div>
+                <h3>Compiled MV3 filter engine</h3>
+                <p class="card-copy" style="margin-top: 6px;">
+                  EasyList, EasyPrivacy, uBlock filters, and popunder lists compile weekly into
+                  validated static JSON rulesets bundled directly inside the extension.
+                </p>
+              </div>
+              <img
+                src={withBase('/images/mascot-sweep.png')}
+                alt=""
+                width="56"
+                height="56"
+                loading="lazy"
+                class="card-mascot"
+              />
+            </div>
+
+            <div class="ruleset-list" aria-label="Rules per compiled ruleset">
+              {rulesets.map((r) => (
+                <div class="ruleset-row">
+                  <span class="ruleset-name">{r.name}</span>
+                  <div class="ruleset-track">
+                    <div class={`ruleset-bar ${r.lead ? 'lead-bar' : ''}`} style={`width: ${r.pct};`}></div>
+                  </div>
+                  <span class="ruleset-count">{r.count}</span>
+                </div>
+              ))}
+            </div>
+          </article>
+
+          <article class="spotlight-card">
+            <div class="card-head">
+              <h3>Harder to fingerprint</h3>
+              <img
+                src={withBase('/images/mascot-shield.png')}
+                alt=""
+                width="56"
+                height="56"
+                loading="lazy"
+                class="card-mascot"
+              />
+            </div>
+            <p class="card-copy">
+              Engineered to keep page DOMs quiet instead of advertising that a blocker is installed.
+            </p>
+            <ul class="spec-list">
+              <li><span class="spec-key">USER CSS</span> <span>6,537 domains injected via <code>insertCSS</code></span></li>
+              <li><span class="spec-key">SCOPED</span> <span>Scriptlets loaded on 1,039 domains only</span></li>
+              <li><span class="spec-key">DYNAMIC</span> <span><code>use_dynamic_url</code> surrogates in Chromium</span></li>
+              <li><span class="spec-key">CLEAN DOM</span> <span>Zero custom attributes or page events</span></li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- Row 2: Compact left + Wide right (Interactive AI Slop Preview) -->
+        <div class="bento-row bento-row-wide-right">
+          <article class="spotlight-card">
+            <h3>Popunder &amp; click-hijack shield</h3>
+            <p class="card-copy">
+              Neutralizes transparent video overlays, blank-iframe escapes, detached anchor clicks,
+              and tracking redirect wrappers while protecting Ctrl+T tabs, OAuth popups, and
+              checkouts.
+            </p>
+            <div class="sim-toast" style="margin-top: auto;">
+              <span class="sim-toast-left">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span><strong>AdShinobi</strong> blocked redirect</span>
+              </span>
+              <span class="sim-toast-pill">isTrusted only</span>
+            </div>
+          </article>
+
+          <article class="spotlight-card">
+            <div class="card-head">
+              <div>
+                <h3>Optional AI Slop filter (off by default)</h3>
+                <p class="card-copy" style="margin-top: 6px;">
+                  Turn it on in Settings when you want quieter social feeds. Runs locally in under
+                  0.1 ms per post (0.0% FPR / 98.8% recall on our 160-post evaluation) and always
+                  explains why an item was collapsed.
+                </p>
+              </div>
+              <img
+                src={withBase('/images/mascot-detective.png')}
+                alt=""
+                width="56"
+                height="56"
+                loading="lazy"
+                class="card-mascot"
+              />
+            </div>
+
+            <!-- Interactive Live Collapse Stub Demo -->
+            <div class="slop-demo-box">
+              <div class="slop-stub">
+                <span class="slop-stub-meta">
+                  <span class="status-dot" aria-hidden="true"></span>
+                  <span><strong>AdShinobi</strong> · AI template opener (&quot;fast-paced world&quot;)</span>
+                  <span class="slop-score-chip">100/100</span>
+                </span>
+                <button
+                  type="button"
+                  class="btn btn-quiet"
+                  id="slop-demo-toggle"
+                  aria-expanded="false"
+                  aria-controls="slop-demo-body"
+                >
+                  Show anyway
+                </button>
+              </div>
+              <div class="slop-expanded" id="slop-demo-body" hidden>
+                <strong>u/growth_bot:</strong> &quot;In today&apos;s fast-paced world, let&apos;s delve into
+                why AI workflows are a true game-changer. 1. Speed: Unlock the power of instant
+                automation. 2. Scale: Revolutionize how teams collaborate. In conclusion, read that
+                again.&quot;
+              </div>
+            </div>
+          </article>
+        </div>
       </div>
     </div>
   </section>
+
+  <!-- 17-Platform Marquee Ribbon (with accessible Pause/Play toggle) -->
+  <section class="section section-bordered">
+    <div class="container">
+      <div class="ribbon-head">
+        <div class="ribbon-title-wrap">
+          <img
+            src={withBase('/images/mascot-platforms.png')}
+            alt=""
+            width="52"
+            height="52"
+            loading="lazy"
+          />
+          <div>
+            <h2>17 platforms, toggled individually</h2>
+            <p class="card-copy" style="margin-top: 4px;">
+              Hide Shorts, AI Overviews, Reels, promoted cards, and sidebar clutter per site.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="btn btn-quiet"
+          id="ribbon-pause-btn"
+        >
+          Pause motion
+        </button>
+      </div>
+
+      <div class="ribbon-viewport" id="platform-ribbon" data-paused="false">
+        <div class="ribbon-track">
+          {[...platforms, ...platforms].map((name, idx) => (
+            <span class="platform-pill" aria-hidden={idx >= platforms.length ? 'true' : undefined}>
+              {name}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Honest Benchmark Preview + Closing CTA -->
+  <section class="section section-bordered">
+    <div class="container">
+      <div class="bento-row bento-row-wide-left">
+        <div class="spotlight-card">
+          <p class="meta-line" style="margin-bottom: 0;">Real Chromium benchmark · 30 live sites</p>
+          <h2 style="font-size: 1.5rem;">Measured honestly against uBlock Origin Lite</h2>
+          <div class="bar-group">
+            <div class="bar-row">
+              <div class="bar-header">
+                <span><strong>AdShinobi v2.0.0</strong> (default install)</span>
+                <span class="mono">216 blocked · 0 visible ads</span>
+              </div>
+              <div class="bar-track" role="img" aria-label="AdShinobi blocked 216 requests">
+                <div class="bar-fill primary" style="width: 100%;"></div>
+              </div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-header">
+                <span>uBlock Origin Lite (default Basic mode)</span>
+                <span class="mono">165 blocked · 12 visible ads</span>
+              </div>
+              <div class="bar-track" role="img" aria-label="uBlock Origin Lite blocked 165 requests">
+                <div class="bar-fill" style="width: 76.4%;"></div>
+              </div>
+            </div>
+          </div>
+          <p class="card-copy">
+            Raising uBOL to Optimal or Complete closes the cosmetic gap — we publish full caveats
+            and raw site-by-site numbers on the comparison page.
+          </p>
+          <div>
+            <a href={withBase('/compare')} class="btn btn-quiet">
+              Inspect full 30-site table →
+            </a>
+          </div>
+        </div>
+
+        <div class="spotlight-card" style="justify-content: space-between;">
+          <div style="display: flex; align-items: center; gap: 16px;">
+            <img
+              src={withBase('/images/mascot-shinobi.png')}
+              alt=""
+              width="64"
+              height="64"
+              loading="lazy"
+            />
+            <div>
+              <h3>Audit every line</h3>
+              <p class="card-copy" style="margin-top: 4px;">
+                GPL-3.0 licensed. No sign-in, no telemetry, no hidden scripts.
+              </p>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px;">
+            <a
+              href="https://github.com/hashirsajid58200p/webbroom"
+              class="btn btn-primary"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              View source on GitHub
+            </a>
+            <a href={withBase('/privacy')} class="btn">
+              Read Privacy Policy
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    // Hero stage tabs
+    const stageTabs = document.querySelectorAll('[data-stage-tab]');
+    const stagePanels = document.querySelectorAll('[data-stage-panel]');
+    stageTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.getAttribute('data-stage-tab');
+        stageTabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+        stagePanels.forEach((p) => {
+          p.hidden = p.getAttribute('data-stage-panel') !== target;
+        });
+      });
+    });
+
+    // Live Shield simulator toggle
+    const simRoot = document.getElementById('shield-sim');
+    const simBtn = document.getElementById('sim-toggle-btn');
+    const simTitle = document.getElementById('sim-status-title');
+    const simSub = document.getElementById('sim-status-sub');
+    const simImg = document.getElementById('sim-mascot-img');
+    const simPlay = document.getElementById('sim-play-state');
+    if (simRoot && simBtn && simTitle && simSub && simImg && simPlay) {
+      simBtn.addEventListener('click', () => {
+        const nextProtected = simRoot.getAttribute('data-protected') !== 'true';
+        simRoot.setAttribute('data-protected', String(nextProtected));
+        simBtn.setAttribute('aria-pressed', String(nextProtected));
+        simBtn.textContent = nextProtected ? 'Protection: ON' : 'Protection: OFF';
+        simTitle.textContent = nextProtected ? 'AdShinobi Active' : 'Protection Paused';
+        simSub.textContent = nextProtected
+          ? '3 ads collapsed · 1 popunder blocked'
+          : '2 ad banners + 1 invisible click trap active';
+        simImg.setAttribute(
+          'src',
+          nextProtected
+            ? simImg.getAttribute('data-on-src') || ''
+            : simImg.getAttribute('data-off-src') || '',
+        );
+        simPlay.textContent = nextProtected ? 'PLAYING' : 'HIJACKED';
+        simPlay.style.color = nextProtected ? 'var(--accent-ink)' : 'var(--danger)';
+      });
+    }
+
+    // Interactive AI Slop stub reveal toggle
+    const slopBtn = document.getElementById('slop-demo-toggle');
+    const slopBody = document.getElementById('slop-demo-body');
+    if (slopBtn && slopBody) {
+      slopBtn.addEventListener('click', () => {
+        const isExpanded = slopBtn.getAttribute('aria-expanded') === 'true';
+        slopBtn.setAttribute('aria-expanded', String(!isExpanded));
+        slopBtn.textContent = isExpanded ? 'Show anyway' : 'Collapse again';
+        slopBody.hidden = isExpanded;
+      });
+    }
+
+    // WCAG 2.2.2 Pause/Play control for platform ribbon
+    const ribbon = document.getElementById('platform-ribbon');
+    const pauseBtn = document.getElementById('ribbon-pause-btn');
+    if (ribbon && pauseBtn) {
+      pauseBtn.addEventListener('click', () => {
+        const paused = ribbon.getAttribute('data-paused') === 'true';
+        ribbon.setAttribute('data-paused', String(!paused));
+        pauseBtn.textContent = paused ? 'Pause motion' : 'Play motion';
+      });
+    }
+  </script>
 </BaseLayout>
