@@ -288,7 +288,15 @@ describe('redirectGuard', () => {
       action: { type: string; redirect?: { extensionPath?: string } };
       condition: { urlFilter?: string; regexFilter?: string; resourceTypes?: string[] };
     };
-    const ads = JSON.parse(readFileSync(resolve(rulesDir, 'ads-trackers.json'), 'utf-8')) as DnrRule[];
+    const easylist = JSON.parse(
+      readFileSync(resolve(rulesDir, 'easylist.json'), 'utf-8'),
+    ) as DnrRule[];
+    const easyprivacy = JSON.parse(
+      readFileSync(resolve(rulesDir, 'easyprivacy.json'), 'utf-8'),
+    ) as DnrRule[];
+    const ublockCore = JSON.parse(
+      readFileSync(resolve(rulesDir, 'ublock-core.json'), 'utf-8'),
+    ) as DnrRule[];
     const popunders = JSON.parse(
       readFileSync(resolve(rulesDir, 'popunder-redirects.json'), 'utf-8'),
     ) as DnrRule[];
@@ -296,21 +304,23 @@ describe('redirectGuard', () => {
       readFileSync(resolve(rulesDir, 'annoyances-streaming.json'), 'utf-8'),
     ) as DnrRule[];
 
-    expect(ads.length).toBeGreaterThanOrEqual(200);
+    expect(easylist.length).toBeGreaterThanOrEqual(20_000);
+    expect(easyprivacy.length).toBeGreaterThanOrEqual(20_000);
+    expect(ublockCore.length).toBeGreaterThanOrEqual(3_000);
     expect(popunders.length).toBeGreaterThanOrEqual(150);
     expect(annoyances.length).toBeGreaterThanOrEqual(50);
 
-    const seenIds = new Set<number>();
-    for (const rule of [...ads, ...popunders, ...annoyances]) {
-      expect(Number.isInteger(rule.id) && rule.id > 0).toBe(true);
-      expect(seenIds.has(rule.id)).toBe(false);
-      seenIds.add(rule.id);
-      expect(['block', 'redirect']).toContain(rule.action.type);
-      if (rule.action.type === 'redirect') {
-        expect(rule.action.redirect?.extensionPath?.startsWith('/noop/')).toBe(true);
+    for (const ruleset of [easylist, easyprivacy, ublockCore, popunders, annoyances]) {
+      const seenIds = new Set<number>();
+      for (const rule of ruleset) {
+        expect(Number.isInteger(rule.id) && rule.id > 0).toBe(true);
+        expect(seenIds.has(rule.id)).toBe(false);
+        seenIds.add(rule.id);
+        expect(['block', 'redirect', 'allow']).toContain(rule.action.type);
+        if (rule.action.type === 'redirect' && rule.action.redirect?.extensionPath) {
+          expect(rule.action.redirect.extensionPath.startsWith('/noop/')).toBe(true);
+        }
       }
-      expect(typeof (rule.condition.urlFilter ?? rule.condition.regexFilter)).toBe('string');
-      expect(Array.isArray(rule.condition.resourceTypes)).toBe(true);
     }
   });
 

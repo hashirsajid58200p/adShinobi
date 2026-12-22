@@ -1,7 +1,9 @@
 import { isFilteringPaused, normalizeHostname } from './storage';
 import type { WebBroomSettings } from './types';
 
-export const RULESET_ADS_TRACKERS = 'ads_trackers';
+export const RULESET_EASYLIST = 'easylist';
+export const RULESET_EASYPRIVACY = 'easyprivacy';
+export const RULESET_UBLOCK_CORE = 'ublock_core';
 export const RULESET_POPUNDER_REDIRECTS = 'popunder_redirects';
 export const RULESET_ANNOYANCES_STREAMING = 'annoyances_streaming';
 
@@ -12,7 +14,7 @@ let syncChain: Promise<void> = Promise.resolve();
 
 /**
  * Syncs static MV3 declarativeNetRequest rulesets & per-site allowlist dynamic rules
- * with current WebBroom settings and pause state. Serialized to prevent concurrent ID collisions.
+ * with current settings and pause state. Serialized to prevent concurrent ID collisions.
  */
 export function syncDnrRules(settings: WebBroomSettings): Promise<void> {
   const run = syncChain.then(
@@ -33,10 +35,11 @@ async function performSyncDnrRules(settings: WebBroomSettings): Promise<void> {
   const enableRulesetIds: string[] = [];
   const disableRulesetIds: string[] = [];
 
+  const adTrackerRulesets = [RULESET_EASYLIST, RULESET_EASYPRIVACY, RULESET_UBLOCK_CORE];
   if (active && settings.adBlock.blockAdsTrackers) {
-    enableRulesetIds.push(RULESET_ADS_TRACKERS);
+    enableRulesetIds.push(...adTrackerRulesets);
   } else {
-    disableRulesetIds.push(RULESET_ADS_TRACKERS);
+    disableRulesetIds.push(...adTrackerRulesets);
   }
 
   if (active && settings.adBlock.blockPopunderNetworks) {

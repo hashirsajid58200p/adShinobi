@@ -141,30 +141,38 @@ describe('antiAdblockDefuser & youtubeAdDefuser', () => {
     expect(isShadowRootAdContent(uiShadow, uiHost)).toBe(false);
   });
 
-  it('keeps all 3 MV3 DNR rulesets valid with unique IDs and active clickunder patterns', () => {
+  it('keeps all 5 MV3 DNR rulesets valid with unique IDs and active clickunder patterns', () => {
     expect(isKnownClickunderUrl('https://popads.net/pop?zone=1')).toBe(true);
     expect(isKnownClickunderUrl('https://propellerads.com/click?c=abc')).toBe(true);
 
     const rulesDir = resolve(__dirname, '..', '..', 'public', 'rules');
-    const files = ['ads-trackers.json', 'popunder-redirects.json', 'annoyances-streaming.json'];
-    const seenIds = new Set<number>();
+    const files = [
+      'easylist.json',
+      'easyprivacy.json',
+      'ublock-core.json',
+      'popunder-redirects.json',
+      'annoyances-streaming.json',
+    ];
+    let totalRules = 0;
 
     for (const file of files) {
+      const seenInFile = new Set<number>();
       const rules = JSON.parse(readFileSync(resolve(rulesDir, file), 'utf-8')) as Array<{
         id: number;
         condition?: { regexFilter?: string };
       }>;
       expect(Array.isArray(rules)).toBe(true);
+      totalRules += rules.length;
       for (const rule of rules) {
-        expect(seenIds.has(rule.id)).toBe(false);
-        seenIds.add(rule.id);
+        expect(seenInFile.has(rule.id)).toBe(false);
+        seenInFile.add(rule.id);
         if (rule.condition?.regexFilter) {
           expect(() => new RegExp(rule.condition!.regexFilter!, 'i')).not.toThrow();
         }
       }
     }
 
-    expect(seenIds.size).toBeGreaterThanOrEqual(560);
+    expect(totalRules).toBeGreaterThanOrEqual(50_000);
 
     // Consent managers (Didomi, Osano, Termly, OneTrust, Cookiebot) must NOT be blocked globally
     const annText = readFileSync(resolve(rulesDir, 'annoyances-streaming.json'), 'utf-8');

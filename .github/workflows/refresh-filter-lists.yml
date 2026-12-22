@@ -1,0 +1,53 @@
+name: Refresh Filter Lists
+
+on:
+  schedule:
+    # Weekly on Mondays at 04:00 UTC
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh-lists:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Refresh and compile upstream filter lists
+        run: npm run filters:refresh
+
+      - name: Validate compiled DNR rulesets and limits
+        run: npm run filters:validate
+
+      - name: Run typecheck, unit tests, and production builds
+        run: |
+          npm run typecheck
+          npm test
+          npm run build
+          npm run build:firefox
+
+      - name: Open Pull Request if filter lists changed
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: 'chore(filters): weekly refresh of compiled DNR and cosmetic lists'
+          branch: 'chore/weekly-filter-refresh'
+          delete-branch: true
+          title: 'chore(filters): weekly filter list refresh'
+          body: |
+            Automated weekly refresh of upstream GPL-3.0-compatible filter lists (EasyList, EasyPrivacy, uBlock filters, Peter Lowe's list).
+
+            All compiled MV3 DNR rulesets passed schema, budget, regex-limit, and safety validation, along with `typecheck`, `vitest`, and Chrome/Firefox builds.
+          labels: 'filters,automated'

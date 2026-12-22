@@ -21,9 +21,19 @@ export default defineConfig({
     declarative_net_request: {
       rule_resources: [
         {
-          id: 'ads_trackers',
+          id: 'easylist',
           enabled: true,
-          path: 'rules/ads-trackers.json',
+          path: 'rules/easylist.json',
+        },
+        {
+          id: 'easyprivacy',
+          enabled: true,
+          path: 'rules/easyprivacy.json',
+        },
+        {
+          id: 'ublock_core',
+          enabled: true,
+          path: 'rules/ublock-core.json',
         },
         {
           id: 'popunder_redirects',
@@ -41,6 +51,7 @@ export default defineConfig({
       {
         resources: ['noop/*.js', 'noop/*.gif'],
         matches: ['http://*/*', 'https://*/*'],
+        ...(browser !== 'firefox' ? { use_dynamic_url: true } : {}),
       },
     ],
     icons: {
