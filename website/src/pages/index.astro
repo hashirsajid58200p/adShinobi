@@ -24,16 +24,16 @@ const platformIcons = [
   description="Block ads, popunders, and surprise tabs on Chrome, Edge, and Firefox without breaking logins or tracking you. Open source under GPL-3.0."
   currentPath="/"
 >
-  <!-- Asymmetric Hero on True Black (#09090B) + React Bits Ghost Fibers (#22C55E) -->
+  <!-- Asymmetric Hero on True Black (#09090B) + React Bits Ghost Fibers (#22C55E) + Custom Artwork -->
   <section class="hero-editorial">
     <GhostFibers class="hero-fibers-layer" />
     <div class="hero-fibers-scrim" aria-hidden="true"></div>
 
-    <div class="container hero-inner">
+    <div class="container hero-inner hero-art-grid">
       <div class="hero-left">
         <h1>Quiet the web.</h1>
         <p class="lead">
-          Block ads, popunders, and surprise tabs without breaking logins.
+          Block ads, popunders, and surprise tabs without breaking logins or video players.
         </p>
 
         <div class="hero-actions">
@@ -70,238 +70,66 @@ const platformIcons = [
         </div>
       </div>
 
-      <!-- Interactive Live Request Console -->
-      <div class="intercept-panel" id="intercept-panel" data-active="true">
-        <div class="intercept-head">
-          <div class="intercept-title">
-            <span class="live-dot" aria-hidden="true"></span>
-            <span id="intercept-heading">Shield active</span>
-          </div>
-          <button type="button" class="shield-switch" id="shield-switch" aria-pressed="true">
-            Pause shield
-          </button>
-        </div>
-
-        <div class="intercept-tabs" role="tablist" aria-label="Browsing scenarios">
-          <button type="button" class="intercept-tab" role="tab" aria-selected="true" data-scene="streaming">
-            Streaming
-          </button>
-          <button type="button" class="intercept-tab" role="tab" aria-selected="false" data-scene="news">
-            News
-          </button>
-          <button type="button" class="intercept-tab" role="tab" aria-selected="false" data-scene="checkout">
-            Login &amp; checkout
-          </button>
-        </div>
-
-        <ul class="intercept-list" id="intercept-list" aria-live="polite">
-          <li class="intercept-row">
-            <div>
-              <span class="intercept-host">popads.net/clickunder</span>
-              <span class="intercept-kind">Surprise tab on play</span>
-            </div>
-            <span class="intercept-verdict verdict-blocked">Blocked</span>
-          </li>
-          <li class="intercept-row">
-            <div>
-              <span class="intercept-host">doubleclick.net/pagead</span>
-              <span class="intercept-kind">Banner &amp; pre-roll</span>
-            </div>
-            <span class="intercept-verdict verdict-blocked">Blocked</span>
-          </li>
-          <li class="intercept-row">
-            <div>
-              <span class="intercept-host">transparent-overlay#trap</span>
-              <span class="intercept-kind">Invisible player layer</span>
-            </div>
-            <span class="intercept-verdict verdict-blocked">Neutralized</span>
-          </li>
-          <li class="intercept-row">
-            <div>
-              <span class="intercept-host">cdn.player.media/stream.m3u8</span>
-              <span class="intercept-kind">Video playback</span>
-            </div>
-            <span class="intercept-verdict verdict-allowed">Allowed</span>
-          </li>
-        </ul>
-
-        <div class="intercept-foot">
-          <span id="intercept-summary">3 blocked · 1 kept</span>
-          <span class="mono">97,193 rules</span>
-        </div>
+      <div class="hero-artwork-wrap">
+        <img
+          src={withBase('/images/web-hero.webp')}
+          alt="AdShinobi shielding a clean browser video player while slicing away popup ads and fake alerts"
+          width="1600"
+          height="1000"
+          fetchpriority="high"
+          class="showcase-artwork"
+        />
       </div>
     </div>
   </section>
 
-  <!-- Visual Interactive Showcases (Show, Don't Tell — Zero Prose Walls) -->
+  <!-- Visual Use-Case Split: Clean Feeds & Optional AI Slop -->
   <section class="section">
-    <div class="container">
-      <div class="showcase-header">
-        <h2>See what happens when you click</h2>
-        <span class="showcase-hint">Try the live switches below</span>
+    <div class="container art-split">
+      <div class="art-frame">
+        <img
+          src={withBase('/images/web-feeds.webp')}
+          alt="AdShinobi peeling away AD, AI slop, and Shorts clutter from a dark social and search feed"
+          width="1600"
+          height="1000"
+          loading="lazy"
+          class="showcase-artwork"
+        />
       </div>
 
-      <div class="visual-demos-grid">
-        <!-- Interactive Visual Demo 1: Click Play Without Popunders -->
-        <div class="demo-stage" id="player-demo" data-shield="on" data-state="idle">
-          <div class="demo-bar">
-            <span class="demo-title">Popunder shield</span>
-            <button type="button" class="mini-switch" id="player-shield-btn" aria-pressed="true">
-              AdShinobi: ON
-            </button>
+      <div class="art-copy">
+        <h2>Cleaner feeds, your way.</h2>
+        <p class="lead">
+          Hide YouTube Shorts, Google AI Overviews, and promoted clutter — or turn on the optional AI Slop filter whenever you want quieter feeds.
+        </p>
+
+        <div class="quick-specs">
+          <div class="quick-spec-item">
+            <img src={withBase('/icons/iconify/shield.svg')} alt="" width="18" height="18" />
+            <span>97,193 local MV3 rules — zero remote code</span>
           </div>
-
-          <div class="player-canvas">
-            <div class="player-ad-banner" aria-hidden="true">
-              <span>AD · SpinVault 777 Bonus</span>
-              <span class="mono">BANNER</span>
-            </div>
-
-            <div class="player-screen">
-              <div class="player-meta-top">
-                <span class="mono">stream.example</span>
-                <span class="player-pill" id="player-pill">Ready</span>
-              </div>
-
-              <button type="button" class="play-trigger" id="play-trigger" aria-label="Test clicking Play">
-                <span class="play-triangle" aria-hidden="true">▶</span>
-                <span id="play-btn-label">Click Play to test</span>
-              </button>
-
-              <!-- Popup chaos shown ONLY if user turns shield OFF and clicks Play -->
-              <div class="player-hijack" id="player-hijack" hidden>
-                <strong>2 surprise tabs opened</strong>
-                <span>popads.net + fake virus alert</span>
-              </div>
-
-              <div class="player-bar-track" aria-hidden="true">
-                <div class="player-bar-fill" id="player-bar-fill"></div>
-              </div>
-            </div>
-
-            <!-- Real-style closed-ShadowRoot toast shown when shield ON & Play clicked -->
-            <div class="player-toast" id="player-toast" role="status" aria-live="polite" hidden>
-              <span class="live-dot" aria-hidden="true"></span>
-              <span><strong>AdShinobi</strong> blocked redirect to popads.net</span>
-            </div>
+          <div class="quick-spec-item">
+            <img src={withBase('/icons/iconify/ban.svg')} alt="" width="18" height="18" />
+            <span>Stops popunders while keeping Ctrl+T &amp; OAuth logins safe</span>
+          </div>
+          <div class="quick-spec-item">
+            <img src={withBase('/icons/iconify/sparkles-off.svg')} alt="" width="18" height="18" />
+            <span>AI Slop stays off by default with one-click &ldquo;Show anyway&rdquo;</span>
           </div>
         </div>
 
-        <!-- Interactive Visual Demo 2: Live Feed Cleaner (YouTube · Google · Reddit) -->
-        <div class="demo-stage" id="feed-demo" data-clean="on">
-          <div class="demo-bar">
-            <div class="feed-pills" role="tablist" aria-label="Platform cleaner preview">
-              <button type="button" class="feed-pill" role="tab" aria-selected="true" data-feed="youtube">
-                <img src={withBase('/icons/iconify/youtube.svg')} alt="" width="15" height="15" />
-                <span>YouTube</span>
-              </button>
-              <button type="button" class="feed-pill" role="tab" aria-selected="false" data-feed="google">
-                <img src={withBase('/icons/iconify/google.svg')} alt="" width="14" height="14" />
-                <span>Google</span>
-              </button>
-              <button type="button" class="feed-pill" role="tab" aria-selected="false" data-feed="reddit">
-                <img src={withBase('/icons/iconify/reddit.svg')} alt="" width="15" height="15" />
-                <span>Reddit</span>
-              </button>
-            </div>
-            <button type="button" class="mini-switch" id="feed-clean-btn" aria-pressed="true">
-              Clean: ON
-            </button>
-          </div>
-
-          <div class="feed-canvas">
-            <!-- YouTube Visual Mock -->
-            <div class="feed-view" data-feed-view="youtube">
-              <div class="feed-clutter">
-                <span class="clutter-tag">Shorts shelf</span>
-                <div class="shorts-strip">
-                  <div class="short-box"></div>
-                  <div class="short-box"></div>
-                  <div class="short-box"></div>
-                  <div class="short-box"></div>
-                </div>
-              </div>
-              <div class="yt-grid">
-                <div class="yt-card">
-                  <div class="yt-thumb"></div>
-                  <span>Lock-free ring buffers in Rust</span>
-                </div>
-                <div class="yt-card">
-                  <div class="yt-thumb t2"></div>
-                  <span>Linux io_uring deep dive</span>
-                </div>
-                <div class="yt-card">
-                  <div class="yt-thumb t3"></div>
-                  <span>Custom 65% PCB build</span>
-                </div>
-                <div class="yt-card">
-                  <div class="yt-thumb t2"></div>
-                  <span>Why SQLite scales so far</span>
-                </div>
-                <div class="yt-card">
-                  <div class="yt-thumb t3"></div>
-                  <span>Concert hall acoustics</span>
-                </div>
-                <div class="yt-card">
-                  <div class="yt-thumb"></div>
-                  <span>Restoring a 1968 turntable</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Google Visual Mock -->
-            <div class="feed-view" data-feed-view="google" hidden>
-              <div class="feed-clutter">
-                <span class="clutter-tag">Sponsored ad</span>
-                <div class="serp-fake-line">Buy Enterprise Cloud Credits Today</div>
-              </div>
-              <div class="feed-clutter">
-                <span class="clutter-tag">AI Overview</span>
-                <div class="serp-fake-line">Generated summary box pushing real results below the fold…</div>
-              </div>
-              <div class="serp-real">
-                <span class="mono">developer.mozilla.org</span>
-                <strong>MutationObserver — Web APIs | MDN</strong>
-              </div>
-              <div class="serp-real">
-                <span class="mono">developer.chrome.com</span>
-                <strong>chrome.declarativeNetRequest Reference</strong>
-              </div>
-            </div>
-
-            <!-- Reddit Visual Mock (Optional AI Slop) -->
-            <div class="feed-view" data-feed-view="reddit" hidden>
-              <div class="feed-clutter">
-                <span class="clutter-tag">Promoted</span>
-                <div class="serp-fake-line">Scale your SaaS workflow 10x today</div>
-              </div>
-              <div class="slop-visual-row" id="slop-visual-row">
-                <div class="slop-stub-line">
-                  <span><span class="live-dot" aria-hidden="true" style="display:inline-block;margin-right:6px;"></span><strong>Optional AI Slop</strong> · Template opener</span>
-                  <button type="button" class="mini-btn" id="feed-show-anyway" aria-expanded="false">
-                    Show anyway
-                  </button>
-                </div>
-                <div class="slop-body-line" id="feed-slop-body" hidden>
-                  &ldquo;In today&apos;s fast-paced world, let&apos;s delve into why AI is a game-changer. Read that again.&rdquo;
-                </div>
-              </div>
-              <div class="serp-real">
-                <span class="mono">u/kernel_dev · r/rust</span>
-                <strong>Found an unbounded channel leak with heaptrack</strong>
-              </div>
-            </div>
-          </div>
+        <div style="margin-top: 28px;">
+          <a href={withBase('/features')} class="btn">Explore all features</a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Real Chrome Proof (Visual First — Dark Mode Real Capture) -->
+  <!-- Real Chrome Test Proof (Dark-Mode Real Chromium Capture) -->
   <section class="section section-bordered">
     <div class="container proof-grid">
       <div>
-        <h2>Real Chrome test</h2>
+        <h2>Real Chrome test.</h2>
         <div class="proof-facts">
           <div class="proof-fact-row">
             <span>30 live sites vs uBlock Lite</span>
@@ -349,10 +177,10 @@ const platformIcons = [
     </div>
   </section>
 
-  <!-- 17 Platforms Iconify Matrix -->
+  <!-- 17 Sites Iconify Matrix -->
   <section class="section section-bordered">
     <div class="container">
-      <h2>Extra cleanup on 17 sites</h2>
+      <h2>Extra cleanup on 17 sites.</h2>
       <div class="platform-matrix" role="list" aria-label="Supported platforms">
         {platformIcons.map((p) => (
           <div class="platform-cell" role="listitem">
@@ -393,163 +221,6 @@ const platformIcons = [
   </section>
 
   <script is:inline>
-    // 1. Hero Request Intercept Console
-    const SCENES = {
-      streaming: [
-        { host: 'popads.net/clickunder', kind: 'Surprise tab on play', threat: true, blockedText: 'Blocked' },
-        { host: 'doubleclick.net/pagead', kind: 'Banner & pre-roll', threat: true, blockedText: 'Blocked' },
-        { host: 'transparent-overlay#trap', kind: 'Invisible player layer', threat: true, blockedText: 'Neutralized' },
-        { host: 'cdn.player.media/stream.m3u8', kind: 'Video playback', threat: false, blockedText: 'Allowed' },
-      ],
-      news: [
-        { host: 'googlesyndication.com/ads', kind: 'Top ad frame', threat: true, blockedText: 'Blocked' },
-        { host: 'cdn.taboola.com/libtrc', kind: 'Sponsored feed', threat: true, blockedText: 'Blocked' },
-        { host: 'static.criteo.net/js/ld', kind: 'Ad tracker', threat: true, blockedText: 'Blocked' },
-        { host: 'news-site.example/article', kind: 'Article content', threat: false, blockedText: 'Allowed' },
-      ],
-      checkout: [
-        { host: 'connect.facebook.net/fbevents', kind: 'Retargeting pixel', threat: true, blockedText: 'Blocked' },
-        { host: 'accounts.google.com/oauth2', kind: 'Google sign-in popup', threat: false, blockedText: 'Allowed' },
-        { host: 'js.stripe.com/v3/checkout', kind: 'Checkout flow', threat: false, blockedText: 'Allowed' },
-        { host: 'bank-auth.example/3ds', kind: '3-D Secure check', threat: false, blockedText: 'Allowed' },
-      ],
-    };
-
-    let currentScene = 'streaming';
-    let shieldOn = true;
-
-    const panel = document.getElementById('intercept-panel');
-    const switchBtn = document.getElementById('shield-switch');
-    const heading = document.getElementById('intercept-heading');
-    const list = document.getElementById('intercept-list');
-    const summary = document.getElementById('intercept-summary');
-    const sceneTabs = document.querySelectorAll('[data-scene]');
-
-    function renderIntercept() {
-      if (!panel || !list || !switchBtn || !heading || !summary) return;
-      const rows = SCENES[currentScene] || SCENES.streaming;
-      panel.setAttribute('data-active', String(shieldOn));
-      switchBtn.setAttribute('aria-pressed', String(shieldOn));
-      switchBtn.textContent = shieldOn ? 'Pause shield' : 'Resume shield';
-      heading.textContent = shieldOn ? 'Shield active' : 'Shield paused';
-
-      let threats = 0;
-      let core = 0;
-      list.innerHTML = '';
-      rows.forEach((row) => {
-        if (row.threat) threats++;
-        else core++;
-        const li = document.createElement('li');
-        li.className = 'intercept-row';
-        const verdictClass = row.threat
-          ? shieldOn
-            ? 'verdict-blocked'
-            : 'verdict-leaked'
-          : 'verdict-allowed';
-        const verdictText = row.threat ? (shieldOn ? row.blockedText : 'Loaded') : 'Allowed';
-        li.innerHTML = `
-          <div>
-            <span class="intercept-host">${row.host}</span>
-            <span class="intercept-kind">${row.kind}</span>
-          </div>
-          <span class="intercept-verdict ${verdictClass}">${verdictText}</span>
-        `;
-        list.appendChild(li);
-      });
-      summary.textContent = shieldOn
-        ? `${threats} blocked · ${core} kept`
-        : `${threats} unblocked while paused`;
-    }
-
-    switchBtn?.addEventListener('click', () => {
-      shieldOn = !shieldOn;
-      renderIntercept();
-    });
-    sceneTabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        currentScene = tab.getAttribute('data-scene') || 'streaming';
-        sceneTabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
-        renderIntercept();
-      });
-    });
-
-    // 2. Visual Demo 1: Interactive Video Player Popunder Test
-    const playerDemo = document.getElementById('player-demo');
-    const playerShieldBtn = document.getElementById('player-shield-btn');
-    const playTrigger = document.getElementById('play-trigger');
-    const playLabel = document.getElementById('play-btn-label');
-    const playerPill = document.getElementById('player-pill');
-    const playerHijack = document.getElementById('player-hijack');
-    const playerToast = document.getElementById('player-toast');
-    const playerBarFill = document.getElementById('player-bar-fill');
-    let playerShield = true;
-
-    function resetPlayer() {
-      if (playerHijack) playerHijack.hidden = true;
-      if (playerToast) playerToast.hidden = true;
-      if (playerPill) playerPill.textContent = 'Ready';
-      if (playLabel) playLabel.textContent = 'Click Play to test';
-      if (playerBarFill) playerBarFill.style.width = '18%';
-    }
-
-    playerShieldBtn?.addEventListener('click', () => {
-      playerShield = !playerShield;
-      playerDemo?.setAttribute('data-shield', playerShield ? 'on' : 'off');
-      playerShieldBtn.setAttribute('aria-pressed', String(playerShield));
-      playerShieldBtn.textContent = playerShield ? 'AdShinobi: ON' : 'AdShinobi: OFF';
-      resetPlayer();
-    });
-
-    playTrigger?.addEventListener('click', () => {
-      if (playerShield) {
-        if (playerHijack) playerHijack.hidden = true;
-        if (playerToast) playerToast.hidden = false;
-        if (playerPill) playerPill.textContent = 'Playing · 0 popups';
-        if (playLabel) playLabel.textContent = 'Playing cleanly';
-        if (playerBarFill) playerBarFill.style.width = '64%';
-      } else {
-        if (playerToast) playerToast.hidden = true;
-        if (playerHijack) playerHijack.hidden = false;
-        if (playerPill) playerPill.textContent = 'Hijacked';
-        if (playLabel) playLabel.textContent = 'Click blocked by popup';
-        if (playerBarFill) playerBarFill.style.width = '18%';
-      }
-    });
-
-    // 3. Visual Demo 2: Live Feed Cleaner (YouTube / Google / Reddit)
-    const feedDemo = document.getElementById('feed-demo');
-    const feedCleanBtn = document.getElementById('feed-clean-btn');
-    const feedPills = document.querySelectorAll('[data-feed]');
-    const feedViews = document.querySelectorAll('[data-feed-view]');
-    let feedClean = true;
-
-    feedCleanBtn?.addEventListener('click', () => {
-      feedClean = !feedClean;
-      feedDemo?.setAttribute('data-clean', feedClean ? 'on' : 'off');
-      feedCleanBtn.setAttribute('aria-pressed', String(feedClean));
-      feedCleanBtn.textContent = feedClean ? 'Clean: ON' : 'Clean: OFF';
-    });
-
-    feedPills.forEach((pill) => {
-      pill.addEventListener('click', () => {
-        const target = pill.getAttribute('data-feed');
-        feedPills.forEach((p) => p.setAttribute('aria-selected', String(p === pill)));
-        feedViews.forEach((v) => {
-          v.hidden = v.getAttribute('data-feed-view') !== target;
-        });
-      });
-    });
-
-    const showAnyway = document.getElementById('feed-show-anyway');
-    const slopBody = document.getElementById('feed-slop-body');
-    showAnyway?.addEventListener('click', () => {
-      const open = showAnyway.getAttribute('aria-expanded') === 'true';
-      showAnyway.setAttribute('aria-expanded', String(!open));
-      showAnyway.textContent = open ? 'Show anyway' : 'Hide again';
-      if (slopBody) slopBody.hidden = open;
-    });
-
-    // 4. Real Chrome Proof Switcher
     const proofImg = document.getElementById('proof-img');
     const proofBtns = document.querySelectorAll('[data-proof]');
     proofBtns.forEach((btn) => {
