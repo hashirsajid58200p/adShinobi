@@ -1,6 +1,6 @@
 {
   "name": "webbroom",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "license": "GPL-3.0-only",
   "description": "WebBroom — 100% local-first universal AdBlocker, all-platform Social Feed Cleaner, and optional AI Slop Remover.",

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Hotfix v1.0.1 Regression Lab</title>
+  </head>
+  <body>
+    <h1>Hotfix Regression Lab</h1>
+    <button id="oauth-btn" type="button">Sign in with Enterprise SSO</button>
+    <button id="checkout-btn" type="button">Open Async Checkout</button>
+    <a id="target-blank-link" href="https://catalog.example.test/?genre=action" target="_blank">Open Action</a>
+    <a id="blank-tab-link" href="about:blank" target="_blank">Open Blank Tab</a>
+    <a id="blob-link" target="_blank">Open Blob PDF</a>
+    <div id="modal-backdrop" class="radix-modal-backdrop" role="presentation" style="position:fixed;inset:0;z-index:2000;background:transparent;"></div>
+    <script>
+      const blob = new Blob(['<h1>Generated PDF Receipt</h1>'], { type: 'text/html' });
+      document.getElementById('blob-link').href = URL.createObjectURL(blob);
+
+      document.getElementById('oauth-btn').addEventListener('click', () => {
+        window.__oauthWin = window.open(
+          'https://catalog.example.test/?genre=action',
+          '_blank',
+          'width=500,height=600',
+        );
+      });
+
+      document.getElementById('checkout-btn').addEventListener('click', () => {
+        const w = window.open('', '_blank');
+        window.__checkoutWin = w;
+        if (w) {
+          w.location.href = 'https://catalog.example.test/?genre=sci-fi';
+        }
+      });
+    </script>
+  </body>
+</html>

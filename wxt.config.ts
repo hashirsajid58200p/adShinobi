@@ -14,7 +14,7 @@ export default defineConfig({
     description:
       'Block ads, popups, redirects & trackers on every site and clean cluttered feeds across 17 platforms locally. Zero tracking.',
     homepage_url: 'https://github.com/hashirsajid58200p/webbroom',
-    version: '1.0.0',
+    version: '1.0.1',
     incognito: 'spanning',
     permissions: ['storage', 'declarativeNetRequest', 'activeTab', 'scripting', 'alarms'],
     host_permissions: [...UNIVERSAL_HOST_PERMISSIONS],

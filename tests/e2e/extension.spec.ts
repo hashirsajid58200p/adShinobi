@@ -30,6 +30,8 @@ const TARGET_ROUTES: Record<string, string> = {
   'https://catalog.example.test/?genre=action': '/clickunder-portal.html',
   'https://catalog.example.test/?genre=sci-fi': '/clickunder-portal.html',
   'https://news-portal-demo.example/story/1': '/anti-adblock-site.html',
+  'https://app-regression.example/lab': '/hotfix-regression.html',
+  'https://app-regression.example/lab?si=keep_me&pp=2&feature=sso&utm_source=email': '/hotfix-regression.html',
 };
 
 function attachErrorCollector(page: Page): string[] {
@@ -466,4 +468,169 @@ test('Context-first Popup UX & Options Slop Tester: active hero card, no static 
   await popupPage.close();
   await optionsPage.close();
   await ytPage.close();
+});
+
+test('Hotfix 1.0.1 regressions: child tabs stay open, toast/guards resist tampering, OAuth/checkout work, alarms & URL cleanup behave safely', async () => {
+  const [sw] = context.serviceWorkers();
+  expect(sw).toBeTruthy();
+
+  const page = await context.newPage();
+  const errors = attachErrorCollector(page);
+  await page.goto('https://app-regression.example/lab', { waitUntil: 'domcontentloaded' });
+
+  // 1.4 Legitimate modal backdrop stays clickable (not wrongly neutralized), then dismiss it to click controls below
+  await expect(page.locator('#modal-backdrop')).not.toHaveCSS('pointer-events', 'none');
+  await page.evaluate(() => document.getElementById('modal-backdrop')?.remove());
+
+  // 1.1 Legitimate blob:, data:, and target=_blank child tabs must NOT be closed after 500ms
+  const blobTabPromise = context.waitForEvent('page', { timeout: 5000 });
+  await page.locator('#blob-link').click();
+  const blobTab = await blobTabPromise;
+  await page.waitForTimeout(900);
+  expect(blobTab.isClosed()).toBe(false);
+  await blobTab.close();
+
+  const aboutBlankTabPromise = context.waitForEvent('page', { timeout: 5000 });
+  await page.locator('#blank-tab-link').click();
+  const aboutBlankTab = await aboutBlankTabPromise;
+  await page.waitForTimeout(900);
+  expect(aboutBlankTab.isClosed()).toBe(false);
+  await aboutBlankTab.close();
+
+  const blankLinkPromise = context.waitForEvent('page', { timeout: 5000 });
+  await page.locator('#target-blank-link').click();
+  const blankLinkTab = await blankLinkPromise;
+  await page.waitForTimeout(900);
+  expect(blankLinkTab.isClosed()).toBe(false);
+  await blankLinkTab.close();
+
+  // 1.2 Page cannot forge webbroom:redirect-blocked toast, inspect closed shadow root, or mutate trustedSites
+  const spoofCheck = await page.evaluate(async () => {
+    window.dispatchEvent(
+      new CustomEvent('webbroom:redirect-blocked', {
+        detail: {
+          targetUrl: 'https://evil.example/phish',
+          targetHost: 'accounts.google.com',
+        },
+      }),
+    );
+    await new Promise((r) => setTimeout(r, 150));
+    return { toastInjectedBySpoof: Boolean(document.getElementById('webbroom-redirect-toast')) };
+  });
+  expect(spoofCheck.toastInjectedBySpoof).toBe(false);
+
+  // Trigger a genuine popunder block and confirm shadowRoot is CLOSED (null from page JS)
+  const realBlockCheck = await page.evaluate(async () => {
+    const blocked = window.open('https://popads.net/pop?zone=1', '_blank') === null;
+    await new Promise((r) => setTimeout(r, 150));
+    const host = document.getElementById('webbroom-redirect-toast');
+    return {
+      blocked,
+      toastPresent: Boolean(host),
+      shadowRootExposed: host ? host.shadowRoot !== null : false,
+    };
+  });
+  expect(realBlockCheck.blocked).toBe(true);
+  expect(realBlockCheck.toastPresent).toBe(true);
+  expect(realBlockCheck.shadowRootExposed).toBe(false);
+
+  // 1.3 Page cannot disable MAIN-world guards by setting data-webbroom-* attributes on <html>
+  const attrTamperBlocked = await page.evaluate(() => {
+    document.documentElement.setAttribute('data-webbroom-antiredirect', '0');
+    document.documentElement.setAttribute('data-webbroom-antiadblock', '0');
+    return window.open('https://popads.net/pop?zone=2', '_blank') === null;
+  });
+  expect(attrTamperBlocked).toBe(true);
+
+  // 1.4 Legitimate <button> OAuth popup & async window.open('') checkout both succeed
+  const oauthTabPromise = context.waitForEvent('page', { timeout: 5000 });
+  await page.locator('#oauth-btn').click();
+  const oauthTab = await oauthTabPromise;
+  await oauthTab.waitForLoadState('domcontentloaded');
+  expect(oauthTab.url()).toBe('https://catalog.example.test/?genre=action');
+  await oauthTab.close();
+
+  const checkoutTabPromise = context.waitForEvent('page', { timeout: 5000 });
+  await page.locator('#checkout-btn').click();
+  const checkoutTab = await checkoutTabPromise;
+  await expect(checkoutTab).toHaveURL('https://catalog.example.test/?genre=sci-fi');
+  await checkoutTab.close();
+
+  // 1.5 URL cleanup preserves si, pp, feature on non-YouTube sites and respects allowlist ("Off for this site")
+  await sw!.evaluate(async () => {
+    const ext = (globalThis as unknown as { chrome: typeof browser }).chrome;
+    const data = await ext.storage.local.get('webbroom_settings');
+    const settings = data.webbroom_settings as
+      | { stripTrackingParams: boolean; adBlock: { allowlistedSites: string[] }; pause: { pausedUntil: number | null } }
+      | undefined;
+    if (settings) {
+      settings.stripTrackingParams = true;
+      settings.adBlock.allowlistedSites = [];
+      await ext.storage.local.set({ webbroom_settings: settings });
+    }
+  });
+  await page.goto(
+    'https://app-regression.example/lab?si=keep_me&pp=2&feature=sso&utm_source=email',
+    { waitUntil: 'domcontentloaded' },
+  );
+  await page.waitForTimeout(300);
+  expect(page.url()).toBe('https://app-regression.example/lab?si=keep_me&pp=2&feature=sso');
+
+  // Allowlist host -> even utm_source must stay untouched
+  await sw!.evaluate(async () => {
+    const ext = (globalThis as unknown as { chrome: typeof browser }).chrome;
+    const data = await ext.storage.local.get('webbroom_settings');
+    const settings = data.webbroom_settings as
+      | { adBlock: { allowlistedSites: string[] } }
+      | undefined;
+    if (settings) {
+      settings.adBlock.allowlistedSites = ['app-regression.example'];
+      await ext.storage.local.set({ webbroom_settings: settings });
+    }
+  });
+  await page.goto(
+    'https://app-regression.example/lab?si=keep_me&pp=2&feature=sso&utm_source=email',
+    { waitUntil: 'domcontentloaded' },
+  );
+  await page.waitForTimeout(300);
+  expect(page.url()).toBe(
+    'https://app-regression.example/lab?si=keep_me&pp=2&feature=sso&utm_source=email',
+  );
+
+  // 1.5 Timed pause schedules chrome.alarms alarm
+  await sw!.evaluate(async () => {
+    const ext = (globalThis as unknown as { chrome: typeof browser }).chrome;
+    const data = await ext.storage.local.get('webbroom_settings');
+    const settings = data.webbroom_settings as
+      | { stripTrackingParams: boolean; adBlock: { allowlistedSites: string[] }; pause: { pausedUntil: number | null } }
+      | undefined;
+    if (settings) {
+      settings.stripTrackingParams = false;
+      settings.adBlock.allowlistedSites = [];
+      settings.pause.pausedUntil = Date.now() + 15 * 60_000;
+      await ext.storage.local.set({ webbroom_settings: settings });
+    }
+  });
+  await page.waitForTimeout(200);
+  const pauseAlarm = await sw!.evaluate(async () => {
+    const ext = (globalThis as unknown as { chrome: typeof browser }).chrome;
+    return (await ext.alarms.get('webbroom_pause_resume')) ?? null;
+  });
+  expect(pauseAlarm).not.toBeNull();
+
+  // Resume cleanly
+  await sw!.evaluate(async () => {
+    const ext = (globalThis as unknown as { chrome: typeof browser }).chrome;
+    const data = await ext.storage.local.get('webbroom_settings');
+    const settings = data.webbroom_settings as
+      | { pause: { pausedUntil: number | null } }
+      | undefined;
+    if (settings) {
+      settings.pause.pausedUntil = null;
+      await ext.storage.local.set({ webbroom_settings: settings });
+    }
+  });
+
+  expect(errors).toEqual([]);
+  await page.close();
 });
