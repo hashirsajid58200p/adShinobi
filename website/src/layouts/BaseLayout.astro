@@ -33,7 +33,7 @@ const softwareAppJsonLd = {
   url: new URL(withBase('/'), siteOrigin).toString(),
   image: ogImageUrl,
   description:
-    'Manifest V3 ad, popup, and redirect blocker with 97,193 local compiled rules and an optional AI slop filter. Zero accounts, zero analytics, zero remote code.',
+    'Free, open-source ad and popup blocker for Chrome, Edge, and Firefox with an optional AI slop filter. Zero accounts, zero analytics, zero tracking.',
   author: {
     '@type': 'Person',
     name: 'Hashir Sajid',
@@ -78,7 +78,6 @@ const navItems = [
   { href: '/compare', label: 'Compare' },
   { href: '/privacy', label: 'Privacy' },
   { href: '/faq', label: 'FAQ' },
-  { href: '/changelog', label: 'Changelog' },
   { href: '/blog', label: 'Blog' },
 ];
 ---
@@ -155,7 +154,8 @@ const navItems = [
           rel="noopener noreferrer"
           target="_blank"
         >
-          GitHub Source
+          <img src={withBase('/icons/iconify/github.svg')} alt="" width="15" height="15" class="icon-invert-light" />
+          <span>GitHub</span>
         </a>
 
         <details class="mobile-menu">
@@ -165,12 +165,13 @@ const navItems = [
             {navItems.map((item) => (
               <a href={withBase(item.href)}>{item.label}</a>
             ))}
+            <a href={withBase('/changelog')}>Changelog</a>
             <a
               href="https://github.com/hashirsajid58200p/webbroom"
               rel="noopener noreferrer"
               target="_blank"
             >
-              GitHub Source
+              GitHub
             </a>
           </nav>
         </details>
@@ -195,7 +196,7 @@ const navItems = [
             <span>AdShinobi</span>
           </div>
           <p class="footer-meta">
-            Free and open source under GPL-3.0. Zero accounts, zero analytics, zero remote code.
+            Free, open source (GPL-3.0). No accounts, no tracking.
           </p>
           <div class="footer-support">
             <a
@@ -213,6 +214,35 @@ const navItems = [
                 loading="lazy"
               />
             </a>
+            <div class="footer-socials" aria-label="Community links">
+              <a
+                href="https://github.com/hashirsajid58200p/webbroom"
+                rel="noopener noreferrer"
+                target="_blank"
+                class="social-pill"
+                aria-label="GitHub"
+              >
+                <img src={withBase('/icons/iconify/github.svg')} alt="" width="16" height="16" class="icon-invert-light" />
+              </a>
+              <a
+                href="https://x.com/hs58200p"
+                rel="noopener noreferrer"
+                target="_blank"
+                class="social-pill"
+                aria-label="X"
+              >
+                <img src={withBase('/icons/iconify/x.svg')} alt="" width="14" height="14" class="icon-invert-light" />
+              </a>
+              <a
+                href="https://discord.com/users/1348037205976940547"
+                rel="noopener noreferrer"
+                target="_blank"
+                class="social-pill"
+                aria-label="Discord"
+              >
+                <img src={withBase('/icons/iconify/discord.svg')} alt="" width="16" height="16" />
+              </a>
+            </div>
           </div>
         </div>
 
@@ -223,9 +253,6 @@ const navItems = [
           <a href={withBase('/faq')}>FAQ</a>
           <a href={withBase('/changelog')}>Changelog</a>
           <a href={withBase('/blog')}>Blog</a>
-          <a href="https://github.com/hashirsajid58200p/webbroom" rel="noopener noreferrer" target="_blank">GitHub</a>
-          <a href="https://x.com/hs58200p" rel="noopener noreferrer" target="_blank">X</a>
-          <a href="https://discord.com/users/1348037205976940547" rel="noopener noreferrer" target="_blank">Discord</a>
         </nav>
       </div>
     </footer>
