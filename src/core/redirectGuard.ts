@@ -4,11 +4,19 @@ const TRUSTED_AUTH_HOSTS = new Set([
   'github.com',
   'login.microsoftonline.com',
   'login.live.com',
+  'login.yahoo.com',
   'auth0.com',
+  'okta.com',
+  'id.atlassian.com',
   'id.twitch.tv',
   'discord.com',
   'paypal.com',
+  'stripe.com',
   'checkout.stripe.com',
+  'adyen.com',
+  'braintreegateway.com',
+  'shopify.com',
+  'shop.app',
 ]);
 
 const KNOWN_CLICKUNDER_URL_PATTERN =
@@ -36,6 +44,7 @@ const KNOWN_REDIRECT_WRAPPER_PARAMS: Array<{
 export interface LastClickContext {
   timestamp: number;
   wasAnchorClick: boolean;
+  wasInteractiveControl?: boolean;
   anchorHref: string | null;
   targetTag: string;
   wasTransparentOverlay: boolean;
@@ -198,8 +207,26 @@ export function shouldBlockPopupOpen(input: PopupBlockInput): PopupBlockDecision
     return { block: false, reason: 'Trusted auth host', targetHost };
   }
 
-  // Block `about:blank` popunder shells even during anchor clicks (classic clickunder trick: open blank -> set location)
+  const isRecentClick = Boolean(lastClick && now - lastClick.timestamp <= 1200);
+  const isLegitInteractiveClick = Boolean(
+    isRecentClick &&
+      lastClick &&
+      !lastClick.wasTransparentOverlay &&
+      (lastClick.wasInteractiveControl ||
+        lastClick.targetTag === 'BUTTON' ||
+        lastClick.targetTag === 'INPUT'),
+  );
+
+  // Block `about:blank` popunder shells EXCEPT when opened by an explicit interactive button click
+  // (common SPA/checkout/OAuth/PDF pattern: `const w = window.open('', '_blank'); w.location = url`).
   if (resolvedTarget.href === 'about:blank' || !targetUrl.trim()) {
+    if (isLegitInteractiveClick && !lastClick?.wasAnchorClick) {
+      return {
+        block: false,
+        reason: 'Button-initiated popup window',
+        targetHost: 'about:blank',
+      };
+    }
     return {
       block: true,
       reason: 'Blocked blank popunder shell',
@@ -213,8 +240,8 @@ export function shouldBlockPopupOpen(input: PopupBlockInput): PopupBlockDecision
     isSameSiteOrigin(resolvedTarget.href, currentUrl)
   ) {
     const isVideoClickHijack =
+      isRecentClick &&
       lastClick &&
-      now - lastClick.timestamp <= 1200 &&
       !lastClick.wasAnchorClick &&
       lastClick.targetTag === 'VIDEO';
     if (isVideoClickHijack) {
@@ -228,7 +255,7 @@ export function shouldBlockPopupOpen(input: PopupBlockInput): PopupBlockDecision
   }
 
   // No recent click at all -> unsolicited script popup
-  if (!lastClick || now - lastClick.timestamp > 1200) {
+  if (!isRecentClick || !lastClick) {
     return {
       block: true,
       reason: 'Blocked unsolicited popup',
@@ -255,6 +282,12 @@ export function shouldBlockPopupOpen(input: PopupBlockInput): PopupBlockDecision
       reason: 'Blocked hijacked link redirect',
       targetHost,
     };
+  }
+
+  // User clicked an explicit interactive control (<button>, <input type="submit">, [role="button"])
+  // (e.g. OAuth SSO, payment checkout, share, export PDF) -> allow unless known clickunder
+  if (isLegitInteractiveClick) {
+    return { block: false, reason: 'Interactive control popup', targetHost };
   }
 
   // User clicked non-link content (video player, text, div, canvas, body) and script tried to open an external site -> classic click-hijack!
@@ -370,7 +403,16 @@ export function shouldBlockFormSubmit(input: FormSubmitInput): PopupBlockDecisio
     return { block: false, reason: 'Same-site or auth form', targetHost };
   }
 
-  if ((targetAttr === '_blank' || targetAttr === '_top') && !wasSubmitControlInForm) {
+  const recentButtonClick = Boolean(
+    input.lastClick &&
+      input.now - input.lastClick.timestamp <= 1200 &&
+      !input.lastClick.wasTransparentOverlay &&
+      (input.lastClick.wasInteractiveControl ||
+        input.lastClick.targetTag === 'BUTTON' ||
+        input.lastClick.targetTag === 'INPUT'),
+  );
+
+  if ((targetAttr === '_blank' || targetAttr === '_top') && !wasSubmitControlInForm && !recentButtonClick) {
     return { block: true, reason: 'Blocked hidden form popunder', targetHost };
   }
 
@@ -402,7 +444,7 @@ export function isSuspiciousOverlay(metrics: OverlayMetrics): boolean {
 
   const widthRatio = metrics.viewportWidth > 0 ? metrics.width / metrics.viewportWidth : 0;
   const heightRatio = metrics.viewportHeight > 0 ? metrics.height / metrics.viewportHeight : 0;
-  const coversViewport = widthRatio >= 0.55 && heightRatio >= 0.55;
+  const coversViewport = widthRatio >= 0.7 && heightRatio >= 0.7;
 
   return coversViewport || metrics.coversMediaElement;
 }

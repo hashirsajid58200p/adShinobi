@@ -1160,13 +1160,13 @@
     "condition": {
       "urlFilter": "||poperblocker.com^",
       "resourceTypes": [
-        "main_frame",
         "sub_frame",
         "script",
         "xmlhttprequest",
         "ping",
         "other"
-      ]
+      ],
+      "domainType": "thirdParty"
     }
   },
   {
@@ -1394,13 +1394,13 @@
     "condition": {
       "urlFilter": "||whos.amung.us^",
       "resourceTypes": [
-        "main_frame",
         "sub_frame",
         "script",
         "xmlhttprequest",
         "ping",
         "other"
-      ]
+      ],
+      "domainType": "thirdParty"
     }
   },
   {
@@ -1412,13 +1412,13 @@
     "condition": {
       "urlFilter": "||shorte.st^",
       "resourceTypes": [
-        "main_frame",
         "sub_frame",
         "script",
         "xmlhttprequest",
         "ping",
         "other"
-      ]
+      ],
+      "domainType": "thirdParty"
     }
   },
   {
@@ -1430,13 +1430,13 @@
     "condition": {
       "urlFilter": "||sh.st^",
       "resourceTypes": [
-        "main_frame",
         "sub_frame",
         "script",
         "xmlhttprequest",
         "ping",
         "other"
-      ]
+      ],
+      "domainType": "thirdParty"
     }
   },
   {
@@ -1448,13 +1448,13 @@
     "condition": {
       "urlFilter": "||adf.ly^",
       "resourceTypes": [
-        "main_frame",
         "sub_frame",
         "script",
         "xmlhttprequest",
         "ping",
         "other"
-      ]
+      ],
+      "domainType": "thirdParty"
     }
   },
   {
@@ -1466,13 +1466,13 @@
     "condition": {
       "urlFilter": "||ouo.io^",
       "resourceTypes": [
-        "main_frame",
         "sub_frame",
         "script",
         "xmlhttprequest",
         "ping",
         "other"
-      ]
+      ],
+      "domainType": "thirdParty"
     }
   },
   {
@@ -1484,13 +1484,13 @@
     "condition": {
       "urlFilter": "||ouo.press^",
       "resourceTypes": [
-        "main_frame",
         "sub_frame",
         "script",
         "xmlhttprequest",
         "ping",
         "other"
-      ]
+      ],
+      "domainType": "thirdParty"
     }
   },
   {
@@ -1502,13 +1502,13 @@
     "condition": {
       "urlFilter": "||linkvertise.com^",
       "resourceTypes": [
-        "main_frame",
         "sub_frame",
         "script",
         "xmlhttprequest",
         "ping",
         "other"
-      ]
+      ],
+      "domainType": "thirdParty"
     }
   },
   {
@@ -1520,13 +1520,13 @@
     "condition": {
       "urlFilter": "||exe.io^",
       "resourceTypes": [
-        "main_frame",
         "sub_frame",
         "script",
         "xmlhttprequest",
         "ping",
         "other"
-      ]
+      ],
+      "domainType": "thirdParty"
     }
   },
   {
@@ -1538,13 +1538,13 @@
     "condition": {
       "urlFilter": "||shrinkme.io^",
       "resourceTypes": [
-        "main_frame",
         "sub_frame",
         "script",
         "xmlhttprequest",
         "ping",
         "other"
-      ]
+      ],
+      "domainType": "thirdParty"
     }
   },
   {
@@ -1556,13 +1556,13 @@
     "condition": {
       "urlFilter": "||gplinks.co^",
       "resourceTypes": [
-        "main_frame",
         "sub_frame",
         "script",
         "xmlhttprequest",
         "ping",
         "other"
-      ]
+      ],
+      "domainType": "thirdParty"
     }
   },
   {
@@ -1574,13 +1574,13 @@
     "condition": {
       "urlFilter": "||droplink.co^",
       "resourceTypes": [
-        "main_frame",
         "sub_frame",
         "script",
         "xmlhttprequest",
         "ping",
         "other"
-      ]
+      ],
+      "domainType": "thirdParty"
     }
   },
   {
@@ -1592,13 +1592,13 @@
     "condition": {
       "urlFilter": "||clk.sh^",
       "resourceTypes": [
-        "main_frame",
         "sub_frame",
         "script",
         "xmlhttprequest",
         "ping",
         "other"
-      ]
+      ],
+      "domainType": "thirdParty"
     }
   },
   {
@@ -1610,13 +1610,13 @@
     "condition": {
       "urlFilter": "||fc.lc^",
       "resourceTypes": [
-        "main_frame",
         "sub_frame",
         "script",
         "xmlhttprequest",
         "ping",
         "other"
-      ]
+      ],
+      "domainType": "thirdParty"
     }
   },
   {
@@ -1628,13 +1628,13 @@
     "condition": {
       "urlFilter": "||bc.vc^",
       "resourceTypes": [
-        "main_frame",
         "sub_frame",
         "script",
         "xmlhttprequest",
         "ping",
         "other"
-      ]
+      ],
+      "domainType": "thirdParty"
     }
   },
   {
@@ -1646,13 +1646,13 @@
     "condition": {
       "urlFilter": "||za.gl^",
       "resourceTypes": [
-        "main_frame",
         "sub_frame",
         "script",
         "xmlhttprequest",
         "ping",
         "other"
-      ]
+      ],
+      "domainType": "thirdParty"
     }
   },
   {
@@ -1664,13 +1664,13 @@
     "condition": {
       "urlFilter": "||cuty.io^",
       "resourceTypes": [
-        "main_frame",
         "sub_frame",
         "script",
         "xmlhttprequest",
         "ping",
         "other"
-      ]
+      ],
+      "domainType": "thirdParty"
     }
   },
   {
@@ -1682,13 +1682,13 @@
     "condition": {
       "urlFilter": "||sub2unlock.com^",
       "resourceTypes": [
-        "main_frame",
         "sub_frame",
         "script",
         "xmlhttprequest",
         "ping",
         "other"
-      ]
+      ],
+      "domainType": "thirdParty"
     }
   },
   {
@@ -1700,13 +1700,13 @@
     "condition": {
       "urlFilter": "||rekonise.com^",
       "resourceTypes": [
-        "main_frame",
         "sub_frame",
         "script",
         "xmlhttprequest",
         "ping",
         "other"
-      ]
+      ],
+      "domainType": "thirdParty"
     }
   },
   {
@@ -1718,13 +1718,13 @@
     "condition": {
       "urlFilter": "||boost.ink^",
       "resourceTypes": [
-        "main_frame",
         "sub_frame",
         "script",
         "xmlhttprequest",
         "ping",
         "other"
-      ]
+      ],
+      "domainType": "thirdParty"
     }
   },
   {
@@ -1736,13 +1736,13 @@
     "condition": {
       "urlFilter": "||mboost.me^",
       "resourceTypes": [
-        "main_frame",
         "sub_frame",
         "script",
         "xmlhttprequest",
         "ping",
         "other"
-      ]
+      ],
+      "domainType": "thirdParty"
     }
   },
   {

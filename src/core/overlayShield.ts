@@ -120,18 +120,27 @@ export function scanAndNeutralizeOverlays(doc: Document): number {
     const hasMediaOrControls =
       el.querySelector('video, audio, input, textarea, select, button, canvas, svg, img') !== null;
 
-    // Protect legitimate interactive player click-to-play/poster layers (which carry player UI classes
-    // or button/aria semantics), while still neutralizing anonymous high-z-index click-hijack traps.
+    // Protect legitimate interactive player click-to-play/poster layers and UI modal/menu backdrops
+    // (Radix, Headless UI, MUI, Bootstrap, consent/dialog overlays) so sites never break.
     if (el.tagName !== 'A') {
       const tokens = `${el.id} ${typeof el.className === 'string' ? el.className : ''}`;
-      const isLegitPlayerLayer =
+      const isLegitUiLayer =
         el.hasAttribute('role') ||
         el.hasAttribute('aria-label') ||
+        el.hasAttribute('aria-modal') ||
+        el.hasAttribute('aria-hidden') ||
         el.hasAttribute('tabindex') ||
-        /(?:vjs-|jw-|plyr|ytp-|fp-|poster|play[-_]?layer|click[-_]?to[-_]?play|controls?)/i.test(
+        Array.from(el.attributes).some((a) =>
+          a.name.startsWith('data-radix') ||
+          a.name.startsWith('data-headlessui') ||
+          a.name.startsWith('data-mui') ||
+          a.name.startsWith('data-dismiss') ||
+          a.name.startsWith('data-bs-'),
+        ) ||
+        /(?:vjs-|jw-|plyr|ytp-|fp-|poster|play[-_]?layer|click[-_]?to[-_]?play|controls?|backdrop|modal|dialog|drawer|popover|dropdown|menu|tooltip|lightbox|cookie|consent)/i.test(
           tokens,
         );
-      if (isLegitPlayerLayer) {
+      if (isLegitUiLayer) {
         continue;
       }
     }

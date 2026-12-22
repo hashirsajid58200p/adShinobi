@@ -314,6 +314,59 @@ describe('redirectGuard', () => {
     }
   });
 
+  it('allows button-triggered OAuth/SSO popups and async window.open(\"\") checkouts while still blocking clickunder/video hijacks', () => {
+    // Button click opening custom SSO / IdP popup
+    expect(
+      shouldBlockPopupOpen({
+        targetUrl: 'https://sso.enterprise-idp.example/oauth/authorize',
+        currentUrl: 'https://app.example/login',
+        now,
+        lastClick: {
+          timestamp: now - 40,
+          wasAnchorClick: false,
+          wasInteractiveControl: true,
+          anchorHref: null,
+          targetTag: 'BUTTON',
+          wasTransparentOverlay: false,
+        },
+      }).block,
+    ).toBe(false);
+
+    // Button click opening empty window.open('', '_blank') before async redirect (checkout/bank/PDF)
+    expect(
+      shouldBlockPopupOpen({
+        targetUrl: '',
+        currentUrl: 'https://shop.example/cart',
+        now,
+        lastClick: {
+          timestamp: now - 30,
+          wasAnchorClick: false,
+          wasInteractiveControl: true,
+          anchorHref: null,
+          targetTag: 'BUTTON',
+          wasTransparentOverlay: false,
+        },
+      }).block,
+    ).toBe(false);
+
+    // Known clickunder URL is STILL blocked even from a button click
+    expect(
+      shouldBlockPopupOpen({
+        targetUrl: 'https://popads.net/pop?zone=9',
+        currentUrl: 'https://movies.example/watch',
+        now,
+        lastClick: {
+          timestamp: now - 20,
+          wasAnchorClick: false,
+          wasInteractiveControl: true,
+          anchorHref: null,
+          targetTag: 'BUTTON',
+          wasTransparentOverlay: false,
+        },
+      }).block,
+    ).toBe(true);
+  });
+
   it('derives toast hostname strictly from valid HTTP(S) URLs and rejects non-HTTP schemes', () => {
     expect(parseSafeBlockedUrl('https://Evil.Example/phish?x=1')).toEqual({
       url: 'https://evil.example/phish?x=1',

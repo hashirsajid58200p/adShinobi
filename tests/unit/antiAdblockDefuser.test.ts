@@ -164,7 +164,22 @@ describe('antiAdblockDefuser & youtubeAdDefuser', () => {
       }
     }
 
-    expect(seenIds.size).toBeGreaterThanOrEqual(590);
+    expect(seenIds.size).toBeGreaterThanOrEqual(560);
+
+    // Consent managers (Didomi, Osano, Termly, OneTrust, Cookiebot) must NOT be blocked globally
+    const annText = readFileSync(resolve(rulesDir, 'annoyances-streaming.json'), 'utf-8');
+    for (const cmp of ['didomi.io', 'osano.com', 'termly.io', 'onetrust.com', 'cookiebot.com', 'cookielaw.org']) {
+      expect(annText).not.toContain(cmp);
+    }
+
+    // Link shorteners must NOT block main_frame navigations
+    const popRules = JSON.parse(
+      readFileSync(resolve(rulesDir, 'popunder-redirects.json'), 'utf-8'),
+    ) as Array<{ condition?: { urlFilter?: string; resourceTypes?: string[] } }>;
+    for (const shortener of ['ouo.io', 'linkvertise.com', 'adf.ly', 'shorte.st', 'cuty.io']) {
+      const rule = popRules.find((r) => r.condition?.urlFilter?.includes(shortener));
+      expect(rule?.condition?.resourceTypes).not.toContain('main_frame');
+    }
   });
 
   it('prunes YouTube ytInitialData companion/sidebar ads and adBreakParams cleanly', () => {

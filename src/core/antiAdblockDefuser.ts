@@ -6,7 +6,7 @@ export const TRANSPARENT_2X2_GIF_DATA_URI =
   'data:image/gif;base64,R0lGODlhAgACAIAAAAAAAAAAACH5BAEAAAAALAAAAAACAAIAAAIChFEAOw==';
 
 const AD_BAIT_FETCH_PATTERN =
-  /(?:pagead2\.googlesyndication\.com\/|googleads\.g\.doubleclick\.net\/|securepubads\.g\.doubleclick\.net\/|pubads\.g\.doubleclick\.net\/|static\.doubleclick\.net\/|googletagservices\.com\/tag\/js\/gpt\.js|adservice\.google\.com\/|c\.amazon-adsystem\.com\/aax2\/apstag\.js|adserver\.adblockanalytics\.com\/|\/vast(?:\.xml|\?|\/)|[?&]vast=|fundingchoicesmessages\.google\.com|getadmiral\.com|admiral\.com|fuckadblock|blockadblock|detectadblock|sniffadblock|\/(?:ads|ad|adframe|adbanner|prebid|advert|adverts|show_ads)\.js(?:\?|$))/i;
+  /(?:pagead2\.googlesyndication\.com\/|googleads\.g\.doubleclick\.net\/|securepubads\.g\.doubleclick\.net\/|pubads\.g\.doubleclick\.net\/|static\.doubleclick\.net\/|googletagservices\.com\/tag\/js\/gpt\.js|adservice\.google\.com\/|c\.amazon-adsystem\.com\/aax2\/apstag\.js|adserver\.adblockanalytics\.com\/|\/vast(?:\.xml|\?|\/)|[?&]vast=|fundingchoicesmessages\.google\.com|getadmiral\.com|admiral\.com|fuckadblock|blockadblock|detectadblock|sniffadblock|\/(?:ads|adframe|adbanner|prebid|show_ads)\.js(?:\?|$))/i;
 
 const VAST_XML_URL_PATTERN = /(?:\/vast(?:\.xml|\?|\/)|[?&]vast=)/i;
 
@@ -383,150 +383,8 @@ export function installAntiAdblockDefuser(win: Window = window): void {
           set: patchedImgSrcSet,
         });
       }
-
-      if (typeof ImgCtor.prototype.setAttribute === 'function') {
-        ImgCtor.prototype.setAttribute = wrapNativeFn(
-          ImgCtor.prototype.setAttribute,
-          (target, thisArg, args) => {
-            const [name, value] = args;
-            if (
-              isActive() &&
-              typeof name === 'string' &&
-              name.toLowerCase() === 'src' &&
-              isAdBaitImageUrl(String(value ?? ''))
-            ) {
-              return Reflect.apply(target, thisArg, [name, TRANSPARENT_2X2_GIF_DATA_URI]);
-            }
-            return Reflect.apply(target, thisArg, args);
-          },
-          win,
-        );
-      }
     }
   } catch {
     // Ignore restricted HTMLImageElement prototype
-  }
-
-  // 6. Block JS self-redirects to `/adblock` error pages where Location prototype is configurable
-  try {
-    const locProto = Object.getPrototypeOf(win.location) as Location | null;
-    if (locProto) {
-      for (const methodName of ['assign', 'replace'] as const) {
-        const desc = Object.getOwnPropertyDescriptor(locProto, methodName);
-        if (desc?.configurable && typeof desc.value === 'function') {
-          const origFn = desc.value as (url: string | URL) => void;
-          const patchedLocFn = wrapNativeFn(
-            origFn,
-            (target, thisArg, args) => {
-              if (isActive() && isAntiAdblockRedirectUrl(String(args[0] ?? ''))) {
-                return;
-              }
-              return Reflect.apply(target, thisArg, args);
-            },
-            win,
-          );
-          Object.defineProperty(locProto, methodName, {
-            configurable: true,
-            value: patchedLocFn,
-          });
-        }
-      }
-    }
-  } catch {
-    // Location methods are non-configurable in some browsers; fail silently
-  }
-
-  // 7. Surgical `setTimeout` / `setInterval` defuser for anti-adblock detection timers
-  try {
-    if (typeof win.setTimeout === 'function') {
-      win.setTimeout = wrapNativeFn(
-        win.setTimeout,
-        (target, thisArg, args) => {
-          if (isActive() && isAdTimerCallback(args[0])) {
-            return 0;
-          }
-          return Reflect.apply(target, thisArg ?? win, args);
-        },
-        win,
-      );
-    }
-
-    if (typeof win.setInterval === 'function') {
-      win.setInterval = wrapNativeFn(
-        win.setInterval,
-        (target, thisArg, args) => {
-          if (isActive() && isAdTimerCallback(args[0])) {
-            return 0;
-          }
-          return Reflect.apply(target, thisArg ?? win, args);
-        },
-        win,
-      );
-    }
-  } catch {
-    // Ignore timer patch restriction
-  }
-
-  // 8. `Element.prototype.attachShadow` inspector (catches closed/open Shadow DOM ad tiles)
-  try {
-    const ElCtor = (win as unknown as { Element?: typeof Element }).Element;
-    if (ElCtor?.prototype?.attachShadow) {
-      const isCosmeticEnabled = (): boolean => true;
-
-      const evaluateShadowHost = (host: Element, shadow: ShadowRoot) => {
-        if (!isCosmeticEnabled()) return;
-        if (!(host instanceof HTMLElement)) return;
-        if (!isShadowRootAdContent(shadow, host)) return;
-
-        host.setAttribute('data-webbroom-shadow-ad', '1');
-        host.style.setProperty('display', 'none', 'important');
-        const videos = shadow.querySelectorAll<HTMLVideoElement>('video');
-        for (const v of videos) {
-          try {
-            v.muted = true;
-            v.pause?.();
-          } catch {
-            // Ignore pause restriction
-          }
-        }
-      };
-
-      ElCtor.prototype.attachShadow = wrapNativeFn(
-        ElCtor.prototype.attachShadow,
-        (target, thisArg, args) => {
-          const shadow = Reflect.apply(target, thisArg, args);
-          const host = thisArg as Element;
-          if (host && !host.hasAttribute('data-webbroom-ui') && !host.closest('[data-webbroom-ui]')) {
-            try {
-              let scheduled = false;
-              const checkSoon = () => {
-                if (scheduled) return;
-                scheduled = true;
-                queueMicrotask(() => {
-                  scheduled = false;
-                  evaluateShadowHost(host, shadow);
-                });
-              };
-              if (typeof MutationObserver === 'function') {
-                const observer = new MutationObserver(checkSoon);
-                observer.observe(shadow, {
-                  childList: true,
-                  subtree: true,
-                  attributes: true,
-                  attributeFilter: ['src', 'href', 'style', 'class'],
-                });
-              }
-              checkSoon();
-            } catch {
-              // Never interfere with legitimate Shadow DOM creation
-            }
-          }
-          return shadow;
-        },
-        win,
-      );
-    }
-  } catch {
-    // Ignore restricted Element.prototype
   }
 }

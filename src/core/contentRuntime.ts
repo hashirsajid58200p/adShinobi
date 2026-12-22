@@ -11,6 +11,7 @@ import {
   DEFAULT_SETTINGS,
   getSettings,
   isFilteringPaused,
+  isHostAllowlisted,
   migrateSettings,
   SETTINGS_STORAGE_KEY,
 } from '@/core/storage';
@@ -33,8 +34,12 @@ export function mountContentAdapter(
   let lastReportedKey = '';
   let observerCtrl: ReturnType<typeof createDomObserver> | null = null;
 
+  const isSiteOff = (): boolean =>
+    isFilteringPaused(currentSettings) ||
+    isHostAllowlisted(window.location.href, currentSettings.adBlock.allowlistedSites);
+
   const maybeStripUrlTracking = () => {
-    if (isFilteringPaused(currentSettings) || !currentSettings.stripTrackingParams) return;
+    if (isSiteOff() || !currentSettings.stripTrackingParams) return;
     const cleaned = stripTrackingParams(window.location.href);
     if (cleaned !== window.location.href) {
       try {
@@ -150,6 +155,14 @@ export function mountContentAdapter(
   };
 
   const runScan = () => {
+    if (isSiteOff()) {
+      universalAdBlocker.syncGates(document, currentSettings);
+      adapter.syncGates(document, currentSettings);
+      adapter.reset(document);
+      universalAdBlocker.reset(document);
+      void reportToBackground(createEmptyCounts());
+      return;
+    }
     maybeStripUrlTracking();
     let counts = createEmptyCounts();
     try {
@@ -221,7 +234,7 @@ export function mountContentAdapter(
     currentSettings = migrateSettings(nextRaw);
     universalAdBlocker.syncGates(document, currentSettings);
     adapter.syncGates(document, currentSettings);
-    if (isFilteringPaused(currentSettings)) {
+    if (isSiteOff()) {
       adapter.reset(document);
       universalAdBlocker.reset(document);
       void reportToBackground(createEmptyCounts());

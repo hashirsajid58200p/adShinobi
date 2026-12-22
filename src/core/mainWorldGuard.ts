@@ -414,6 +414,9 @@ export function installMainWorldRedirectGuard(win: Window = window): void {
 
     snapshotAnchorHref(event);
     const anchor = target.closest('a[href]') as HTMLAnchorElement | null;
+    const interactiveEl = target.closest(
+      'button, input[type="button"], input[type="submit"], input[type="image"], [role="button"], [role="menuitem"], [role="link"]',
+    );
     const wasTransparentOverlay = isOverlayElement(target);
     const isMedia = isMediaControlTarget(target);
     const snappedHref = anchor && !isMedia ? originalHrefs.get(anchor) ?? anchor.href : null;
@@ -422,8 +425,11 @@ export function installMainWorldRedirectGuard(win: Window = window): void {
     lastClick = {
       timestamp: Date.now(),
       wasAnchorClick: Boolean(anchor && anchor.isConnected && !wasTransparentOverlay && !isMedia),
+      wasInteractiveControl: Boolean(
+        interactiveEl && interactiveEl.isConnected && !wasTransparentOverlay && !isMedia,
+      ),
       anchorHref: snappedHref,
-      targetTag: isMedia ? 'VIDEO' : target.tagName,
+      targetTag: isMedia ? 'VIDEO' : (interactiveEl?.tagName ?? target.tagName),
       wasTransparentOverlay,
     };
 
