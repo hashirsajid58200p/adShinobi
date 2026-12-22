@@ -36,7 +36,7 @@ test.beforeAll(async () => {
   if (!addr || typeof addr === 'string') throw new Error('Bind failed');
   fixtureBaseUrl = `http://127.0.0.1:${addr.port}`;
 
-  userDataDir = mkdtempSync(join(tmpdir(), 'webbroom-redirects-e2e-'));
+  userDataDir = mkdtempSync(join(tmpdir(), 'adshinobi-redirects-e2e-'));
   context = await chromium.launchPersistentContext(userDataDir, {
     headless: false,
     args: [

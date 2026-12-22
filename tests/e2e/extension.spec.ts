@@ -48,17 +48,18 @@ function attachErrorCollector(page: Page): string[] {
 }
 
 async function setAiSlopEnabled(enabled: boolean): Promise<void> {
-  const popup = await context.newPage();
-  await popup.goto(`chrome-extension://${extensionId}/popup.html`, {
+  const options = await context.newPage();
+  await options.goto(`chrome-extension://${extensionId}/options.html`, {
     waitUntil: 'domcontentloaded',
   });
-  const toggle = popup.getByTestId('toggle-ai-slop');
+  await options.getByTestId('tab-sensitivity').click();
+  const toggle = options.getByTestId('options-toggle-ai-slop');
   const current = await toggle.getAttribute('aria-checked');
   if ((current === 'true') !== enabled) {
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-checked', enabled ? 'true' : 'false');
   }
-  await popup.close();
+  await options.close();
 }
 
 test.beforeAll(async () => {
@@ -84,7 +85,7 @@ test.beforeAll(async () => {
   }
   fixtureBaseUrl = `http://127.0.0.1:${addr.port}`;
 
-  userDataDir = mkdtempSync(join(tmpdir(), 'webbroom-e2e-'));
+  userDataDir = mkdtempSync(join(tmpdir(), 'adshinobi-e2e-'));
   context = await chromium.launchPersistentContext(userDataDir, {
     headless: false,
     args: [
@@ -157,7 +158,7 @@ test('YouTube: hides Shorts/watched/Mixes/Playables by default; optional AI Slop
   await expect(page.locator('#card-clickbait')).toBeHidden();
 
   // Click "Show anyway" inside Shadow DOM collapse stub and verify hide reason is shown
-  const ytStub = page.locator('[data-webbroom-ui="stub"]').first();
+  const ytStub = page.locator('[data-adshinobi-ui="stub"]').first();
   await expect(ytStub.locator('.reason')).not.toBeEmpty();
   await expect(ytStub.locator('.score')).toHaveText(/\d+\/100/);
   const showAnywayBtn = ytStub.locator('button[data-action="show"]');
@@ -185,7 +186,7 @@ test('Google Search: hides AI Overview, Sponsored, Short videos, SEO spam farm; 
   await expect(page.locator('#spam-result')).toBeHidden();
   await expect(page.locator('#clean-result')).toBeVisible();
   await expect(
-    page.locator('#clean-result [data-webbroom-ui="block-site"]'),
+    page.locator('#clean-result [data-adshinobi-ui="block-site"]'),
   ).toBeVisible();
 
   expect(errors).toEqual([]);
@@ -205,7 +206,7 @@ test('Reddit & X: hide promoted/clutter always; optional AI Slop collapses slop 
   await expect(rdPage.locator('#sh-bot-comment')).toBeHidden();
   await expect(rdPage.locator('#sh-clean-post')).toBeVisible();
 
-  const firstStub = rdPage.locator('[data-webbroom-ui="stub"]').first();
+  const firstStub = rdPage.locator('[data-adshinobi-ui="stub"]').first();
   await expect(firstStub.locator('.reason')).toContainText(/AI|cliché|listicle|bait|reply/i);
   await expect(firstStub.locator('.score')).toHaveText(/\d+\/100/);
   const firstStubBtn = firstStub.locator('button[data-action="show"]');
@@ -305,10 +306,10 @@ test('Video Streaming Portal: universal AdBlocker & Anti-Redirect Shield work ou
   await expect(page.locator('[role="status"][aria-live="polite"]')).toBeVisible();
   expect(unexpectedPopupOpened).toBe(false);
 
-  // Stealth check: zero `webbroom` IDs or `data-webbroom-*` attributes in the page DOM
+  // Stealth check: zero extension brand IDs or `data-*` attributes leaked in normal page DOM
   const leakedFingerprints = await page.evaluate(() => {
     const html = document.documentElement.outerHTML;
-    return /webbroom/i.test(html);
+    return /webbroom|adshinobi/i.test(html);
   });
   expect(leakedFingerprints).toBe(false);
 
@@ -408,31 +409,50 @@ test('Anti-Adblock Bypasser: stealth bait immunity, fetch+XHR defusal, image+tex
   await page.close();
 });
 
-test('Context-first Popup UX & Options Slop Tester: active hero card, no static 6-grid, live pause/resume', async () => {
+test('AdShinobi Popup & Modular Options UX: simplified popup, keyboard tabs, zero WebBroom strings, live pause/resume', async () => {
   const ytPage = await context.newPage();
   const ytErrors = attachErrorCollector(ytPage);
   await ytPage.goto('https://www.youtube.com/', { waitUntil: 'domcontentloaded' });
   await expect(ytPage.locator('#shorts-shelf')).toBeHidden();
 
-  // 1. Options Platforms Icon Card Grid (17 clickable cards -> focused detail view -> back) + Slop Tester
+  // 1. Options: verify zero user-visible "WebBroom" text across all 6 modular tabs + arrow-key tab navigation
   const optionsPage = await context.newPage();
   const optErrors = attachErrorCollector(optionsPage);
   await optionsPage.goto(`chrome-extension://${extensionId}/options.html`, {
     waitUntil: 'domcontentloaded',
   });
 
+  await expect(optionsPage.locator('h1')).toHaveText('AdShinobi Settings');
+  for (const tabId of ['shield', 'sites', 'sensitivity', 'lists', 'tester', 'backup'] as const) {
+    await optionsPage.getByTestId(`tab-${tabId}`).click();
+    const visibleText = await optionsPage.locator('body').innerText();
+    expect(visibleText).not.toMatch(/webbroom/i);
+  }
+
+  // Keyboard ArrowDown moves between tabs cleanly
+  await optionsPage.getByTestId('tab-shield').focus();
+  await optionsPage.keyboard.press('ArrowDown');
+  await expect(optionsPage.getByTestId('tab-sites')).toHaveAttribute('aria-selected', 'true');
+
+  // Platforms grid -> detail -> back
   await expect(optionsPage.locator('[data-testid^="platform-card-"]')).toHaveCount(17);
   await optionsPage.getByTestId('platform-card-youtube').click();
   await expect(optionsPage.getByTestId('platform-detail-youtube')).toBeVisible();
   await optionsPage.getByTestId('platforms-back-btn').click();
   await expect(optionsPage.locator('[data-testid^="platform-card-"]')).toHaveCount(17);
 
+  // Slop Tester panel
   await optionsPage.getByTestId('tab-tester').click();
   await expect(optionsPage.getByTestId('slop-tester-verdict')).toHaveText('SLOP');
   await optionsPage.getByRole('button', { name: 'Human Technical' }).click();
   await expect(optionsPage.getByTestId('slop-tester-verdict')).toHaveText('CLEAN');
 
+  // AI Slop panel (off by default, sensitivity persists across reload)
   await optionsPage.getByTestId('tab-sensitivity').click();
+  await expect(optionsPage.getByTestId('options-toggle-ai-slop')).toHaveAttribute(
+    'aria-checked',
+    'false',
+  );
   await optionsPage.getByRole('radio', { name: /Strict/i }).click();
   await optionsPage.reload({ waitUntil: 'domcontentloaded' });
   await optionsPage.getByTestId('tab-sensitivity').click();
@@ -442,29 +462,47 @@ test('Context-first Popup UX & Options Slop Tester: active hero card, no static 
   );
   await optionsPage.getByRole('radio', { name: /Balanced/i }).click();
 
-  // 2. Popup UX verification: hero card visible, NO legacy 6-platform grid, Pause/Resume updates live YouTube tab
+  await expect(optionsPage.getByTestId('link-patreon')).toHaveAttribute(
+    'href',
+    'https://www.patreon.com/c/HashirSajid',
+  );
+  await expect(optionsPage.getByTestId('link-x')).toHaveAttribute('href', 'https://x.com/hs58200p');
+  await expect(optionsPage.getByTestId('link-discord')).toHaveAttribute(
+    'href',
+    'https://discord.com/users/1348037205976940547',
+  );
+  await expect(optionsPage.getByTestId('link-github')).toHaveAttribute(
+    'href',
+    'https://github.com/hashirsajid58200p',
+  );
+
+  // 2. Simplified Popup UX: main switch, blocked count, per-site switch, pause — no advanced options, zero WebBroom text
   const popupPage = await context.newPage();
   const popupErrors = attachErrorCollector(popupPage);
   await popupPage.goto(`chrome-extension://${extensionId}/popup.html`, {
     waitUntil: 'domcontentloaded',
   });
 
+  await expect(popupPage.locator('h1')).toHaveText('AdShinobi');
+  expect(await popupPage.locator('body').innerText()).not.toMatch(/webbroom/i);
+  await expect(popupPage.getByTestId('main-power-switch')).toHaveAttribute('aria-checked', 'true');
+  await expect(popupPage.getByTestId('session-count')).toBeVisible();
+  await expect(popupPage.getByTestId('weekly-count')).toBeVisible();
   await expect(popupPage.getByTestId('active-site-hero')).toBeVisible();
+  await expect(popupPage.getByTestId('active-site-power')).toBeVisible();
+  // Advanced controls must stay out of popup
+  await expect(popupPage.getByTestId('toggle-ai-slop')).toHaveCount(0);
+  await expect(popupPage.getByTestId('toggle-adblock')).toHaveCount(0);
   await expect(popupPage.locator('[data-testid^="site-pill-"]')).toHaveCount(0);
-  await expect(popupPage.getByTestId('toggle-ai-slop')).toHaveAttribute('aria-checked', 'false');
-  await expect(popupPage.getByTestId('link-patreon')).toHaveAttribute(
-    'href',
-    'https://www.patreon.com/c/HashirSajid',
-  );
-  await expect(popupPage.getByTestId('link-x')).toHaveAttribute('href', 'https://x.com/hs58200p');
-  await expect(popupPage.getByTestId('link-discord')).toHaveAttribute(
-    'href',
-    'https://discord.com/users/1348037205976940547',
-  );
-  await expect(popupPage.getByTestId('link-github')).toHaveAttribute(
-    'href',
-    'https://github.com/hashirsajid58200p',
-  );
+
+  // Keyboard toggle on main switch + Pause/Resume updates live YouTube tab
+  await popupPage.getByTestId('main-power-switch').focus();
+  await popupPage.keyboard.press('Space');
+  await expect(popupPage.getByTestId('main-power-switch')).toHaveAttribute('aria-checked', 'false');
+  await expect(ytPage.locator('#shorts-shelf')).toBeVisible();
+  await popupPage.keyboard.press('Space');
+  await expect(popupPage.getByTestId('main-power-switch')).toHaveAttribute('aria-checked', 'true');
+  await expect(ytPage.locator('#shorts-shelf')).toBeHidden();
 
   await popupPage.getByTestId('pause-15m-btn').click();
   await expect(popupPage.getByTestId('resume-btn')).toBeVisible();
@@ -481,6 +519,83 @@ test('Context-first Popup UX & Options Slop Tester: active hero card, no static 
   await popupPage.close();
   await optionsPage.close();
   await ytPage.close();
+});
+
+test('Upgrade migration from WebBroom v1.0.1 preserves saved settings and stats under AdShinobi keys', async () => {
+  const [sw] = context.serviceWorkers();
+  expect(sw).toBeTruthy();
+
+  // Seed legacy v1.0.1 storage keys and remove new keys to simulate a real extension upgrade
+  const prevSnapshot = await sw!.evaluate(async () => {
+    const ext = (globalThis as unknown as { chrome: typeof browser }).chrome;
+    const prev = await ext.storage.local.get(['adshinobi_settings', 'adshinobi_stats']);
+    await ext.storage.local.remove(['adshinobi_settings', 'adshinobi_stats']);
+    await ext.storage.local.set({
+      webbroom_settings: {
+        schemaVersion: 4,
+        globalEnabled: true,
+        stripTrackingParams: true,
+        aiSlop: { enabled: false, mode: 'collapse', sensitivity: 'light' },
+        adBlock: { enabled: true, allowlistedSites: ['legacy-bank.example'] },
+        antiRedirect: { enabled: true, trustedSites: ['legacy-sso.example'] },
+        sites: {
+          youtube: { enabled: true, blockedChannels: ['LegacyBlockedChannel'] },
+        },
+      },
+      webbroom_stats: {
+        totals: { ads: 77, redirects: 11, shorts: 5, watched: 0, aiOverview: 0, aiSlop: 0, domains: 0 },
+        daily: {},
+      },
+    });
+    return prev;
+  });
+
+  // Opening Options triggers transparent storage migration
+  const optionsPage = await context.newPage();
+  await optionsPage.goto(`chrome-extension://${extensionId}/options.html`, {
+    waitUntil: 'domcontentloaded',
+  });
+  await expect(optionsPage.locator('body')).toContainText('legacy-bank.example');
+  await expect(optionsPage.locator('body')).toContainText('legacy-sso.example');
+  await optionsPage.close();
+
+  // Verify storage migrated cleanly to adshinobi_* keys and removed legacy webbroom_* keys
+  const migratedState = await sw!.evaluate(async (snapshot) => {
+    const ext = (globalThis as unknown as { chrome: typeof browser }).chrome;
+    const raw = await ext.storage.local.get([
+      'adshinobi_settings',
+      'adshinobi_stats',
+      'webbroom_settings',
+      'webbroom_stats',
+    ]);
+    const settings = raw.adshinobi_settings as {
+      stripTrackingParams?: boolean;
+      adBlock?: { allowlistedSites?: string[] };
+      antiRedirect?: { trustedSites?: string[] };
+      sites?: { youtube?: { blockedChannels?: string[] } };
+    };
+    const stats = raw.adshinobi_stats as { totals?: { ads?: number; redirects?: number } };
+    await ext.storage.local.set(snapshot as Record<string, unknown>);
+    return {
+      stripTrackingParams: settings?.stripTrackingParams,
+      allowlistedSites: settings?.adBlock?.allowlistedSites,
+      trustedSites: settings?.antiRedirect?.trustedSites,
+      blockedChannels: settings?.sites?.youtube?.blockedChannels,
+      adsTotal: stats?.totals?.ads,
+      redirectsTotal: stats?.totals?.redirects,
+      legacySettingsRemoved: raw.webbroom_settings === undefined,
+      legacyStatsRemoved: raw.webbroom_stats === undefined,
+    };
+  }, prevSnapshot);
+
+  expect(migratedState.stripTrackingParams).toBe(true);
+  expect(migratedState.allowlistedSites).toEqual(['legacy-bank.example']);
+  expect(migratedState.trustedSites).toEqual(['legacy-sso.example']);
+  expect(migratedState.blockedChannels).toEqual(['LegacyBlockedChannel']);
+  expect(migratedState.adsTotal).toBe(77);
+  expect(migratedState.redirectsTotal).toBe(11);
+  expect(migratedState.legacySettingsRemoved).toBe(true);
+  expect(migratedState.legacyStatsRemoved).toBe(true);
 });
 
 test('Hotfix 1.0.1 regressions: child tabs stay open, toast/guards resist tampering, OAuth/checkout work, alarms & URL cleanup behave safely', async () => {
@@ -574,14 +689,14 @@ test('Hotfix 1.0.1 regressions: child tabs stay open, toast/guards resist tamper
   // 1.5 URL cleanup preserves si, pp, feature on non-YouTube sites and respects allowlist ("Off for this site")
   await sw!.evaluate(async () => {
     const ext = (globalThis as unknown as { chrome: typeof browser }).chrome;
-    const data = await ext.storage.local.get('webbroom_settings');
-    const settings = data.webbroom_settings as
+    const data = await ext.storage.local.get('adshinobi_settings');
+    const settings = data.adshinobi_settings as
       | { stripTrackingParams: boolean; adBlock: { allowlistedSites: string[] }; pause: { pausedUntil: number | null } }
       | undefined;
     if (settings) {
       settings.stripTrackingParams = true;
       settings.adBlock.allowlistedSites = [];
-      await ext.storage.local.set({ webbroom_settings: settings });
+      await ext.storage.local.set({ adshinobi_settings: settings });
     }
   });
   await page.goto(
@@ -594,13 +709,13 @@ test('Hotfix 1.0.1 regressions: child tabs stay open, toast/guards resist tamper
   // Allowlist host -> even utm_source must stay untouched
   await sw!.evaluate(async () => {
     const ext = (globalThis as unknown as { chrome: typeof browser }).chrome;
-    const data = await ext.storage.local.get('webbroom_settings');
-    const settings = data.webbroom_settings as
+    const data = await ext.storage.local.get('adshinobi_settings');
+    const settings = data.adshinobi_settings as
       | { adBlock: { allowlistedSites: string[] } }
       | undefined;
     if (settings) {
       settings.adBlock.allowlistedSites = ['app-regression.example'];
-      await ext.storage.local.set({ webbroom_settings: settings });
+      await ext.storage.local.set({ adshinobi_settings: settings });
     }
   });
   await page.goto(
@@ -615,34 +730,34 @@ test('Hotfix 1.0.1 regressions: child tabs stay open, toast/guards resist tamper
   // 1.5 Timed pause schedules chrome.alarms alarm
   await sw!.evaluate(async () => {
     const ext = (globalThis as unknown as { chrome: typeof browser }).chrome;
-    const data = await ext.storage.local.get('webbroom_settings');
-    const settings = data.webbroom_settings as
+    const data = await ext.storage.local.get('adshinobi_settings');
+    const settings = data.adshinobi_settings as
       | { stripTrackingParams: boolean; adBlock: { allowlistedSites: string[] }; pause: { pausedUntil: number | null } }
       | undefined;
     if (settings) {
       settings.stripTrackingParams = false;
       settings.adBlock.allowlistedSites = [];
       settings.pause.pausedUntil = Date.now() + 15 * 60_000;
-      await ext.storage.local.set({ webbroom_settings: settings });
+      await ext.storage.local.set({ adshinobi_settings: settings });
     }
   });
   await page.waitForTimeout(200);
   const pauseAlarm = await sw!.evaluate(async () => {
     const ext = (globalThis as unknown as { chrome: typeof browser }).chrome;
-    return (await ext.alarms.get('webbroom_pause_resume')) ?? null;
+    return (await ext.alarms.get('adshinobi_pause_resume')) ?? null;
   });
   expect(pauseAlarm).not.toBeNull();
 
   // Resume cleanly
   await sw!.evaluate(async () => {
     const ext = (globalThis as unknown as { chrome: typeof browser }).chrome;
-    const data = await ext.storage.local.get('webbroom_settings');
-    const settings = data.webbroom_settings as
+    const data = await ext.storage.local.get('adshinobi_settings');
+    const settings = data.adshinobi_settings as
       | { pause: { pausedUntil: number | null } }
       | undefined;
     if (settings) {
       settings.pause.pausedUntil = null;
-      await ext.storage.local.set({ webbroom_settings: settings });
+      await ext.storage.local.set({ adshinobi_settings: settings });
     }
   });
 

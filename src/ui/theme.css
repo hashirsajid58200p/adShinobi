@@ -8,8 +8,8 @@
   --border-hairline: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.14);
   --text-primary: #F4F4F5;
-  --text-secondary: #A1A1AA;
-  --text-muted: #71717A;
+  --text-secondary: #C4C4CC;
+  --text-muted: #9CA3AF;
   --accent: #22C55E;
   --accent-strong: #16A34A;
   --accent-soft: rgba(34, 197, 94, 0.12);
@@ -35,8 +35,8 @@
     --border-hairline: rgba(9, 9, 11, 0.08);
     --border-strong: rgba(9, 9, 11, 0.16);
     --text-primary: #09090B;
-    --text-secondary: #52525B;
-    --text-muted: #71717A;
+    --text-secondary: #3F3F46;
+    --text-muted: #52525B;
     --accent: #16A34A;
     --accent-strong: #15803D;
     --accent-soft: rgba(22, 163, 74, 0.1);
@@ -88,6 +88,31 @@ select {
 :where(button, a, input, textarea, select):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 1000;
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  background: var(--text-primary);
+  color: var(--bg-canvas);
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .cf-btn {
@@ -186,8 +211,8 @@ select {
 .cf-switch {
   position: relative;
   flex: 0 0 auto;
-  width: 34px;
-  height: 18px;
+  width: 40px;
+  height: 24px;
   padding: 0;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
@@ -203,10 +228,10 @@ select {
 
 .cf-switch-thumb {
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 12px;
-  height: 12px;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   background: #FFFFFF;
   transition: transform 140ms ease;
@@ -332,4 +357,20 @@ select {
   background: var(--danger-soft);
   border-color: rgba(239, 68, 68, 0.3);
   color: var(--danger);
+}
+
+@media (forced-colors: active) {
+  .cf-switch,
+  .cf-btn,
+  .cf-card,
+  .cf-badge {
+    border: 1px solid CanvasText;
+  }
+  .cf-switch[aria-checked="true"] {
+    background: Highlight;
+    border-color: Highlight;
+  }
+  .cf-switch-thumb {
+    background: CanvasText;
+  }
 }

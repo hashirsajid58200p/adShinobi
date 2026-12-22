@@ -10,18 +10,17 @@ import {
   isHostAllowlisted,
   saveSettings,
   setHostProtectionEnabled,
+  sumCounts,
 } from '@/core/storage';
 import type {
+  AdShinobiSettings,
   SessionTabStatus,
   SiteId,
   StatsRecord,
-  AdShinobiSettings,
 } from '@/core/types';
 import { detectSiteFromUrl, extractCleanHostname } from '@/core/urlCleaner';
 import { BrandMark } from '@/ui/components/BrandMark';
 import {
-  DiscordIcon,
-  GitHubIcon,
   GlobeIcon,
   PauseIcon,
   PlatformIcon,
@@ -29,15 +28,7 @@ import {
   PowerIcon,
   SettingsIcon,
   ShieldIcon,
-  XIcon,
 } from '@/ui/components/Icons';
-
-const SUPPORT_LINKS = {
-  patreon: 'https://www.patreon.com/c/HashirSajid',
-  x: 'https://x.com/hs58200p',
-  discord: 'https://discord.com/users/1348037205976940547',
-  github: 'https://github.com/hashirsajid58200p',
-} as const;
 import { ToggleSwitch } from '@/ui/components/ToggleSwitch';
 
 function isSafeFaviconUrl(url: string | undefined): boolean {
@@ -122,7 +113,12 @@ export function App() {
     await saveSettings(next);
   }, []);
 
+  const isTimedOrManualPause =
+    settings.pause.pausedIndefinitely ||
+    (settings.pause.pausedUntil !== null && settings.pause.pausedUntil > now);
   const paused = isFilteringPaused(settings, now);
+  const isMainOn = settings.globalEnabled && !isTimedOrManualPause;
+
   const remainingMinutes =
     settings.pause.pausedUntil && settings.pause.pausedUntil > now
       ? Math.max(1, Math.ceil((settings.pause.pausedUntil - now) / 60_000))
@@ -132,13 +128,30 @@ export function App() {
     ? isHostAllowlisted(activeHost, settings.adBlock.allowlistedSites)
     : false;
 
+  const hasWebPage = Boolean(activeSite || activeHost);
   const isCurrentSiteEnabled = activeSite
-    ? !paused && settings.sites[activeSite].enabled && !isHostAllowed
+    ? isMainOn && settings.sites[activeSite].enabled && !isHostAllowed
     : activeHost
-      ? !paused && settings.adBlock.enabled && !isHostAllowed
-      : !paused && settings.globalEnabled;
+      ? isMainOn && settings.adBlock.enabled && !isHostAllowed
+      : isMainOn;
 
-  const adsAndPopupsOn = settings.adBlock.enabled || settings.antiRedirect.enabled;
+  const handleMainPower = (enable: boolean) => {
+    setNow(Date.now());
+    void persist({
+      ...settings,
+      globalEnabled: enable,
+      pause: {
+        pausedUntil: null,
+        pausedIndefinitely: false,
+      },
+      ...(enable
+        ? {
+            adBlock: { ...settings.adBlock, enabled: true },
+            antiRedirect: { ...settings.antiRedirect, enabled: true },
+          }
+        : {}),
+    });
+  };
 
   const handlePause15m = () => {
     const ts = Date.now();
@@ -209,28 +222,7 @@ export function App() {
 
     if (activeHost) {
       void persist(setHostProtectionEnabled(baseSettings, activeHost, enable));
-      return;
     }
-
-    void persist({
-      ...baseSettings,
-      globalEnabled: enable,
-      pause: { pausedUntil: null, pausedIndefinitely: false },
-    });
-  };
-
-  const handleAdsPopupsToggle = (enabled: boolean) => {
-    void persist({
-      ...settings,
-      adBlock: {
-        ...settings.adBlock,
-        enabled,
-      },
-      antiRedirect: {
-        ...settings.antiRedirect,
-        enabled,
-      },
-    });
   };
 
   const openOptions = () => {
@@ -239,7 +231,7 @@ export function App() {
     }
   };
 
-  const weekly = getLast7DaysCounts(stats);
+  const weeklyTotal = sumCounts(getLast7DaysCounts(stats));
   const tabBlockedCount = sessionStatus?.total ?? 0;
   const displaySiteName = resolveDisplaySiteName({
     site: activeSite,
@@ -251,22 +243,20 @@ export function App() {
     Boolean(activeHost) && activeHost.toLowerCase() !== displaySiteName.toLowerCase();
   const showSiteFavicon = !activeSite && Boolean(activeFavicon) && !faviconFailed;
 
-  const statusText = paused
+  const mainStatusLabel = isTimedOrManualPause
     ? remainingMinutes
       ? `Paused for ${remainingMinutes}m`
       : 'Paused'
-    : isCurrentSiteEnabled
-      ? tabBlockedCount > 0
-        ? `${tabBlockedCount} blocked on this page`
-        : 'Protection is on'
-      : 'Off on this site';
+    : settings.globalEnabled
+      ? 'Protection On'
+      : 'Protection Off';
 
   return (
     <div className="popup-shell">
       <header className="popup-header">
         <div className="popup-brand">
           <BrandMark size={22} />
-          <h1>WebBroom</h1>
+          <h1>AdShinobi</h1>
         </div>
         <div className="popup-header-actions">
           {paused ? (
@@ -294,6 +284,7 @@ export function App() {
             type="button"
             className="cf-btn cf-btn-ghost cf-btn-icon"
             aria-label="Open settings"
+            data-testid="open-settings-btn"
             onClick={openOptions}
           >
             <SettingsIcon size={15} />
@@ -301,24 +292,24 @@ export function App() {
         </div>
       </header>
 
-      {paused ? (
+      {isTimedOrManualPause ? (
         <div className="pause-notice" role="status">
           <span className="pause-notice-left">
             <img
-              src="/icons/mascot-sleeping.png"
+              src="/icons/mascot-paused.png"
               alt=""
-              width={32}
-              height={32}
+              width={28}
+              height={28}
               className="pause-mascot"
             />
-            <span>{remainingMinutes ? `Paused for ${remainingMinutes}m` : 'Paused'}</span>
+            <span>{remainingMinutes ? `Paused for ${remainingMinutes}m` : 'Protection paused'}</span>
           </span>
         </div>
       ) : null}
 
       {!hasAllSitesPerm ? (
         <div className="perm-notice" role="alert">
-          <span>Allow access to block ads on websites</span>
+          <span>Allow site access to block ads and popups</span>
           <button
             type="button"
             className="cf-btn cf-btn-primary"
@@ -329,548 +320,113 @@ export function App() {
         </div>
       ) : null}
 
-      {/* Centered Hero Card — Aligned Site Heading + Tactile Circular Power Button */}
-      <section
-        className="active-site-card"
-        data-active={isCurrentSiteEnabled ? 'true' : 'false'}
-        data-testid="active-site-hero"
-        aria-label="Current site"
-      >
-        <div className="active-site-head">
-          <div className="active-site-heading">
-            <span className="active-site-icon">
+      <main className="popup-main">
+        {/* Main On/Off Switch + Blocked Count */}
+        <section
+          className="main-power-card"
+          data-active={isMainOn ? 'true' : 'false'}
+          aria-label="Global protection"
+        >
+          <button
+            type="button"
+            role="switch"
+            aria-checked={isMainOn}
+            aria-label="Toggle AdShinobi protection"
+            data-testid="main-power-switch"
+            data-active={isMainOn ? 'true' : 'false'}
+            className="power-btn"
+            onClick={() => handleMainPower(!isMainOn)}
+          >
+            <PowerIcon size={28} />
+          </button>
+
+          <div className="main-power-status">
+            <span
+              className={`status-pill ${isMainOn ? 'status-on' : isTimedOrManualPause ? 'status-paused' : 'status-off'}`}
+              data-testid="main-status-label"
+            >
+              {mainStatusLabel}
+            </span>
+          </div>
+
+          <div className="counts-grid" aria-label="Blocked counts">
+            <div className="count-cell">
+              <span className="count-value" data-testid="session-count">
+                {tabBlockedCount}
+              </span>
+              <span className="count-label">Blocked on this page</span>
+            </div>
+            <div className="count-cell">
+              <span className="count-value" data-testid="weekly-count">
+                {weeklyTotal}
+              </span>
+              <span className="count-label">Blocked in 7 days</span>
+            </div>
+          </div>
+        </section>
+
+        {/* Per-Site Switch */}
+        <section
+          className="site-card"
+          data-active={isCurrentSiteEnabled ? 'true' : 'false'}
+          data-testid="active-site-hero"
+          aria-label="Current site protection"
+        >
+          <div className="site-card-meta">
+            <span className="site-card-icon">
               {activeSite ? (
-                <PlatformIcon site={activeSite} size={17} />
+                <PlatformIcon site={activeSite} size={18} />
               ) : showSiteFavicon ? (
                 <img
                   src={activeFavicon}
                   alt=""
-                  width={17}
-                  height={17}
-                  className="active-site-favicon"
+                  width={18}
+                  height={18}
+                  className="site-card-favicon"
                   onError={() => setFaviconFailed(true)}
                 />
               ) : activeHost ? (
-                <GlobeIcon size={17} />
+                <GlobeIcon size={18} />
               ) : (
-                <ShieldIcon size={17} />
+                <ShieldIcon size={18} />
               )}
             </span>
-            <h2 className="active-site-name" data-testid="active-site-name">
-              {displaySiteName}
-            </h2>
+            <div className="site-card-copy">
+              <h2 className="site-card-name" data-testid="active-site-name">
+                {displaySiteName}
+              </h2>
+              {showHostSubtitle ? (
+                <span className="site-card-host">{activeHost}</span>
+              ) : null}
+            </div>
           </div>
-          {showHostSubtitle ? (
-            <span className="active-site-host">{activeHost}</span>
-          ) : null}
-        </div>
 
-        <button
-          type="button"
-          role="switch"
-          aria-checked={isCurrentSiteEnabled}
-          aria-label={`Toggle WebBroom on ${displaySiteName}`}
-          disabled={paused}
-          data-testid="active-site-power"
-          data-active={isCurrentSiteEnabled ? 'true' : 'false'}
-          className="power-btn"
-          onClick={() => handleCurrentSitePower(!isCurrentSiteEnabled)}
-        >
-          <PowerIcon size={28} />
-        </button>
-
-        <span className="active-site-status" data-testid="session-count">
-          {!paused && !isCurrentSiteEnabled ? (
-            <img
-              src="/icons/mascot-sleeping.png"
-              alt=""
-              width={22}
-              height={22}
-              className="status-mascot"
-            />
-          ) : null}
-          <span>{statusText}</span>
-        </span>
-      </section>
-
-      {/* Single Clean Controls Card */}
-      <main className="controls-card" aria-label="Controls">
-        <ToggleSwitch
-          label="Block ads & popups"
-          checked={adsAndPopupsOn}
-          disabled={paused || isHostAllowed}
-          testId="toggle-adblock"
-          onChange={handleAdsPopupsToggle}
-        />
-
-        {activeSite === 'youtube' ? (
-          <>
-            <ToggleSwitch
-              label="Hide Shorts"
-              checked={settings.sites.youtube.hideShorts}
-              disabled={!isCurrentSiteEnabled}
-              testId="toggle-yt-shorts"
-              onChange={(v) =>
-                void persist({
-                  ...settings,
-                  sites: {
-                    ...settings.sites,
-                    youtube: {
-                      ...settings.sites.youtube,
-                      hideShorts: v,
-                      redirectShorts: v,
-                    },
-                  },
-                })
-              }
-            />
-            <ToggleSwitch
-              label="Hide watched videos"
-              checked={settings.sites.youtube.hideWatchedHome}
-              disabled={!isCurrentSiteEnabled}
-              onChange={(v) =>
-                void persist({
-                  ...settings,
-                  sites: {
-                    ...settings.sites,
-                    youtube: {
-                      ...settings.sites.youtube,
-                      hideWatchedHome: v,
-                      hideWatchedSearch: v,
-                    },
-                  },
-                })
-              }
-            />
-          </>
-        ) : null}
-
-        {activeSite === 'google' ? (
-          <>
-            <ToggleSwitch
-              label="Hide AI Overview"
-              checked={settings.sites.google.hideAiOverview}
-              disabled={!isCurrentSiteEnabled}
-              testId="toggle-google-aio"
-              onChange={(v) =>
-                void persist({
-                  ...settings,
-                  sites: {
-                    ...settings.sites,
-                    google: { ...settings.sites.google, hideAiOverview: v },
-                  },
-                })
-              }
-            />
-            <ToggleSwitch
-              label="Hide Sponsored"
-              checked={settings.sites.google.hideSponsored}
-              disabled={!isCurrentSiteEnabled}
-              onChange={(v) =>
-                void persist({
-                  ...settings,
-                  sites: {
-                    ...settings.sites,
-                    google: { ...settings.sites.google, hideSponsored: v },
-                  },
-                })
-              }
-            />
-          </>
-        ) : null}
-
-        {activeSite === 'instagram' ? (
-          <>
-            <ToggleSwitch
-              label="Hide Reels"
-              checked={settings.sites.instagram.hideReels}
-              disabled={!isCurrentSiteEnabled}
-              onChange={(v) =>
-                void persist({
-                  ...settings,
-                  sites: {
-                    ...settings.sites,
-                    instagram: {
-                      ...settings.sites.instagram,
-                      hideReels: v,
-                      redirectReels: v,
-                    },
-                  },
-                })
-              }
-            />
-            <ToggleSwitch
-              label="Hide Suggested"
-              checked={settings.sites.instagram.hideSuggested}
-              disabled={!isCurrentSiteEnabled}
-              onChange={(v) =>
-                void persist({
-                  ...settings,
-                  sites: {
-                    ...settings.sites,
-                    instagram: { ...settings.sites.instagram, hideSuggested: v },
-                  },
-                })
-              }
-            />
-          </>
-        ) : null}
-
-        {activeSite === 'facebook' ? (
-          <>
-            <ToggleSwitch
-              label="Hide Reels"
-              checked={settings.sites.facebook.hideReels}
-              disabled={!isCurrentSiteEnabled}
-              onChange={(v) =>
-                void persist({
-                  ...settings,
-                  sites: {
-                    ...settings.sites,
-                    facebook: { ...settings.sites.facebook, hideReels: v },
-                  },
-                })
-              }
-            />
-            <ToggleSwitch
-              label="Hide Stories"
-              checked={settings.sites.facebook.hideStories}
-              disabled={!isCurrentSiteEnabled}
-              onChange={(v) =>
-                void persist({
-                  ...settings,
-                  sites: {
-                    ...settings.sites,
-                    facebook: { ...settings.sites.facebook, hideStories: v },
-                  },
-                })
-              }
-            />
-          </>
-        ) : null}
-
-        {activeSite === 'reddit' ? (
           <ToggleSwitch
-            label="Hide Promoted"
-            checked={settings.sites.reddit.hidePromoted}
-            disabled={!isCurrentSiteEnabled}
-            onChange={(v) =>
-              void persist({
-                ...settings,
-                sites: {
-                  ...settings.sites,
-                  reddit: { ...settings.sites.reddit, hidePromoted: v },
-                },
-              })
+            label={
+              !hasWebPage
+                ? 'Open a website to manage per-site rules'
+                : isCurrentSiteEnabled
+                  ? 'Protection enabled on this site'
+                  : 'Off on this site'
             }
+            checked={isCurrentSiteEnabled}
+            disabled={!hasWebPage || !isMainOn}
+            testId="active-site-power"
+            onChange={handleCurrentSitePower}
           />
-        ) : null}
-
-        {activeSite === 'x' ? (
-          <ToggleSwitch
-            label="Hide sidebar clutter"
-            checked={settings.sites.x.hideWhoToFollow && settings.sites.x.hideWhatsHappening}
-            disabled={!isCurrentSiteEnabled}
-            onChange={(v) =>
-              void persist({
-                ...settings,
-                sites: {
-                  ...settings.sites,
-                  x: {
-                    ...settings.sites.x,
-                    hideWhoToFollow: v,
-                    hideWhatsHappening: v,
-                  },
-                },
-              })
-            }
-          />
-        ) : null}
-
-        {activeSite === 'linkedin' ? (
-          <ToggleSwitch
-            label="Hide Suggested & News"
-            checked={settings.sites.linkedin.hideSuggested && settings.sites.linkedin.hideSidebarClutter}
-            disabled={!isCurrentSiteEnabled}
-            onChange={(v) =>
-              void persist({
-                ...settings,
-                sites: {
-                  ...settings.sites,
-                  linkedin: {
-                    ...settings.sites.linkedin,
-                    hideSuggested: v,
-                    hideSidebarClutter: v,
-                  },
-                },
-              })
-            }
-          />
-        ) : null}
-
-        {activeSite === 'tiktok' ? (
-          <ToggleSwitch
-            label="Hide LIVE cards"
-            checked={settings.sites.tiktok.hideLiveCards}
-            disabled={!isCurrentSiteEnabled}
-            onChange={(v) =>
-              void persist({
-                ...settings,
-                sites: {
-                  ...settings.sites,
-                  tiktok: { ...settings.sites.tiktok, hideLiveCards: v },
-                },
-              })
-            }
-          />
-        ) : null}
-
-        {activeSite === 'threads' ? (
-          <ToggleSwitch
-            label="Hide Suggested"
-            checked={settings.sites.threads.hideSuggested}
-            disabled={!isCurrentSiteEnabled}
-            onChange={(v) =>
-              void persist({
-                ...settings,
-                sites: {
-                  ...settings.sites,
-                  threads: { ...settings.sites.threads, hideSuggested: v },
-                },
-              })
-            }
-          />
-        ) : null}
-
-        {activeSite === 'twitch' ? (
-          <ToggleSwitch
-            label="Hide recommended sidebar"
-            checked={settings.sites.twitch.hideSidebarClutter}
-            disabled={!isCurrentSiteEnabled}
-            onChange={(v) =>
-              void persist({
-                ...settings,
-                sites: {
-                  ...settings.sites,
-                  twitch: { ...settings.sites.twitch, hideSidebarClutter: v },
-                },
-              })
-            }
-          />
-        ) : null}
-
-        {activeSite === 'pinterest' ? (
-          <ToggleSwitch
-            label="Hide shopping pins"
-            checked={settings.sites.pinterest.hideShoppingClutter}
-            disabled={!isCurrentSiteEnabled}
-            onChange={(v) =>
-              void persist({
-                ...settings,
-                sites: {
-                  ...settings.sites,
-                  pinterest: { ...settings.sites.pinterest, hideShoppingClutter: v },
-                },
-              })
-            }
-          />
-        ) : null}
-
-        {activeSite === 'bluesky' ? (
-          <ToggleSwitch
-            label="Hide Suggested & Trending"
-            checked={settings.sites.bluesky.hideSuggested}
-            disabled={!isCurrentSiteEnabled}
-            onChange={(v) =>
-              void persist({
-                ...settings,
-                sites: {
-                  ...settings.sites,
-                  bluesky: { ...settings.sites.bluesky, hideSuggested: v },
-                },
-              })
-            }
-          />
-        ) : null}
-
-        {activeSite === 'quora' ? (
-          <ToggleSwitch
-            label="Hide Sponsored & Login nags"
-            checked={settings.sites.quora.hideSponsored && settings.sites.quora.hideLoginNags}
-            disabled={!isCurrentSiteEnabled}
-            onChange={(v) =>
-              void persist({
-                ...settings,
-                sites: {
-                  ...settings.sites,
-                  quora: { ...settings.sites.quora, hideSponsored: v, hideLoginNags: v },
-                },
-              })
-            }
-          />
-        ) : null}
-
-        {activeSite === 'bing' ? (
-          <ToggleSwitch
-            label="Hide Copilot AI & Ads"
-            checked={settings.sites.bing.hideCopilotAi && settings.sites.bing.hideSponsored}
-            disabled={!isCurrentSiteEnabled}
-            onChange={(v) =>
-              void persist({
-                ...settings,
-                sites: {
-                  ...settings.sites,
-                  bing: { ...settings.sites.bing, hideCopilotAi: v, hideSponsored: v },
-                },
-              })
-            }
-          />
-        ) : null}
-
-        {activeSite === 'duckduckgo' ? (
-          <ToggleSwitch
-            label="Hide AI Assist & Ads"
-            checked={settings.sites.duckduckgo.hideAiAssist && settings.sites.duckduckgo.hideSponsored}
-            disabled={!isCurrentSiteEnabled}
-            onChange={(v) =>
-              void persist({
-                ...settings,
-                sites: {
-                  ...settings.sites,
-                  duckduckgo: {
-                    ...settings.sites.duckduckgo,
-                    hideAiAssist: v,
-                    hideSponsored: v,
-                  },
-                },
-              })
-            }
-          />
-        ) : null}
-
-        {activeSite === 'medium' ? (
-          <ToggleSwitch
-            label="Hide membership nags"
-            checked={settings.sites.medium.hideMembershipNags}
-            disabled={!isCurrentSiteEnabled}
-            onChange={(v) =>
-              void persist({
-                ...settings,
-                sites: {
-                  ...settings.sites,
-                  medium: { ...settings.sites.medium, hideMembershipNags: v },
-                },
-              })
-            }
-          />
-        ) : null}
-
-        {activeSite === 'tumblr' ? (
-          <ToggleSwitch
-            label="Hide Sponsored & Blaze"
-            checked={settings.sites.tumblr.hideSponsored}
-            disabled={!isCurrentSiteEnabled}
-            onChange={(v) =>
-              void persist({
-                ...settings,
-                sites: {
-                  ...settings.sites,
-                  tumblr: { ...settings.sites.tumblr, hideSponsored: v },
-                },
-              })
-            }
-          />
-        ) : null}
-
-        <ToggleSwitch
-          label="Filter AI slop"
-          checked={settings.aiSlop.enabled}
-          disabled={paused}
-          testId="toggle-ai-slop"
-          onChange={(enabled) =>
-            void persist({
-              ...settings,
-              aiSlop: { ...settings.aiSlop, enabled },
-            })
-          }
-        />
+        </section>
       </main>
 
-      <section aria-label="Last 7 days">
-        <div className="stats-bar">
-          <div className="stats-cell">
-            <span className="stats-cell-value">{weekly.ads + weekly.redirects}</span>
-            <span className="stats-cell-label">Ads &amp; Popups</span>
-          </div>
-          <div className="stats-cell">
-            <span className="stats-cell-value">
-              {weekly.shorts + weekly.watched + weekly.domains}
-            </span>
-            <span className="stats-cell-label">Feed Cleaned</span>
-          </div>
-          <div className="stats-cell">
-            <span className="stats-cell-value">{weekly.aiSlop + weekly.aiOverview}</span>
-            <span className="stats-cell-label">AI Slop</span>
-          </div>
-        </div>
-      </section>
-
-      <footer className="popup-support-footer" aria-label="Support and social links">
-        <a
-          href={SUPPORT_LINKS.patreon}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="tip-banner-link"
-          aria-label="Tip me — Support on Patreon"
-          data-testid="link-patreon"
+      <footer className="popup-footer">
+        <button
+          type="button"
+          className="cf-btn cf-btn-ghost popup-settings-btn"
+          data-testid="popup-settings-link"
+          onClick={openOptions}
         >
-          <img
-            src="/icons/tip-patreon-banner.png"
-            alt="Tip me — Support on Patreon"
-            width={624}
-            height={130}
-            className="tip-banner-img"
-          />
-        </a>
-
-        <div className="follow-row">
-          <span className="follow-label">Follow for more</span>
-          <div className="follow-links">
-            <a
-              href={SUPPORT_LINKS.x}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="social-icon-link social-x"
-              aria-label="Follow on X"
-              title="X (@hs58200p)"
-              data-testid="link-x"
-            >
-              <XIcon size={13} />
-            </a>
-            <a
-              href={SUPPORT_LINKS.discord}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="social-icon-link social-discord"
-              aria-label="Connect on Discord"
-              title="Discord"
-              data-testid="link-discord"
-            >
-              <DiscordIcon size={14} />
-            </a>
-            <a
-              href={SUPPORT_LINKS.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="social-icon-link social-github"
-              aria-label="Follow on GitHub"
-              title="GitHub"
-              data-testid="link-github"
-            >
-              <GitHubIcon size={14} />
-            </a>
-          </div>
-        </div>
+          <SettingsIcon size={14} />
+          <span>Settings, platforms &amp; AI Slop</span>
+        </button>
       </footer>
     </div>
   );
