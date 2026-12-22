@@ -341,6 +341,7 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
   const preAdMutedState = new WeakMap<HTMLVideoElement, boolean>();
   const boundPrerollVideos = new WeakSet<HTMLVideoElement>();
   const activePrerollVideos = new Set<HTMLVideoElement>();
+  const cleanElementSignatures = new WeakMap<HTMLElement, string>();
   let blankedSubframeRoot = false;
   let unlockedBodyScroll = false;
 
@@ -574,21 +575,32 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
             continue;
           }
           if (el.dataset.webbroomHidden !== undefined && !isOwnedHidden(el)) continue;
-          if (isEmptyOrOffscreenBait(el, win)) continue;
+          const sig = `${typeof el.className === 'string' ? el.className : ''}|${el.getAttribute('style') ?? ''}|${el.childElementCount}`;
+          if (cleanElementSignatures.get(el) === sig) continue;
+          if (isEmptyOrOffscreenBait(el, win)) {
+            cleanElementSignatures.set(el, sig);
+            continue;
+          }
           if (el.tagName === 'HEADER' || el.tagName === 'NAV' || el.closest('header, nav')) {
+            cleanElementSignatures.set(el, sig);
             continue;
           }
           if (el.querySelector('main, form, input[type="search"], input[type="password"]')) {
-            continue;
-          }
-          if (isRealVideoPlayerContainer(el, el.getBoundingClientRect())) {
+            cleanElementSignatures.set(el, sig);
             continue;
           }
 
           const style = win.getComputedStyle(el);
           const isFloating =
             style.position === 'fixed' || style.position === 'sticky' || style.position === 'absolute';
-          if (!isFloating) continue;
+          if (!isFloating) {
+            cleanElementSignatures.set(el, sig);
+            continue;
+          }
+          if (isRealVideoPlayerContainer(el, el.getBoundingClientRect())) {
+            cleanElementSignatures.set(el, sig);
+            continue;
+          }
 
           const tokens = `${el.id} ${typeof el.className === 'string' ? el.className : ''}`;
           if (FLOATING_AD_TOKEN_PATTERN.test(tokens)) {

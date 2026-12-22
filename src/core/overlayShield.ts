@@ -1,4 +1,3 @@
-import { createDomObserver } from './domEngine';
 import { PORT_HANDSHAKE_INIT, PORT_HANDSHAKE_REQ } from './mainWorldGuard';
 import {
   isSiteTrusted,
@@ -91,7 +90,12 @@ function elementCoversMedia(doc: Document, rect: DOMRect): boolean {
   return false;
 }
 
-export function scanAndNeutralizeOverlays(doc: Document): number {
+const OVERLAY_CANDIDATE_TAGS = new Set(['DIV', 'A', 'SECTION', 'ASIDE', 'SPAN']);
+
+export function scanAndNeutralizeOverlays(
+  doc: Document,
+  nodes?: Iterable<HTMLElement>,
+): number {
   const win = doc.defaultView;
   if (!win || !doc.body) return 0;
 
@@ -99,8 +103,10 @@ export function scanAndNeutralizeOverlays(doc: Document): number {
   const viewportWidth = win.innerWidth || 1280;
   const viewportHeight = win.innerHeight || 720;
 
-  const candidates = doc.querySelectorAll<HTMLElement>('div, a, section, aside, span');
+  const candidates: Iterable<HTMLElement> =
+    nodes ?? doc.querySelectorAll<HTMLElement>('div, a, section, aside, span');
   for (const el of candidates) {
+    if (!el.isConnected || !OVERLAY_CANDIDATE_TAGS.has(el.tagName)) continue;
     if (el.hasAttribute('data-webbroom-ui') || el.dataset.webbroomOverlay === 'neutralized') {
       continue;
     }
@@ -188,11 +194,15 @@ export function restoreNeutralizedOverlays(doc: Document): void {
   }
 }
 
-export function unwrapPageRedirectLinks(doc: Document): number {
+export function unwrapPageRedirectLinks(
+  doc: Document,
+  links?: Iterable<HTMLAnchorElement>,
+): number {
   let unwrapped = 0;
-  const links = doc.querySelectorAll<HTMLAnchorElement>('a[href^="http"]');
-  for (const link of links) {
-    if (link.dataset.webbroomUnwrapped === '1') continue;
+  const targets = links ?? doc.querySelectorAll<HTMLAnchorElement>('a[href^="http"]');
+  for (const link of targets) {
+    if (!link.isConnected || link.dataset.webbroomUnwrapped === '1') continue;
+    if (!link.href || !link.href.startsWith('http')) continue;
     const direct = unwrapRedirectUrl(link.href);
     if (direct && direct !== link.href) {
       link.href = direct;
@@ -301,7 +311,106 @@ export function mountOverlayAndRedirectShield(): void {
     isSiteTrusted(window.location.href, currentSettings.antiRedirect.trustedSites) ||
     isHostAllowlisted(window.location.href, currentSettings.adBlock.allowlistedSites);
 
-  const runOverlayScan = () => {
+  const pendingOverlayNodes = new Set<HTMLElement>();
+  const pendingLinkNodes = new Set<HTMLAnchorElement>();
+  let idleFlushScheduled = false;
+
+  const scheduleIdleFlush = (fn: () => void) => {
+    if (idleFlushScheduled) return;
+    idleFlushScheduled = true;
+    const ric = (
+      window as Window & {
+        requestIdleCallback?: (cb: (deadline: { timeRemaining: () => number }) => void, opts?: { timeout: number }) => number;
+      }
+    ).requestIdleCallback;
+    if (typeof ric === 'function') {
+      ric(
+        () => {
+          idleFlushScheduled = false;
+          fn();
+        },
+        { timeout: 250 },
+      );
+    } else {
+      window.setTimeout(() => {
+        idleFlushScheduled = false;
+        fn();
+      }, 60);
+    }
+  };
+
+  const processPendingNodes = () => {
+    if (
+      isFilteringPaused(currentSettings) ||
+      !currentSettings.antiRedirect.enabled ||
+      isTrustedOrAllowlisted()
+    ) {
+      pendingOverlayNodes.clear();
+      pendingLinkNodes.clear();
+      restoreNeutralizedOverlays(document);
+      return;
+    }
+
+    if (currentSettings.antiRedirect.neutralizeOverlays && pendingOverlayNodes.size > 0) {
+      const batch: HTMLElement[] = [];
+      for (const el of pendingOverlayNodes) {
+        batch.push(el);
+        pendingOverlayNodes.delete(el);
+        if (batch.length >= 120) break;
+      }
+      const neutralized = scanAndNeutralizeOverlays(document, batch);
+      if (neutralized > 0) {
+        const msg: RuntimeMessage = {
+          type: 'REPORT_REDIRECT_BLOCKED',
+          url: window.location.href,
+          blockedTarget: 'invisible-overlay',
+        };
+        void browser.runtime.sendMessage(msg).catch(() => {});
+      }
+    } else {
+      pendingOverlayNodes.clear();
+    }
+
+    if (currentSettings.antiRedirect.unwrapRedirectLinks && pendingLinkNodes.size > 0) {
+      const linkBatch: HTMLAnchorElement[] = [];
+      for (const link of pendingLinkNodes) {
+        linkBatch.push(link);
+        pendingLinkNodes.delete(link);
+        if (linkBatch.length >= 120) break;
+      }
+      unwrapPageRedirectLinks(document, linkBatch);
+    } else {
+      pendingLinkNodes.clear();
+    }
+
+    if (pendingOverlayNodes.size > 0 || pendingLinkNodes.size > 0) {
+      scheduleIdleFlush(processPendingNodes);
+    }
+  };
+
+  const enqueueSubtree = (node: Node) => {
+    if (!(node instanceof HTMLElement)) return;
+    if (node.hasAttribute('data-webbroom-ui') || node.closest('[data-webbroom-ui]')) return;
+    if (OVERLAY_CANDIDATE_TAGS.has(node.tagName)) {
+      pendingOverlayNodes.add(node);
+    }
+    if (node.tagName === 'A' && (node as HTMLAnchorElement).href?.startsWith('http')) {
+      pendingLinkNodes.add(node as HTMLAnchorElement);
+    }
+    if (node.childElementCount > 0) {
+      const descendants = node.querySelectorAll<HTMLElement>('div, a, section, aside, span');
+      let count = 0;
+      for (const d of descendants) {
+        pendingOverlayNodes.add(d);
+        if (d.tagName === 'A' && (d as HTMLAnchorElement).href?.startsWith('http')) {
+          pendingLinkNodes.add(d as HTMLAnchorElement);
+        }
+        if (++count >= 300) break;
+      }
+    }
+  };
+
+  const runInitialOverlayScan = () => {
     if (
       isFilteringPaused(currentSettings) ||
       !currentSettings.antiRedirect.enabled ||
@@ -398,11 +507,39 @@ export function mountOverlayAndRedirectShield(): void {
     }
 
     const startObserver = () => {
-      runOverlayScan();
-      createDomObserver({
-        doc: document,
-        getRoot: () => document.body ?? document.documentElement,
-        onScan: runOverlayScan,
+      runInitialOverlayScan();
+      const target = document.body ?? document.documentElement;
+      if (!target) return;
+      const observer = new MutationObserver((records) => {
+        for (const rec of records) {
+          if (rec.type === 'childList') {
+            for (const added of Array.from(rec.addedNodes)) {
+              enqueueSubtree(added);
+            }
+          } else if (rec.type === 'attributes' && rec.target instanceof HTMLElement) {
+            if (rec.attributeName?.startsWith('data-webbroom')) continue;
+            if (rec.target.hasAttribute('data-webbroom-ui')) continue;
+            if (OVERLAY_CANDIDATE_TAGS.has(rec.target.tagName)) {
+              pendingOverlayNodes.add(rec.target);
+            }
+            if (
+              rec.target.tagName === 'A' &&
+              rec.attributeName === 'href' &&
+              (rec.target as HTMLAnchorElement).href?.startsWith('http')
+            ) {
+              pendingLinkNodes.add(rec.target as HTMLAnchorElement);
+            }
+          }
+        }
+        if (pendingOverlayNodes.size > 0 || pendingLinkNodes.size > 0) {
+          scheduleIdleFlush(processPendingNodes);
+        }
+      });
+      observer.observe(target, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['style', 'class', 'href'],
       });
     };
 
@@ -420,6 +557,6 @@ export function mountOverlayAndRedirectShield(): void {
     const nextRaw = changes[SETTINGS_STORAGE_KEY]?.newValue;
     if (!nextRaw) return;
     currentSettings = migrateSettings(nextRaw);
-    runOverlayScan();
+    runInitialOverlayScan();
   });
 }

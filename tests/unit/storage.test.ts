@@ -197,11 +197,17 @@ describe('urlCleaner', () => {
     expect(getShortsRedirectUrl('https://www.youtube.com/watch?v=abc123XYZ_9')).toBeNull();
   });
 
-  it('strips tracking parameters without removing functional query params', () => {
-    const cleaned = stripTrackingParams(
-      'https://www.youtube.com/watch?v=abc123&t=42&si=trackme&utm_source=x',
+  it('strips tracking parameters without removing functional query params, and scopes si/pp/feature to YouTube only', () => {
+    const ytCleaned = stripTrackingParams(
+      'https://www.youtube.com/watch?v=abc123&t=42&si=trackme&pp=track2&feature=shared&utm_source=x',
     );
-    expect(cleaned).toBe('https://www.youtube.com/watch?v=abc123&t=42');
+    expect(ytCleaned).toBe('https://www.youtube.com/watch?v=abc123&t=42');
+
+    // On non-YouTube sites, si, pp, and feature must be preserved (only global tracking params stripped)
+    const appCleaned = stripTrackingParams(
+      'https://app.example.com/oauth?si=session123&pp=page2&feature=sso&utm_source=email&fbclid=xyz',
+    );
+    expect(appCleaned).toBe('https://app.example.com/oauth?si=session123&pp=page2&feature=sso');
   });
 
   it('detects all 17 supported sites and extracts clean hostnames', () => {

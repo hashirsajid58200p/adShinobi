@@ -11,14 +11,15 @@ const TRACKING_PARAMS = new Set([
   'gclid',
   'dclid',
   'msclkid',
-  'si',
-  'pp',
   'ref_src',
   'ref_url',
-  'feature',
   'igsh',
   'igshid',
 ]);
+
+// Parameters like `si`, `pp`, and `feature` are functional on many SaaS/auth/commerce sites;
+// only strip them on YouTube where they are strictly share/referral tracking tokens.
+const YOUTUBE_ONLY_TRACKING_PARAMS = new Set(['si', 'pp', 'feature']);
 
 /**
  * Matches regional Google search hosts (e.g. www.google.com, google.co.uk, www.google.com.pk).
@@ -120,10 +121,18 @@ export function stripTrackingParams(rawUrl: string): string {
     return rawUrl;
   }
 
+  const host = url.hostname.toLowerCase();
+  const isYouTube =
+    host === 'youtube.com' || host.endsWith('.youtube.com') || host === 'youtu.be';
+
   let changed = false;
   for (const key of Array.from(url.searchParams.keys())) {
     const lower = key.toLowerCase();
-    if (TRACKING_PARAMS.has(lower) || lower.startsWith('utm_')) {
+    if (
+      TRACKING_PARAMS.has(lower) ||
+      lower.startsWith('utm_') ||
+      (isYouTube && YOUTUBE_ONLY_TRACKING_PARAMS.has(lower))
+    ) {
       url.searchParams.delete(key);
       changed = true;
     }

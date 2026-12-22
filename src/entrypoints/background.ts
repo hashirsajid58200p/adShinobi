@@ -18,6 +18,7 @@ import type { RuntimeMessage, SessionTabStatus, WebBroomSettings } from '@/core/
 import { detectSiteFromUrl, extractCleanHostname } from '@/core/urlCleaner';
 
 const TAB_STATUS_PREFIX = 'webbroom_tab_';
+const PAUSE_RESUME_ALARM = 'webbroom_pause_resume';
 
 function getSessionStorageArea() {
   return browser.storage.session ?? browser.storage.local;
@@ -82,8 +83,6 @@ async function updateTabBadge(tabId: number, total: number): Promise<void> {
 }
 
 export default defineBackground(() => {
-  let pauseExpiryTimer: ReturnType<typeof setTimeout> | null = null;
-
   const checkAndRecoverExpiredPause = async (settings?: WebBroomSettings) => {
     try {
       const current = settings ?? (await getSettings());
@@ -96,47 +95,57 @@ export default defineBackground(() => {
             pausedUntil: null,
           },
         });
+        await browser.alarms?.clear(PAUSE_RESUME_ALARM).catch(() => {});
         await Promise.all([syncDnrRules(resumed), syncMainWorldScripts(resumed)]);
         return;
       }
-      schedulePauseResume(current);
+      await schedulePauseResume(current);
     } catch {
       // Ignore transient storage errors during wake
     }
   };
 
-  const schedulePauseResume = (settings: WebBroomSettings) => {
-    if (pauseExpiryTimer !== null) {
-      clearTimeout(pauseExpiryTimer);
-      pauseExpiryTimer = null;
+  const schedulePauseResume = async (settings: WebBroomSettings) => {
+    try {
+      await browser.alarms?.clear(PAUSE_RESUME_ALARM);
+    } catch {
+      // Ignore alarms cleanup error
     }
     const until = settings.pause.pausedUntil;
     if (until === null || settings.pause.pausedIndefinitely) return;
 
-    const remainingMs = until - Date.now();
-    if (remainingMs <= 0) {
-      void checkAndRecoverExpiredPause(settings);
+    if (until <= Date.now()) {
+      await checkAndRecoverExpiredPause(settings);
       return;
     }
 
-    pauseExpiryTimer = setTimeout(() => {
-      pauseExpiryTimer = null;
-      void checkAndRecoverExpiredPause();
-    }, Math.min(remainingMs + 250, 2_147_483_647));
+    try {
+      browser.alarms?.create(PAUSE_RESUME_ALARM, { when: until });
+    } catch {
+      // Ignore alarms scheduling error in unsupported environments
+    }
   };
+
+  if (browser.alarms?.onAlarm) {
+    browser.alarms.onAlarm.addListener((alarm) => {
+      if (alarm.name === PAUSE_RESUME_ALARM) {
+        void checkAndRecoverExpiredPause();
+      }
+    });
+  }
 
   const initializeRules = async () => {
     try {
       await ensureActionIcon();
       const settings = await getSettings();
       await Promise.all([syncDnrRules(settings), syncMainWorldScripts(settings)]);
-      schedulePauseResume(settings);
+      await schedulePauseResume(settings);
     } catch (err) {
       console.error('[WebBroom] Failed to sync rules on startup:', err);
     }
   };
 
-  // Sync DNR rules & pause timer whenever the MV3 service worker wakes up
+  // Sync DNR rules & pause alarm whenever the MV3 service worker wakes up
   void initializeRules();
 
   browser.runtime.onInstalled.addListener(async () => {
@@ -146,7 +155,7 @@ export default defineBackground(() => {
       const stats = await getStats();
       await browser.storage.local.set({ [STATS_STORAGE_KEY]: stats ?? DEFAULT_STATS });
       await Promise.all([syncDnrRules(saved), syncMainWorldScripts(saved)]);
-      schedulePauseResume(saved);
+      await schedulePauseResume(saved);
     } catch (err) {
       console.error('[WebBroom] Failed to initialize storage on install:', err);
     }
@@ -171,7 +180,7 @@ export default defineBackground(() => {
     const nextSettings = migrateSettings(nextRaw);
     void syncDnrRules(nextSettings);
     void syncMainWorldScripts(nextSettings);
-    schedulePauseResume(nextSettings);
+    void schedulePauseResume(nextSettings);
   });
 
   // Keep Incognito / Private Window tab statuses strictly in memory (zero disk footprint)

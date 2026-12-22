@@ -16,7 +16,7 @@ export default defineConfig({
     homepage_url: 'https://github.com/hashirsajid58200p/webbroom',
     version: '1.0.0',
     incognito: 'spanning',
-    permissions: ['storage', 'declarativeNetRequest', 'activeTab', 'scripting'],
+    permissions: ['storage', 'declarativeNetRequest', 'activeTab', 'scripting', 'alarms'],
     host_permissions: [...UNIVERSAL_HOST_PERMISSIONS],
     declarative_net_request: {
       rule_resources: [
