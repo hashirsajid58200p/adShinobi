@@ -188,10 +188,15 @@ export function App() {
               href={SUPPORT_LINKS.patreon}
               target="_blank"
               rel="noopener noreferrer"
-              className="cf-btn rail-support-btn"
+              className="rail-tip-banner"
+              aria-label="Tip me — Support on Patreon"
               data-testid="link-patreon"
             >
-              Support on Patreon
+              <img
+                src="/icons/tip-patreon-banner.png"
+                alt="Tip me — Support on Patreon"
+                className="rail-tip-banner-img"
+              />
             </a>
             <div className="rail-follow-block">
               <span className="rail-follow-label">Community</span>

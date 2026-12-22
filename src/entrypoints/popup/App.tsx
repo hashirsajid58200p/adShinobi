@@ -21,6 +21,8 @@ import type {
 import { detectSiteFromUrl, extractCleanHostname } from '@/core/urlCleaner';
 import { BrandMark } from '@/ui/components/BrandMark';
 import {
+  DiscordIcon,
+  GitHubIcon,
   GlobeIcon,
   PauseIcon,
   PlatformIcon,
@@ -28,8 +30,16 @@ import {
   PowerIcon,
   SettingsIcon,
   ShieldIcon,
+  XIcon,
 } from '@/ui/components/Icons';
 import { ToggleSwitch } from '@/ui/components/ToggleSwitch';
+
+const SUPPORT_LINKS = {
+  patreon: 'https://www.patreon.com/c/HashirSajid',
+  x: 'https://x.com/hs58200p',
+  discord: 'https://discord.com/users/1348037205976940547',
+  github: 'https://github.com/hashirsajid58200p',
+} as const;
 
 function isSafeFaviconUrl(url: string | undefined): boolean {
   if (!url) return false;
@@ -427,6 +437,58 @@ export function App() {
           <SettingsIcon size={14} />
           <span>Settings, platforms &amp; AI Slop</span>
         </button>
+
+        <div className="popup-support-footer" aria-label="Support and social links">
+          <a
+            href={SUPPORT_LINKS.patreon}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="tip-banner-link"
+            aria-label="Tip me — Support on Patreon"
+            data-testid="link-patreon"
+          >
+            <img
+              src="/icons/tip-patreon-banner.png"
+              alt="Tip me — Support on Patreon"
+              className="tip-banner-img"
+            />
+          </a>
+          <div className="popup-social-row">
+            <span className="popup-social-label">Follow</span>
+            <div className="popup-social-links">
+              <a
+                href={SUPPORT_LINKS.x}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="social-icon-link social-x"
+                aria-label="Follow on X"
+                data-testid="link-x"
+              >
+                <XIcon size={13} />
+              </a>
+              <a
+                href={SUPPORT_LINKS.discord}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="social-icon-link social-discord"
+                aria-label="Connect on Discord"
+                data-testid="link-discord"
+              >
+                <DiscordIcon size={14} />
+              </a>
+              <a
+                href={SUPPORT_LINKS.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="social-icon-link social-github"
+                aria-label="View source on GitHub"
+                data-testid="link-github"
+              >
+                <GitHubIcon size={14} />
+              </a>
+            </div>
+          </div>
+        </div>
       </footer>
     </div>
   );

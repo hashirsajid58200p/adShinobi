@@ -303,6 +303,8 @@ body {
 
 .popup-footer {
   display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .popup-settings-btn {
@@ -310,6 +312,84 @@ body {
   height: 34px;
   justify-content: center;
   color: var(--text-secondary);
+}
+
+.popup-support-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.tip-banner-link {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid rgba(255, 66, 77, 0.35);
+  transition: filter 140ms ease, transform 120ms ease;
+}
+
+.tip-banner-link:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.tip-banner-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.popup-social-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+}
+
+.popup-social-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.popup-social-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.social-icon-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  text-decoration: none;
+  transition: filter 140ms ease, transform 120ms ease;
+}
+
+.social-icon-link:hover {
+  filter: brightness(1.14);
+}
+
+.social-x {
+  background: #000000;
+}
+
+.social-discord {
+  background: #5865F2;
+  border-color: transparent;
+}
+
+.social-github {
+  background: #24292F;
 }
 
 @media (forced-colors: active) {

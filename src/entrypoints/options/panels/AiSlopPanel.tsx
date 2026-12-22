@@ -12,10 +12,10 @@ export function AiSlopPanel({ settings, onPersist }: AiSlopPanelProps) {
     <>
       <div className="section-header section-header-mascot">
         <img
-          src="/icons/mascot-shinobi.png"
+          src="/icons/mascot-detective.png"
           alt=""
-          width={56}
-          height={56}
+          width={60}
+          height={60}
           className="section-mascot"
         />
         <div className="section-header-text">
