@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../utils/url';
+---
+
+<BaseLayout
+  title="What a Redirect Blocker Extension Should Actually Stop — AdShinobi"
+  description="How redirect blockers unwrap tracking jump links (l.facebook.com, google.com/url, out.reddit.com), stop click hijacks, and keep OAuth and payment redirects working."
+  currentPath="/blog/redirect-blocker-extension"
+  ogType="article"
+  publishedTime="2026-12-22"
+>
+  <article class="section">
+    <div class="container prose">
+      <p class="meta-line">December 22, 2026 · Security &amp; Privacy</p>
+      <h1>What a redirect blocker extension should actually stop</h1>
+
+      <p>
+        &quot;Redirect&quot; means two very different things on the web: legitimate flows (OAuth
+        single sign-on, payment gateways, short URLs you intentionally clicked) and unwanted
+        interception (tracking jump pages and ad-broker click hijacks). A good redirect blocker
+        separates the two.
+      </p>
+
+      <h2>1. Unwrapping tracking jump links safely</h2>
+      <p>
+        When you click an external link on Google Search, Facebook, Instagram, YouTube, or Reddit,
+        the site often wraps the destination inside an outbound bounce URL such as
+        <code>google.com/url?q=...</code>, <code>l.facebook.com/l.php?u=...</code>, or
+        <code>out.reddit.com/t3_...?url=...</code>. Unwrapping those links locally sends your
+        browser straight to the real destination without pinging the tracker redirector first.
+      </p>
+      <p>
+        One subtle security detail: an unwrapper must strictly validate the extracted protocol and
+        accept only <code>http:</code> and <code>https:</code>, rejecting dangerous payloads like
+        <code>javascript:</code> or <code>data:</code> URLs.
+      </p>
+
+      <h2>2. Blocking ad-broker click hijacks without breaking link shorteners</h2>
+      <p>
+        Early ad blockers sometimes blocked general link shorteners or consent-manager domains at
+        the top-level frame, which left users staring at blocked pages when opening legitimate links
+        shared in email or chat. Instead, network rules should target verified popunder/ad-broker
+        domains while letting intentional navigation succeed.
+      </p>
+
+      <h2>3. Hardening the blocked-redirect prompt itself</h2>
+      <p>
+        If a redirect blocker shows an on-page toast with &quot;Allow once&quot; or &quot;Trust
+        site&quot; buttons, hostile websites will try to spoof it. AdShinobi isolates its toast in
+        a <strong>closed ShadowRoot</strong>, accepts only <code>event.isTrusted</code> clicks,
+        derives the displayed hostname directly from the parsed URL, and verifies every
+        &quot;Allow once&quot; request against a short-lived per-tab list of URLs that were
+        genuinely blocked by the background worker.
+      </p>
+
+      <p style="margin-top: 12px;">
+        Read the <a href={withBase('/privacy')}>Privacy Policy</a> or see
+        <a href={withBase('/features')}>how AdShinobi&apos;s shield works</a>.
+      </p>
+    </div>
+  </article>
+</BaseLayout>

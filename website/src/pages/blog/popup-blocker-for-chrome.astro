@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../utils/url';
+---
+
+<BaseLayout
+  title="How a Popup Blocker for Chrome Works (and Why Built-in Blocking Misses Clickunders) — AdShinobi"
+  description="Why Chrome's built-in popup blocker lets clickunder tabs through, what to check in Chrome site settings first, and how a Manifest V3 popup blocker stops them without breaking logins."
+  currentPath="/blog/popup-blocker-for-chrome"
+  ogType="article"
+  publishedTime="2026-12-22"
+>
+  <article class="section">
+    <div class="container prose">
+      <p class="meta-line">December 22, 2026 · Browser Guide</p>
+      <h1>How a popup blocker for Chrome works (and why built-in blocking misses clickunders)</h1>
+
+      <p>
+        Chrome includes a built-in popup blocker that stops scripts from opening windows on page
+        load. Yet plenty of streaming, file-host, and news sites still launch a second tab the
+        moment you click Play or scroll. The reason is how Chrome defines a &quot;user
+        gesture.&quot;
+      </p>
+
+      <h2>Why Chrome lets clickunder tabs through</h2>
+      <p>
+        Chrome blocks <code>window.open()</code> only when it runs without recent user activation.
+        Popunder networks bypass that rule by attaching a click listener to the entire document or
+        covering the page with a transparent <code>div</code>. When you click a real button or
+        video, Chrome sees a valid user gesture and allows the ad script to open a new tab.
+      </p>
+
+      <h2>Step 1: Check Chrome&apos;s built-in settings first</h2>
+      <p>Before installing any extension, check two native Chrome controls:</p>
+      <ul>
+        <li>
+          Open <code>chrome://settings/content/popups</code> and confirm <strong>Don&apos;t allow sites to send pop-ups or use redirects</strong> is selected, with no unfamiliar sites in the Allowed list.
+        </li>
+        <li>
+          Open <code>chrome://settings/content/notifications</code> and remove any spammy domains that push fake alert popups from the OS tray.
+        </li>
+      </ul>
+
+      <h2>Step 2: What a Manifest V3 popup blocker needs to stop</h2>
+      <p>
+        To stop clickunders reliably without breaking banking, OAuth sign-in, or checkout windows,
+        a Chrome popup blocker has to combine three layers:
+      </p>
+      <ul>
+        <li>
+          <strong>Network rules:</strong> Blocking known popunder and ad-broker domains via
+          <code>declarativeNetRequest</code> before the tab can load a payload.
+        </li>
+        <li>
+          <strong>Gesture-aware <code>window.open</code> guards:</strong> Distinguishing an
+          intentional click on a real <code>&lt;button&gt;</code> or link from a hijack triggered
+          on a video player, article paragraph, or freshly created blank <code>&lt;iframe&gt;</code>.
+        </li>
+        <li>
+          <strong>Safe tab sweeping:</strong> Never closing a newly opened tab whose URL is
+          unknown (such as <code>Ctrl+T</code> new tabs, which extensions without the
+          <code>tabs</code> permission cannot read). Only closing tabs with positive clickunder
+          evidence.
+        </li>
+      </ul>
+
+      <h2>How AdShinobi handles Chrome popups</h2>
+      <p>
+        AdShinobi runs all three layers locally using 97,193 compiled MV3 rules and a MAIN-world
+        redirect guard registered through <code>chrome.scripting.registerContentScripts</code>. When
+        a popup is blocked, a closed-ShadowRoot notice shows the real destination hostname with
+        <strong>Allow once</strong> and <strong>Trust site</strong> buttons that only accept
+        genuine user clicks.
+      </p>
+
+      <p style="margin-top: 12px;">
+        Read the <a href={withBase('/compare')}>30-site benchmark</a> or inspect the
+        <a href={withBase('/features')}>full feature architecture</a>.
+      </p>
+    </div>
+  </article>
+</BaseLayout>

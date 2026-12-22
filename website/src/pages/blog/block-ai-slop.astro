@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="How to Block AI Slop Without Hiding Real Human Posts — AdShinobi"
+  description="Why naive AI-text detectors trigger too many false positives on real human writing, how we measured and tuned a local scorer on 160 labelled posts, and why it stays opt-in."
+  currentPath="/blog/block-ai-slop"
+  ogType="article"
+  publishedTime="2026-12-22"
+>
+  <article class="section">
+    <div class="container prose">
+      <p class="meta-line">December 22, 2026 · Evaluation</p>
+      <h1>How to block AI slop without hiding real human posts</h1>
+
+      <p>
+        Social feeds on LinkedIn, X, Reddit, and Medium are increasingly crowded with copy-pasted
+        LLM listicles, engagement-farming broetry (&quot;Comment PLAYBOOK and I&apos;ll DM you&quot;),
+        and one-line bot replies (&quot;Great post, thanks for sharing!&quot;). Filtering that noise
+        sounds simple until you try it on real writing and realize how easily a naive filter hides
+        genuine human posts.
+      </p>
+
+      <h2>Why naive AI detectors fail on real feeds</h2>
+      <p>
+        When we tested our first heuristic against 160 labelled posts — including 20 tricky human
+        posts like software changelogs with emoji bullets, hardware specs (<code>CPU:</code>,
+        <code>RAM:</code>), recipes (<code>Prep time:</code>), travel itineraries
+        (<code>Day 1:</code>), and film essays with em-dashes — the baseline filter had a
+        <strong>12.5% false positive rate</strong> at Balanced sensitivity. That is far too noisy
+        to ship silently.
+      </p>
+
+      <h2>What actually lowered false positives to 0.0%</h2>
+      <ul>
+        <li>
+          <strong>Stop punishing structured human metadata:</strong> Requiring explicit bold or
+          bulleted listicle formatting instead of flagging bare <code>Key: value</code> spec,
+          recipe, or schedule lines eliminated the biggest source of false hits.
+        </li>
+        <li>
+          <strong>Rebalance common idioms and punctuation:</strong> Real writers use em-dashes and
+          phrases like &quot;double-edged sword&quot; or &quot;in conclusion.&quot; Lowering single
+          idiom weights ensures only multi-signal template stacking crosses the threshold.
+        </li>
+        <li>
+          <strong>Reward grounded human evidence:</strong> Code blocks, stack traces, concrete
+          physical or engineering measurements (<code>ms</code>, <code>MB</code>, <code>kg</code>,
+          semver tags), and empirical terminology receive negative-weight exemptions.
+        </li>
+        <li>
+          <strong>Anchor short bot replies strictly:</strong> &quot;Underrated comment&quot; alone
+          gets collapsed, while &quot;Underrated comment — salting the onions early draws out
+          moisture faster&quot; stays completely visible.
+        </li>
+      </ul>
+
+      <h2>Measured results &amp; honest limits</h2>
+      <p>
+        After tuning on the 160-post corpus, Balanced mode reached <strong>0.0% false positives</strong>
+        (0/80 clean posts) and <strong>98.8% recall</strong> (79/80 slop items) in under 0.1 ms per
+        post, 100% locally. Even so, lexical heuristics cannot catch subtly edited AI prose that
+        avoids clichés, and Strict mode still carries a 3.8% false-positive trade-off. That is why
+        AdShinobi keeps the AI Slop filter <strong>off by default</strong>, always explains why an
+        item was collapsed, and provides a one-click <strong>Show anyway</strong> button.
+      </p>
+
+      <p style="margin-top: 12px;">
+        Inspect the raw corpus and evaluation report in
+        <a
+          href="https://github.com/hashirsajid58200p/webbroom/blob/main/docs/AI_SLOP_EVALUATION.md"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          AI_SLOP_EVALUATION.md
+        </a>.
+      </p>
+    </div>
+  </article>
+</BaseLayout>

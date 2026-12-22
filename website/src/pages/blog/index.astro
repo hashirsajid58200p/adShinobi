@@ -4,8 +4,49 @@ import { withBase } from '../../utils/url';
 
 const posts = [
   {
+    slug: 'popup-blocker-for-chrome',
+    date: '2026-12-22',
+    tag: 'Browser Guide',
+    title: 'How a popup blocker for Chrome works (and why built-in blocking misses clickunders)',
+    summary:
+      'Why Chrome lets clickunder tabs through user-gesture rules, what to check in native settings, and how MV3 popup protection avoids breaking logins.',
+  },
+  {
+    slug: 'stop-sites-opening-new-tabs',
+    date: '2026-12-22',
+    tag: 'Troubleshooting',
+    title: 'How to stop sites opening new tabs when you click',
+    summary:
+      'The five tricks ad scripts use to force new tabs on first click (invisible overlays, href swaps, blank iframes, detached anchors, hidden forms) and how to stop them safely.',
+  },
+  {
+    slug: 'redirect-blocker-extension',
+    date: '2026-12-22',
+    tag: 'Security & Privacy',
+    title: 'What a redirect blocker extension should actually stop',
+    summary:
+      'Unwrapping tracking jump links safely without breaking OAuth sign-ins or shorteners, and why blocked-redirect prompts need closed ShadowRoots.',
+  },
+  {
+    slug: 'block-ai-slop',
+    date: '2026-12-22',
+    tag: 'Evaluation',
+    title: 'How to block AI slop without hiding real human posts',
+    summary:
+      'Why naive AI-text filters cause too many false positives on real writing, how we tuned a local scorer on 160 labelled posts (0.0% FPR at Balanced), and why it stays opt-in.',
+  },
+  {
+    slug: 'hide-ai-overviews',
+    date: '2026-12-22',
+    tag: 'Search Guide',
+    title: 'How to hide Google AI Overviews, Bing Copilot, and search clutter',
+    summary:
+      'Both the zero-extension udm=14 browser search shortcut and local rules for hiding AI summaries, sponsored results, and SEO spam domains.',
+  },
+  {
     slug: 'introducing-adshinobi',
     date: '2026-12-22',
+    tag: 'Engineering',
     title: 'Why we rebuilt WebBroom into AdShinobi',
     summary:
       'Fixing every v1.0.0 bug first, scaling from 595 hand-written rules to 97,193 compiled MV3 rules, hardening popup protection, and publishing real benchmark numbers.',
@@ -15,30 +56,35 @@ const posts = [
 
 <BaseLayout
   title="Blog — AdShinobi"
-  description="Engineering notes, release writeups, and practical guides on popup blocking, MV3 filter engineering, and cutting feed noise."
+  description="Practical browser guides and engineering writeups on Chrome popup blocking, stopping unwanted new tabs, redirect blockers, blocking AI slop, and hiding AI Overviews."
   currentPath="/blog"
 >
   <section class="section">
     <div class="container">
-      <p class="meta-line">Engineering &amp; Guides</p>
+      <p class="meta-line">Engineering &amp; Practical Guides</p>
       <h1>Blog</h1>
       <p class="lead">
-        Technical notes on Manifest V3 ad blocking, stopping redirect traps without breaking logins,
-        and measuring what actually works.
+        Straightforward technical guides on Manifest V3 ad blocking, stopping redirect traps
+        without breaking logins, hiding AI Overviews, and measuring what actually works.
       </p>
 
       <div class="grid-2" style="margin-top: 28px;">
         {posts.map((post) => (
           <article class="card">
-            <span class="mono" style="font-size: 12px; color: var(--text-muted);">{post.date}</span>
-            <h2>
-              <a href={withBase(`/blog/${post.slug}`)} style="color: var(--text-primary); text-decoration: none;">
+            <span class="mono" style="font-size: 12px; color: var(--text-muted);">
+              {post.date} · {post.tag}
+            </span>
+            <h2 style="font-size: 1.125rem;">
+              <a
+                href={withBase(`/blog/${post.slug}`)}
+                style="color: var(--text-primary); text-decoration: none;"
+              >
                 {post.title}
               </a>
             </h2>
             <p>{post.summary}</p>
             <a href={withBase(`/blog/${post.slug}`)} style="font-size: 14px; font-weight: 500;">
-              Read article →
+              Read guide →
             </a>
           </article>
         ))}

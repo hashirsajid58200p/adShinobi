@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../utils/url';
+---
+
+<BaseLayout
+  title="How to Stop Sites Opening New Tabs When You Click — AdShinobi"
+  description="Learn the five techniques websites use to open unwanted new tabs on your first click, how to spot them in DevTools, and how to stop them safely."
+  currentPath="/blog/stop-sites-opening-new-tabs"
+  ogType="article"
+  publishedTime="2026-12-22"
+>
+  <article class="section">
+    <div class="container prose">
+      <p class="meta-line">December 22, 2026 · Troubleshooting</p>
+      <h1>How to stop sites opening new tabs when you click</h1>
+
+      <p>
+        Clicking a video timeline, a download button, or even blank white space and getting thrown
+        into a gambling or scam tab is one of the most annoying patterns on the modern web. Those
+        tabs rarely come from malware on your computer — they come from five standard browser tricks
+        embedded in third-party ad scripts.
+      </p>
+
+      <h2>The 5 tricks sites use to force new tabs</h2>
+      <ul>
+        <li>
+          <strong>Invisible full-screen overlays:</strong> A transparent <code>&lt;a&gt;</code> or
+          <code>&lt;div&gt;</code> with <code>position: fixed; inset: 0; z-index: 999999</code>
+          sits over a video player, catches your first click, opens an ad tab, and removes itself so
+          your second click hits the player.
+        </li>
+        <li>
+          <strong><code>mousedown</code> href swapping:</strong> A normal card link looks clean on
+          hover, then swaps its <code>href</code> to an ad URL during <code>mousedown</code> and
+          opens a background tab while rescuing navigation.
+        </li>
+        <li>
+          <strong>Fresh blank-iframe escape:</strong> Even if a blocker wraps
+          <code>window.open</code>, a script inserts a hidden <code>&lt;iframe&gt;</code> and calls
+          <code>iframe.contentWindow.open()</code> to bypass the main window guard.
+        </li>
+        <li>
+          <strong>Detached programmatic anchors:</strong> Creating an off-DOM
+          <code>&lt;a target=&quot;_blank&quot;&gt;</code> element and calling
+          <code>.click()</code> inside a document click handler.
+        </li>
+        <li>
+          <strong>Hidden form submissions:</strong> Submitting an invisible
+          <code>&lt;form target=&quot;_blank&quot;&gt;</code> to an ad broker URL when you interact
+          with the page.
+        </li>
+      </ul>
+
+      <h2>What not to do (and why some blockers break sites)</h2>
+      <p>
+        Overly aggressive blockers break real websites when they block every
+        <code>window.open(&apos;&apos;)</code> call (which Stripe, PayPal, and banking checkouts use
+        while waiting for an async token) or when they neutralize legitimate modal backdrops from
+        libraries like Radix, MUI, or Bootstrap.
+      </p>
+
+      <h2>Stopping unwanted tabs cleanly</h2>
+      <p>
+        First, verify no rogue extension is injecting tabs by testing in a clean browser profile.
+        Then use a blocker tested against both attack patterns and legitimate flows. AdShinobi runs
+        automated Playwright tests in real Chromium covering all five hijack techniques alongside
+        legitimate <code>target=&quot;_blank&quot;</code> links, OAuth buttons, async checkouts, and
+        <code>Ctrl+T</code> tabs so you get quiet browsing without broken logins.
+      </p>
+
+      <p style="margin-top: 12px;">
+        <a href={withBase('/blog')}>← Back to Blog</a>
+      </p>
+    </div>
+  </article>
+</BaseLayout>

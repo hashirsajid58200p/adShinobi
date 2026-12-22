@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { withBase } from '../../utils/url';
+---
+
+<BaseLayout
+  title="How to Hide Google AI Overviews, Bing Copilot, and Search Clutter — AdShinobi"
+  description="Practical ways to hide Google AI Overviews (including the native udm=14 Web tab trick and local browser rules) plus Bing Copilot and DuckDuckGo AI Assist."
+  currentPath="/blog/hide-ai-overviews"
+  ogType="article"
+  publishedTime="2026-12-22"
+>
+  <article class="section">
+    <div class="container prose">
+      <p class="meta-line">December 22, 2026 · Search Guide</p>
+      <h1>How to hide Google AI Overviews, Bing Copilot, and search clutter</h1>
+
+      <p>
+        If you want plain links to primary documentation, forums, and articles without scrolling
+        past a half-screen generated summary on every query, you have two clean options: a built-in
+        browser search shortcut (no extension needed) or a local extension rule that hides the
+        summary boxes across Google, Bing, and DuckDuckGo.
+      </p>
+
+      <h2>Option 1: Chrome/Firefox native search engine trick (no extension)</h2>
+      <p>
+        Google&apos;s <strong>Web</strong> tab omits AI Overviews and most extra carousels. You can
+        make it your default search engine in 30 seconds:
+      </p>
+      <ul>
+        <li>Open your browser&apos;s Search Engine settings (<code>chrome://settings/searchEngines</code>).</li>
+        <li>Add a new site search entry with the URL <code>https://www.google.com/search?q=%s&amp;udm=14</code>.</li>
+        <li>Set that entry as your default search engine.</li>
+      </ul>
+      <p>
+        The trade-off with <code>udm=14</code> is that it also removes calculator widgets, maps,
+        and weather cards, and it does not hide sponsored links or SEO spam farms.
+      </p>
+
+      <h2>Option 2: Hide only AI Overviews &amp; sponsored results locally</h2>
+      <p>
+        If you want to keep normal Google widgets while removing only AI Overviews, sponsored ads,
+        Short Video carousels, and low-quality SEO copy-paste farms, AdShinobi applies local
+        pre-paint rules directly inside your browser:
+      </p>
+      <ul>
+        <li><strong>Google Search:</strong> Hide AI Overview, hide Sponsored results, hide Short Videos, and block spam domains with uBlacklist-compatible rules (including an inline &quot;Block site&quot; button on each result).</li>
+        <li><strong>Bing:</strong> Hide Copilot AI answer boxes and sponsored listings.</li>
+        <li><strong>DuckDuckGo:</strong> Hide AI Assist boxes and sponsored links.</li>
+      </ul>
+
+      <p>
+        Because every rule runs locally with zero telemetry, your search queries are never read by
+        or sent to any external server.
+      </p>
+
+      <p style="margin-top: 12px;">
+        See all 17 platform controls on the <a href={withBase('/features')}>Features page</a>.
+      </p>
+    </div>
+  </article>
+</BaseLayout>
