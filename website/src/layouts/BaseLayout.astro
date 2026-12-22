@@ -6,10 +6,72 @@ interface Props {
   title: string;
   description: string;
   currentPath?: string;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
 }
 
-const { title, description, currentPath = '/' } = Astro.props;
-const canonicalUrl = new URL(withBase(currentPath), Astro.site ?? 'https://hashirsajid58200p.github.io');
+const {
+  title,
+  description,
+  currentPath = '/',
+  ogType = 'website',
+  publishedTime,
+} = Astro.props;
+const siteOrigin = Astro.site ?? new URL('https://hashirsajid58200p.github.io');
+const canonicalUrl = new URL(withBase(currentPath), siteOrigin);
+const ogImageUrl = new URL(withBase('/images/og-adshinobi.png'), siteOrigin).toString();
+
+const softwareAppJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'AdShinobi: Stealth Ad & Popup Blocker',
+  alternateName: 'AdShinobi',
+  applicationCategory: 'BrowserApplication',
+  operatingSystem: 'Chrome, Edge, Firefox',
+  softwareVersion: '2.0.0',
+  license: 'https://www.gnu.org/licenses/gpl-3.0.en.html',
+  url: new URL(withBase('/'), siteOrigin).toString(),
+  image: ogImageUrl,
+  description:
+    'Manifest V3 ad, popup, and redirect blocker with 97,193 local compiled rules and an optional AI slop filter. Zero accounts, zero analytics, zero remote code.',
+  author: {
+    '@type': 'Person',
+    name: 'Hashir Sajid',
+    url: 'https://github.com/hashirsajid58200p',
+  },
+  offers: {
+    '@type': 'Offer',
+    price: '0',
+    priceCurrency: 'USD',
+  },
+};
+
+const articleJsonLd =
+  ogType === 'article'
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: title.replace(/\s+—\s+AdShinobi.*$/, ''),
+        description,
+        datePublished: publishedTime ?? '2026-12-22',
+        dateModified: publishedTime ?? '2026-12-22',
+        image: ogImageUrl,
+        mainEntityOfPage: canonicalUrl.toString(),
+        author: {
+          '@type': 'Person',
+          name: 'Hashir Sajid',
+          url: 'https://github.com/hashirsajid58200p',
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'AdShinobi',
+          logo: {
+            '@type': 'ImageObject',
+            url: new URL(withBase('/images/icon-512.png'), siteOrigin).toString(),
+          },
+        },
+      }
+    : null;
 
 const navItems = [
   { href: '/features', label: 'Features' },
@@ -32,12 +94,24 @@ const navItems = [
     <link rel="canonical" href={canonicalUrl.toString()} />
     <link rel="icon" type="image/svg+xml" href={withBase('/images/adshinobi-icon.svg')} />
     <link rel="icon" type="image/png" href={withBase('/images/icon-128.png')} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="AdShinobi" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl.toString()} />
-    <meta property="og:image" content={new URL(withBase('/images/icon-512.png'), Astro.site ?? 'https://hashirsajid58200p.github.io').toString()} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="AdShinobi: Stealth Ad & Popup Blocker preview" />
+    {publishedTime ? <meta property="article:published_time" content={publishedTime} /> : null}
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <script type="application/ld+json" set:html={JSON.stringify(softwareAppJsonLd)} />
+    {articleJsonLd ? (
+      <script type="application/ld+json" set:html={JSON.stringify(articleJsonLd)} />
+    ) : null}
   </head>
   <body>
     <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
