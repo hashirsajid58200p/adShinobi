@@ -33,7 +33,7 @@ const softwareAppJsonLd = {
   url: new URL(withBase('/'), siteOrigin).toString(),
   image: ogImageUrl,
   description:
-    'Free, open-source ad and popup blocker for Chrome, Edge, and Firefox with an optional AI slop filter. Zero accounts, zero analytics, zero tracking.',
+    'Free, open-source ad and popup blocker for Chrome, Edge, and Firefox that keeps real tabs, logins, and checkouts working.',
   author: {
     '@type': 'Person',
     name: 'Hashir Sajid',
@@ -54,7 +54,7 @@ const articleJsonLd =
         headline: title.replace(/\s+—\s+AdShinobi.*$/, ''),
         description,
         datePublished: publishedTime ?? '2026-12-22',
-        dateModified: publishedTime ?? '2026-12-22',
+        dateModified: publishedTime ?? '2026-12-23',
         image: ogImageUrl,
         mainEntityOfPage: canonicalUrl.toString(),
         author: {
@@ -87,9 +87,8 @@ const navItems = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#f8f8fa" media="(prefers-color-scheme: light)" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#09090b" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl.toString()} />
@@ -98,7 +97,7 @@ const navItems = [
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
     />
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content="AdShinobi" />
@@ -125,7 +124,7 @@ const navItems = [
     <header class="site-header">
       <div class="container header-inner">
         <a href={withBase('/')} class="brand-link" translate="no">
-          <img src={withBase('/images/icon-128.png')} alt="" width="28" height="28" />
+          <img src={withBase('/images/icon-128.png')} alt="" width="24" height="24" />
           <span>AdShinobi</span>
         </a>
 
@@ -152,8 +151,7 @@ const navItems = [
             rel="noopener noreferrer"
             target="_blank"
           >
-            <img src={withBase('/icons/iconify/github.svg')} alt="" width="15" height="15" class="icon-invert-light" />
-            <span>GitHub</span>
+            GitHub
           </a>
 
           <details class="mobile-menu">
@@ -163,6 +161,7 @@ const navItems = [
               {navItems.map((item) => (
                 <a href={withBase(item.href)}>{item.label}</a>
               ))}
+              <a href={withBase('/install')}>Download</a>
               <a href={withBase('/changelog')}>Changelog</a>
               <a
                 href="https://github.com/hashirsajid58200p/adShinobi"
@@ -184,33 +183,31 @@ const navItems = [
     <footer class="site-footer">
       <div class="container footer-inner">
         <div>
-          <div class="brand-link" translate="no">
-            <img src={withBase('/images/icon-128.png')} alt="" width="24" height="24" loading="lazy" />
+          <a href={withBase('/')} class="brand-link" translate="no">
+            <img src={withBase('/images/icon-128.png')} alt="" width="22" height="22" />
             <span>AdShinobi</span>
-          </div>
+          </a>
           <p class="footer-meta">
-            Open source under GPL-3.0. Runs locally inside your browser with zero tracking.
+            Free and open source under GPL-3.0. Runs locally inside your browser with zero accounts or analytics.
           </p>
-          <div class="footer-socials" aria-label="Community and support">
+          <div class="footer-socials" aria-label="Community and source">
             <a href="https://github.com/hashirsajid58200p/adShinobi" rel="noopener noreferrer" target="_blank" class="social-link">
-              <img src={withBase('/icons/iconify/github.svg')} alt="" width="15" height="15" class="icon-invert-light" />
-              <span>GitHub</span>
+              GitHub
             </a>
             <a href="https://x.com/hs58200p" rel="noopener noreferrer" target="_blank" class="social-link">
-              <img src={withBase('/icons/iconify/x.svg')} alt="" width="13" height="13" class="icon-invert-light" />
-              <span>X</span>
+              X
             </a>
             <a href="https://discord.com/users/1348037205976940547" rel="noopener noreferrer" target="_blank" class="social-link">
-              <img src={withBase('/icons/iconify/discord.svg')} alt="" width="15" height="15" />
-              <span>Discord</span>
+              Discord
             </a>
             <a href="https://www.patreon.com/c/HashirSajid" rel="noopener noreferrer" target="_blank" class="social-link">
-              <span>Support on Patreon</span>
+              Patreon
             </a>
           </div>
         </div>
 
         <nav class="footer-links" aria-label="Footer">
+          <a href={withBase('/install')}>Install</a>
           <a href={withBase('/features')}>Features</a>
           <a href={withBase('/compare')}>Compare</a>
           <a href={withBase('/privacy')}>Privacy</a>

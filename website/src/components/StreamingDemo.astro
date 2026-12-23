@@ -1,0 +1,1249 @@
+---
+import { withBase } from '../utils/url';
+---
+
+<section class="demo-shell" data-adshinobi-demo data-state="off" aria-label="Interactive streaming popup blocker demo">
+  <div class="tab-strip">
+    <div class="win-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="tab tab-active">
+      <span class="tab-dot" aria-hidden="true"></span>
+      <span>StreamKite &mdash; Ep 04</span>
+    </div>
+    <div class="spam-tabs" data-spam-tabs aria-label="Simulated popup tabs inside demo">
+      <span class="tab tab-spam"><span class="tab-spam-dot" aria-hidden="true"></span>Win $500 Now!</span>
+      <span class="tab tab-spam"><span class="tab-spam-dot" aria-hidden="true"></span>Update Chrome</span>
+      <span class="tab tab-spam tab-spam-md"><span class="tab-spam-dot" aria-hidden="true"></span>Spin to Claim</span>
+      <span class="tab tab-spam tab-spam-lg"><span class="tab-spam-dot" aria-hidden="true"></span>popads.net</span>
+      <span class="tab tab-spam tab-spam-lg"><span class="tab-spam-dot" aria-hidden="true"></span>Fast Download</span>
+    </div>
+    <span class="tab-plus" aria-hidden="true">+</span>
+    <span class="tab-counter mono" data-tab-counter aria-live="polite">5 surprise ad tabs</span>
+  </div>
+
+  <div class="omnibox-bar">
+    <div class="nav-glyphs" aria-hidden="true"><span>&larr;</span><span>&rarr;</span><span>&#8635;</span></div>
+    <div class="address-field mono">https://streamkite.example/watch/ocean-floor-ep04</div>
+    <button
+      type="button"
+      class="ext-pin"
+      data-demo-toggle
+      aria-label="Toggle AdShinobi protection in demo"
+      aria-pressed="false"
+    >
+      <img src={withBase('/images/icon-128.png')} alt="" width="18" height="18" />
+      <span class="ext-badge mono" data-ext-badge>!</span>
+    </button>
+  </div>
+
+  <div class="viewport">
+    <div class="stream-site-nav">
+      <span class="stream-logo">StreamKite</span>
+      <div class="stream-links" aria-hidden="true">
+        <span>Documentaries</span>
+        <span>Series</span>
+        <span>Saved</span>
+      </div>
+    </div>
+
+    <div class="stream-grid">
+      <div class="player-column">
+        <div class="video-frame" data-video-frame>
+          <div class="scene-art" aria-hidden="true"></div>
+          <svg class="scene-svg" viewBox="0 0 800 450" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 320 Q180 260 360 310 T800 280" fill="none" stroke="#38bdf8" stroke-width="1.2" opacity="0.5" />
+            <path d="M0 355 Q220 295 410 340 T800 315" fill="none" stroke="#22c55e" stroke-width="1.2" opacity="0.55" />
+            <path d="M0 390 Q260 335 460 375 T800 355" fill="none" stroke="#38bdf8" stroke-width="1" opacity="0.35" />
+            <circle cx="315" cy="195" r="78" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4 6" opacity="0.4" />
+            <circle cx="315" cy="195" r="126" fill="none" stroke="#22c55e" stroke-width="1" opacity="0.22" />
+          </svg>
+
+          <div class="video-hud-top">
+            <span class="live-chip">S01 E04 &middot; Ocean Floor Mapping</span>
+            <span class="live-chip mono">1080p</span>
+          </div>
+
+          <!-- Signature blade-slash layer (GPU transform/opacity only, disabled on reduced motion) -->
+          <div class="blade-layer" data-blade-layer aria-hidden="true">
+            <div class="blade-line"></div>
+          </div>
+
+          <div class="subtitle-bar" data-subtitle-bar>
+            At 4,200 meters, sonar picks up the first volcanic ridge.
+          </div>
+
+          <!-- Fake popups live strictly inside the demo box, never real tabs -->
+          <div class="scam-layer" data-scam-layer>
+            <div class="scam-win scam-update" data-scam-card>
+              <div class="scam-update-head"><span>Browser Update Required</span><span>&times;</span></div>
+              <div class="scam-update-body">
+                Your media codec is out of date. Install <strong>UpdateSetup.exe</strong> to continue watching.
+                <br /><span class="scam-btn-blue">Download Update</span>
+              </div>
+            </div>
+            <div class="scam-win scam-dl" data-scam-card>
+              <span>Sponsored &middot; dl-mirror.example</span>
+              <strong>FAST DOWNLOAD NOW</strong>
+            </div>
+            <div class="scam-win scam-prize" data-scam-card>
+              <strong>CONGRATULATIONS!</strong>
+              <p>You were selected for a free gift card. Claim before timer expires.</p>
+              <span class="scam-btn-green">Claim Prize</span>
+            </div>
+            <div class="scam-win scam-bet" data-scam-card>
+              <strong>SPIN TO WIN BONUS</strong>
+              <span>bet-click.example &middot; popunder trap</span>
+            </div>
+            <div class="scam-win scam-redirect" data-scam-card>
+              <strong>Redirect intercepted</strong>
+              <span>jump.popads.example &rarr; new tab</span>
+            </div>
+          </div>
+
+          <div class="player-controls">
+            <div class="scrub"><div class="scrub-bar" data-scrub-bar></div></div>
+            <div class="ctrl-row">
+              <div class="ctrl-left">
+                <button type="button" class="player-play-btn mono" data-play-btn>
+                  &#9654; Play video
+                </button>
+                <span class="mono" data-play-time>00:00 / 42:18</span>
+              </div>
+              <span class="mono ctrl-right" aria-hidden="true">CC &nbsp; HD</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ep-meta">
+          <div>
+            <div class="ep-title">Ocean Floor Mapping &mdash; Episode 04</div>
+            <div class="ep-sub" data-ep-sub>Click Play with protection Off to see traps stack, then switch AdShinobi On.</div>
+          </div>
+          <div class="ep-status mono" data-ep-status aria-live="polite">5 popups &middot; 5 ad tabs</div>
+        </div>
+      </div>
+
+      <!-- Faithful real AdShinobi popup UI controlling the demo -->
+      <aside class="real-popup" aria-label="Interactive AdShinobi extension popup">
+        <div class="rp-head">
+          <span class="rp-brand">
+            <img src={withBase('/images/icon-128.png')} alt="" width="19" height="19" />
+            <span>AdShinobi</span>
+          </span>
+          <span class="rp-pause">Pause 15m</span>
+        </div>
+
+        <div class="rp-power-card">
+          <button
+            type="button"
+            class="rp-power-btn"
+            data-demo-toggle
+            aria-pressed="false"
+            aria-label="Turn AdShinobi protection on or off in demo"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 2v10" />
+              <path d="M18.4 6.6a9 9 0 1 1-12.77.04" />
+            </svg>
+          </button>
+          <span class="rp-pill" data-rp-pill>Protection Off</span>
+          <div class="rp-counts">
+            <div>
+              <span class="rp-num mono" data-rp-page-count>0</span>
+              <span class="rp-lbl">Blocked here</span>
+            </div>
+            <div>
+              <span class="rp-num mono" data-rp-week-count>137</span>
+              <span class="rp-lbl">Blocked in 7d</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rp-site">
+          <div>
+            <div class="rp-site-name">streamkite.example</div>
+            <div class="rp-site-sub" data-rp-site-sub>Off on this site</div>
+          </div>
+          <button
+            type="button"
+            class="rp-toggle"
+            data-demo-toggle
+            role="switch"
+            aria-checked="false"
+            aria-label="Toggle AdShinobi on streamkite.example in demo"
+          ></button>
+        </div>
+
+        <div class="rp-settings">Settings, sites &amp; AI Slop</div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="demo-footer">
+    <span><strong>Interactive demo</strong> &mdash; simulated streaming page. Never opens real browser tabs.</span>
+    <div class="demo-controls">
+      <button type="button" class="demo-play-btn" data-play-btn>Click Play</button>
+      <div class="demo-seg" role="group" aria-label="AdShinobi demo switch">
+        <button type="button" data-set-state="off" aria-pressed="true">Off</button>
+        <button type="button" data-set-state="on" aria-pressed="false">AdShinobi On</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .demo-shell {
+    border-radius: 11px;
+    border: 1px solid var(--border-strong);
+    background: #141418;
+    overflow: hidden;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62);
+  }
+
+  .tab-strip {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    padding: 8px 10px 0;
+    background: #0d0d10;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+  }
+
+  .win-dots {
+    display: none;
+    gap: 6px;
+    padding: 0 10px 10px 4px;
+    flex-shrink: 0;
+  }
+
+  .win-dots span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #292930;
+    display: block;
+  }
+
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 31px;
+    padding: 0 11px;
+    border-radius: 7px 7px 0 0;
+    font-size: 11.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tab-active {
+    background: #1b1b20;
+    color: var(--text-primary);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .tab-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .spam-tabs {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 3px;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .tab-spam {
+    background: #231315;
+    border: 1px solid rgba(239, 68, 68, 0.36);
+    border-bottom: 0;
+    color: #fca5a5;
+    max-width: 88px;
+    transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+  }
+
+  @media (min-width: 640px) {
+    .tab-spam {
+      max-width: 122px;
+    }
+  }
+
+  .tab-spam-md,
+  .tab-spam-lg {
+    display: none;
+  }
+
+  .tab-spam-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ef4444;
+    flex-shrink: 0;
+  }
+
+  .demo-shell[data-state="on"] .spam-tabs {
+    display: none;
+  }
+
+  .tab-plus {
+    padding: 0 8px 6px;
+    color: var(--text-muted);
+    font-size: 15px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .tab-counter {
+    display: none;
+    margin-left: auto;
+    padding: 0 8px 7px;
+    font-size: 11.5px;
+    color: var(--danger-ink);
+    white-space: nowrap;
+  }
+
+  .demo-shell[data-state="on"] .tab-counter {
+    color: var(--accent-ink);
+  }
+
+  @media (min-width: 640px) {
+    .win-dots {
+      display: inline-flex;
+    }
+    .tab-spam-md {
+      display: inline-flex;
+    }
+    .tab-counter {
+      display: inline-block;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .tab-spam-lg {
+      display: inline-flex;
+    }
+  }
+
+  /* Omnibox bar */
+  .omnibox-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px;
+    background: #1b1b20;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .nav-glyphs {
+    display: none;
+    gap: 10px;
+    color: var(--text-muted);
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  @media (min-width: 640px) {
+    .nav-glyphs {
+      display: inline-flex;
+    }
+  }
+
+  .address-field {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    height: 29px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: #101014;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 12px;
+    color: var(--text-secondary);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .ext-pin {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+  }
+
+  .demo-shell[data-state="on"] .ext-pin {
+    background: rgba(34, 197, 94, 0.16);
+    border-color: rgba(34, 197, 94, 0.45);
+  }
+
+  .ext-pin img {
+    width: 18px;
+    height: 18px;
+    border-radius: 3px;
+  }
+
+  .ext-badge {
+    position: absolute;
+    right: -4px;
+    bottom: -3px;
+    padding: 0 4px;
+    min-width: 15px;
+    height: 14px;
+    border-radius: 4px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+  }
+
+  .demo-shell[data-state="on"] .ext-badge {
+    background: var(--accent);
+    color: var(--accent-on);
+  }
+
+  /* Viewport */
+  .viewport {
+    background: #0b0c0f;
+    padding: 14px 14px 16px;
+  }
+
+  @media (min-width: 768px) {
+    .viewport {
+      padding: 14px 18px 16px;
+    }
+  }
+
+  .stream-site-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    font-size: 12.5px;
+  }
+
+  .stream-logo {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 14px;
+    color: #e4e4e7;
+    letter-spacing: -0.02em;
+  }
+
+  .stream-links {
+    display: flex;
+    gap: 14px;
+    color: var(--text-muted);
+  }
+
+  .stream-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+
+  .player-column,
+  .real-popup {
+    min-width: 0;
+    width: 100%;
+  }
+
+  @media (min-width: 900px) {
+    .stream-grid {
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 18px;
+    }
+  }
+
+  .video-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    min-height: 216px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #06090e;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .scene-art {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 55% at 38% 36%, rgba(14, 116, 144, 0.34), transparent 68%),
+      radial-gradient(ellipse 50% 45% at 72% 64%, rgba(6, 78, 59, 0.28), transparent 65%),
+      linear-gradient(180deg, #07131d 0%, #050a10 62%, #040608 100%);
+  }
+
+  .scene-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.48;
+  }
+
+  .video-hud-top {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: rgba(244, 244, 245, 0.85);
+    z-index: 2;
+  }
+
+  .live-chip {
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(9, 9, 11, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .subtitle-bar {
+    position: absolute;
+    bottom: 48px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 24px);
+    max-width: 440px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.84);
+    color: #f4f4f5;
+    font-size: 11.5px;
+    text-align: center;
+    z-index: 2;
+    opacity: 0;
+    transition: opacity 200ms var(--ease-out);
+  }
+
+  .demo-shell[data-state="on"] .subtitle-bar {
+    opacity: 1;
+  }
+
+  /* Signature diagonal blade slash */
+  .blade-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .blade-line {
+    position: absolute;
+    left: -15%;
+    right: -15%;
+    top: 48%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent 0%, #86efac 35%, #22c55e 75%, transparent 100%);
+    opacity: 0;
+    transform: translate3d(-100%, 40px, 0) rotate(-18deg) scaleX(0.6);
+  }
+
+  .blade-layer.slashing .blade-line {
+    animation: shinobi-slash 320ms var(--ease-slash) forwards;
+  }
+
+  @keyframes shinobi-slash {
+    0% {
+      opacity: 0;
+      transform: translate3d(-75%, 36px, 0) rotate(-18deg) scaleX(0.45);
+    }
+    25% {
+      opacity: 1;
+    }
+    70% {
+      opacity: 1;
+      transform: translate3d(10%, -12px, 0) rotate(-18deg) scaleX(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(85%, -42px, 0) rotate(-18deg) scaleX(0.7);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blade-layer.slashing .blade-line {
+      animation: none;
+      opacity: 0;
+    }
+  }
+
+  /* Realistic jarring scam popups strictly inside demo frame */
+  .scam-layer {
+    position: absolute;
+    inset: 0 0 42px 0;
+    z-index: 4;
+    background: rgba(0, 0, 0, 0.42);
+    transition: opacity 220ms var(--ease-out);
+  }
+
+  .demo-shell[data-state="on"] .scam-layer {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .scam-win {
+    position: absolute;
+    border-radius: 6px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    transition: transform 240ms var(--ease-out), opacity 220ms var(--ease-out);
+  }
+
+  .demo-shell[data-state="on"] .scam-win:nth-child(odd) {
+    transform: translate3d(-24px, -16px, 0) scale(0.94);
+    opacity: 0;
+  }
+
+  .demo-shell[data-state="on"] .scam-win:nth-child(even) {
+    transform: translate3d(24px, 16px, 0) scale(0.94);
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .demo-shell[data-state="on"] .scam-win:nth-child(odd),
+    .demo-shell[data-state="on"] .scam-win:nth-child(even) {
+      transform: none;
+    }
+  }
+
+  .scam-update {
+    top: 12px;
+    left: 12px;
+    width: 210px;
+    background: #ffffff;
+    color: #111827;
+    border: 1px solid #d1d5db;
+    overflow: hidden;
+  }
+
+  .scam-update-head {
+    background: #dc2626;
+    color: #fff;
+    padding: 5px 9px;
+    font-size: 10.5px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .scam-update-body {
+    padding: 8px 9px;
+    font-size: 10.5px;
+    line-height: 1.38;
+  }
+
+  .scam-btn-blue {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 4px 9px;
+    border-radius: 4px;
+    background: #2563eb;
+    color: #fff;
+    font-weight: 600;
+    font-size: 10px;
+  }
+
+  .scam-dl {
+    bottom: 12px;
+    left: 20px;
+    width: 192px;
+    background: #18181b;
+    color: #fff;
+    border: 2px solid #22c55e;
+    padding: 7px 9px;
+    text-align: center;
+  }
+
+  .scam-dl span {
+    display: block;
+    font-size: 9.5px;
+    color: #a1a1aa;
+    margin-bottom: 4px;
+  }
+
+  .scam-dl strong {
+    display: block;
+    padding: 5px;
+    border-radius: 4px;
+    background: #22c55e;
+    color: #052e16;
+    font-size: 11px;
+  }
+
+  .scam-prize {
+    display: none;
+    bottom: 12px;
+    right: 16px;
+    width: 230px;
+    background: #fef08a;
+    color: #1c1917;
+    border: 2px solid #eab308;
+    padding: 9px 11px;
+  }
+
+  .scam-prize strong {
+    display: block;
+    font-size: 11.5px;
+    color: #991b1b;
+  }
+
+  .scam-prize p {
+    margin: 3px 0 6px;
+    font-size: 10.5px;
+    color: #292524;
+  }
+
+  .scam-btn-green {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: #16a34a;
+    color: #fff;
+    font-weight: 700;
+    font-size: 10.5px;
+  }
+
+  .scam-bet,
+  .scam-redirect {
+    display: none;
+    padding: 7px 10px;
+    font-size: 10.5px;
+    border: 1px solid rgba(239, 68, 68, 0.55);
+    background: #241114;
+    color: #fecaca;
+  }
+
+  .scam-bet strong,
+  .scam-redirect strong {
+    display: block;
+    font-size: 11px;
+    color: #f87171;
+  }
+
+  .scam-bet {
+    top: 14px;
+    right: 16px;
+    width: 185px;
+  }
+
+  .scam-redirect {
+    top: 98px;
+    right: 26px;
+    width: 196px;
+  }
+
+  @media (min-width: 640px) {
+    .scam-update {
+      width: 248px;
+      top: 18px;
+      left: 18px;
+    }
+    .scam-dl {
+      left: 170px;
+      bottom: auto;
+      top: 114px;
+    }
+    .scam-prize,
+    .scam-bet,
+    .scam-redirect {
+      display: block;
+    }
+  }
+
+  .player-controls {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 8px 12px 9px;
+    background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.9) 38%);
+    z-index: 5;
+  }
+
+  .scrub {
+    height: 3px;
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 99px;
+    margin-bottom: 7px;
+    overflow: hidden;
+  }
+
+  .scrub-bar {
+    width: 0%;
+    height: 100%;
+    background: var(--accent);
+    transition: width 260ms var(--ease-out);
+  }
+
+  .demo-shell[data-state="on"] .scrub-bar {
+    width: 28%;
+  }
+
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 11.5px;
+    color: #d4d4d8;
+  }
+
+  .ctrl-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .player-play-btn {
+    padding: 3px 9px;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    background: rgba(24, 24, 28, 0.9);
+    color: var(--text-primary);
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+
+  .demo-shell[data-state="on"] .player-play-btn {
+    border-color: var(--accent-border);
+    color: var(--accent-ink);
+  }
+
+  .ctrl-right {
+    color: var(--text-muted);
+  }
+
+  .ep-meta {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .ep-title {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-primary);
+  }
+
+  .ep-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .ep-status {
+    font-size: 11.5px;
+    padding: 4px 10px;
+    border-radius: 5px;
+    border: 1px solid var(--danger-border);
+    background: var(--danger-soft);
+    color: var(--danger-ink);
+  }
+
+  .demo-shell[data-state="on"] .ep-status {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+
+  /* Faithful real AdShinobi popup UI */
+  .real-popup {
+    border-radius: 10px;
+    border: 1px solid rgba(244, 244, 245, 0.14);
+    background: #0d0d10;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .rp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .rp-brand {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 600;
+    font-size: 13.5px;
+  }
+
+  .rp-brand img {
+    width: 19px;
+    height: 19px;
+    border-radius: 4px;
+  }
+
+  .rp-pause {
+    padding: 3px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: #141418;
+    color: var(--text-secondary);
+    font-size: 11.5px;
+  }
+
+  .rp-power-card {
+    border-radius: 9px;
+    border: 1px solid rgba(244, 244, 245, 0.1);
+    background: #121216;
+    padding: 15px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    transition: border-color 180ms var(--ease-out);
+  }
+
+  .demo-shell[data-state="on"] .rp-power-card {
+    border-color: rgba(34, 197, 94, 0.28);
+  }
+
+  .rp-power-btn {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    border: 0;
+    background: #27272c;
+    color: #a1a1aa;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+  }
+
+  .demo-shell[data-state="on"] .rp-power-btn {
+    background: var(--accent);
+    color: var(--accent-on);
+  }
+
+  .rp-pill {
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--danger-border);
+    background: var(--danger-soft);
+    color: var(--danger-ink);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .demo-shell[data-state="on"] .rp-pill {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+
+  .rp-counts {
+    width: 100%;
+    margin-top: 3px;
+    padding-top: 9px;
+    border-top: 1px solid var(--border-hairline);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    text-align: center;
+  }
+
+  .rp-counts > div:first-child {
+    border-right: 1px solid var(--border-hairline);
+  }
+
+  .rp-num {
+    font-size: 18px;
+    font-weight: 700;
+    display: block;
+    color: var(--text-primary);
+  }
+
+  .rp-lbl {
+    font-size: 10.5px;
+    color: var(--text-muted);
+  }
+
+  .rp-site {
+    border-radius: 9px;
+    border: 1px solid var(--border-hairline);
+    background: #121216;
+    padding: 9px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .rp-site-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .rp-site-sub {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  .rp-toggle {
+    width: 36px;
+    height: 20px;
+    border-radius: 999px;
+    border: 0;
+    padding: 0;
+    background: #2e2e36;
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 160ms var(--ease-out);
+  }
+
+  .rp-toggle::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #a1a1aa;
+    transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out);
+  }
+
+  .demo-shell[data-state="on"] .rp-toggle {
+    background: var(--accent);
+  }
+
+  .demo-shell[data-state="on"] .rp-toggle::after {
+    transform: translateX(16px);
+    background: var(--accent-on);
+  }
+
+  .rp-settings {
+    padding: 7px;
+    border-radius: 7px;
+    border: 1px solid var(--border-hairline);
+    background: #121216;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+  }
+
+  /* Bottom interactive demo control strip */
+  .demo-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #121216;
+    border-top: 1px solid var(--border-hairline);
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+
+  .demo-footer strong {
+    color: var(--text-primary);
+  }
+
+  .demo-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .demo-play-btn {
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .demo-seg {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 6px;
+    background: #09090b;
+    border: 1px solid var(--border-strong);
+  }
+
+  .demo-seg button {
+    min-height: 32px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+  }
+
+  .demo-shell[data-state="off"] .demo-seg button[data-set-state="off"] {
+    background: #dc2626;
+    color: #fff;
+  }
+
+  .demo-shell[data-state="on"] .demo-seg button[data-set-state="on"] {
+    background: var(--accent);
+    color: var(--accent-on);
+  }
+</style>
+
+<script>
+  const demoRoot = document.querySelector<HTMLElement>('[data-adshinobi-demo]');
+  if (demoRoot) {
+    const root = demoRoot;
+    const blade = root.querySelector<HTMLElement>('[data-blade-layer]');
+    const tabCounter = root.querySelector<HTMLElement>('[data-tab-counter]');
+    const extBadge = root.querySelector<HTMLElement>('[data-ext-badge]');
+    const playBtns = root.querySelectorAll<HTMLButtonElement>('[data-play-btn]');
+    const playTime = root.querySelector<HTMLElement>('[data-play-time]');
+    const epSub = root.querySelector<HTMLElement>('[data-ep-sub]');
+    const epStatus = root.querySelector<HTMLElement>('[data-ep-status]');
+    const rpPill = root.querySelector<HTMLElement>('[data-rp-pill]');
+    const rpPageCount = root.querySelector<HTMLElement>('[data-rp-page-count]');
+    const rpWeekCount = root.querySelector<HTMLElement>('[data-rp-week-count]');
+    const rpSiteSub = root.querySelector<HTMLElement>('[data-rp-site-sub]');
+    const toggles = root.querySelectorAll<HTMLButtonElement>('[data-demo-toggle]');
+    const setButtons = root.querySelectorAll<HTMLButtonElement>('[data-set-state]');
+
+    let isOn = false;
+    let blockedHere = 0;
+    let extraAttempts = 0;
+
+    function triggerSlash() {
+      if (!blade) return;
+      blade.classList.remove('slashing');
+      void blade.offsetWidth;
+      blade.classList.add('slashing');
+    }
+
+    function render(animateSlash = false) {
+      root.dataset.state = isOn ? 'on' : 'off';
+
+      if (isOn) {
+        if (animateSlash) triggerSlash();
+        blockedHere = 5 + extraAttempts;
+        if (tabCounter) tabCounter.textContent = '1 tab open · 0 ad tabs';
+        if (extBadge) extBadge.textContent = String(blockedHere);
+        if (playTime) playTime.textContent = '00:04 / 42:18';
+        if (epSub) epSub.textContent = 'Popups cleared cleanly. Playing without opening surprise tabs.';
+        if (epStatus) epStatus.textContent = `${blockedHere} popups stopped · 0 new tabs`;
+        if (rpPill) rpPill.textContent = 'Protection On';
+        if (rpPageCount) rpPageCount.textContent = String(blockedHere);
+        if (rpWeekCount) rpWeekCount.textContent = String(137 + blockedHere);
+        if (rpSiteSub) rpSiteSub.textContent = 'Protection enabled on this site';
+        playBtns.forEach((b) => {
+          if (b.classList.contains('player-play-btn')) b.textContent = '❚❚ Playing';
+        });
+      } else {
+        const shownTraps = 5 + extraAttempts;
+        if (tabCounter) tabCounter.textContent = `${shownTraps} surprise ad tabs`;
+        if (extBadge) extBadge.textContent = '!';
+        if (playTime) playTime.textContent = '00:00 / 42:18';
+        if (epSub) {
+          epSub.textContent =
+            extraAttempts > 0
+              ? 'Click hijacked again — video stayed paused. Switch AdShinobi On to clear.'
+              : 'Click Play with protection Off to see traps stack, then switch AdShinobi On.';
+        }
+        if (epStatus) epStatus.textContent = `${shownTraps} popups · ${shownTraps} ad tabs`;
+        if (rpPill) rpPill.textContent = 'Protection Off';
+        if (rpPageCount) rpPageCount.textContent = '0';
+        if (rpWeekCount) rpWeekCount.textContent = '137';
+        if (rpSiteSub) rpSiteSub.textContent = 'Off on this site';
+        playBtns.forEach((b) => {
+          if (b.classList.contains('player-play-btn')) b.textContent = '▶ Play video';
+        });
+      }
+
+      toggles.forEach((btn) => {
+        if (btn.getAttribute('role') === 'switch') {
+          btn.setAttribute('aria-checked', String(isOn));
+        } else {
+          btn.setAttribute('aria-pressed', String(isOn));
+        }
+      });
+
+      setButtons.forEach((btn) => {
+        const target = btn.dataset.setState === 'on';
+        btn.setAttribute('aria-pressed', String(target === isOn));
+      });
+    }
+
+    toggles.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = !isOn;
+        isOn = next;
+        render(next);
+      });
+    });
+
+    setButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.setState === 'on';
+        if (next === isOn) return;
+        isOn = next;
+        render(next);
+      });
+    });
+
+    playBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!isOn) {
+          extraAttempts = Math.min(extraAttempts + 1, 4);
+          render(false);
+        } else {
+          if (playTime) {
+            const current = playTime.textContent ?? '';
+            playTime.textContent = current.startsWith('00:04') ? '00:12 / 42:18' : '00:04 / 42:18';
+          }
+        }
+      });
+    });
+
+    render(false);
+  }
+</script>
