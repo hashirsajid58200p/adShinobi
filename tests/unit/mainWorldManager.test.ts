@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   buildExcludeMatches,
   buildMainWorldRegistrations,
-  MAIN_SCRIPT_ANTI_ADBLOCK,
   MAIN_SCRIPT_REDIRECT_GUARD,
   MAIN_SCRIPT_SCRIPTLETS,
   MAIN_SCRIPT_YOUTUBE_AD,
@@ -36,7 +35,7 @@ describe('mainWorldManager', () => {
     const specs = buildMainWorldRegistrations(settings);
     const byId = Object.fromEntries(specs.map((s) => [s.id, s]));
 
-    expect(specs).toHaveLength(4);
+    expect(specs).toHaveLength(3);
     expect(byId[MAIN_SCRIPT_REDIRECT_GUARD]?.world).toBe('MAIN');
     expect(byId[MAIN_SCRIPT_REDIRECT_GUARD]?.excludeMatches).toEqual([
       '*://bank.example.com/*',
@@ -48,12 +47,28 @@ describe('mainWorldManager', () => {
       '*://bank.example.com/*',
       '*://*.bank.example.com/*',
     ]);
-    expect(byId[MAIN_SCRIPT_ANTI_ADBLOCK]?.matches).not.toContain('http://*/*');
-    expect(byId[MAIN_SCRIPT_ANTI_ADBLOCK]?.matches).not.toContain('https://*/*');
+    expect(byId[MAIN_SCRIPT_SCRIPTLETS]?.matches).not.toContain('http://*/*');
+    expect(byId[MAIN_SCRIPT_SCRIPTLETS]?.matches).not.toContain('https://*/*');
     expect(byId[MAIN_SCRIPT_YOUTUBE_AD]?.matches).toEqual([
       '*://youtube.com/*',
       '*://*.youtube.com/*',
     ]);
+  });
+
+  it('never special-cases ad blocker test sites or demo fixtures in MAIN-world registrations', () => {
+    const specs = buildMainWorldRegistrations(structuredClone(DEFAULT_SETTINGS));
+    const allMatches = specs.flatMap((s) => s.matches);
+    const forbiddenHosts = [
+      'adblock-tester.com',
+      'adblock.turtlecute.org',
+      'blockads.fivefilters.org',
+      'canyoublockit.com',
+      'd3ward.github.io',
+      'news-portal-demo.example',
+    ];
+    for (const host of forbiddenHosts) {
+      expect(allMatches.some((m) => m.includes(host))).toBe(false);
+    }
   });
 
   it('registers zero MAIN-world scripts when paused or globally disabled', () => {
