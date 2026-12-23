@@ -47,7 +47,7 @@ Happy to answer any technical questions about MV3 DNR limits, stealth trade-offs
 *HN rules check: Title starts with `Show HN:`, concise/factual, no hype, links directly to source/live demo, maker explains technical trade-offs honestly in the top comment.*
 
 - **Title:** `Show HN: AdShinobi – Open-source MV3 ad & popup blocker with opt-in AI slop filter`
-- **URL:** `https://github.com/hashirsajid58200p/webbroom` *(or live website URL once deployed)*
+- **URL:** `https://github.com/hashirsajid58200p/adShinobi` *(or live website URL once deployed)*
 
 **Maker Comment (by Hashir Sajid):**
 Hi HN — I'm the author of AdShinobi (GPL-3.0, WXT + TypeScript + React), an MV3 ad, popup, and redirect blocker for Chrome, Edge, and Firefox.

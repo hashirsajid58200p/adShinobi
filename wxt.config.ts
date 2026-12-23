@@ -13,7 +13,7 @@ export default defineConfig({
     short_name: 'AdShinobi',
     description:
       'Block ads, popups, redirects & trackers across every site with optional AI slop filtering. 100% local, zero tracking.',
-    homepage_url: 'https://github.com/hashirsajid58200p/webbroom',
+    homepage_url: 'https://github.com/hashirsajid58200p/adShinobi',
     version: '2.0.0',
     incognito: 'spanning',
     permissions: ['storage', 'declarativeNetRequest', 'activeTab', 'scripting', 'alarms'],
