@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { withBase } from '../utils/url';
+import holdout from '../../../docs/benchmarks/ai-slop-holdout.json';
 ---
 
 <BaseLayout
@@ -108,8 +109,10 @@ import { withBase } from '../utils/url';
           <h2>Optional AI Slop Filter</h2>
           <p class="lead" style="margin-top: 6px;">
             Stays off by default so you decide whether to enable it. When turned on, it runs a
-            deterministic local scorer (&lt; 0.1 ms per post) tuned on a 160-post labelled corpus
-            (0.0% false positive rate and 98.8% recall at Balanced sensitivity) and collapses matched
+            deterministic local scorer (&lt; 0.1 ms per post) evaluated on {holdout.totalItems} unseen
+            labelled posts ({holdout.results.balanced.falsePositiveRatePct.toFixed(1)}% false positives
+            and {holdout.results.balanced.recallPct.toFixed(1)}% recall at Balanced;{' '}
+            {holdout.results.strict.recallPct.toFixed(1)}% recall at Strict) and collapses matched
             posts with the exact trigger reason and a &quot;Show anyway&quot; button.
           </p>
         </div>

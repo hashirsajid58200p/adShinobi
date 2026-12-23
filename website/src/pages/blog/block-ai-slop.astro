@@ -1,13 +1,14 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import holdout from '../../../../docs/benchmarks/ai-slop-holdout.json';
 ---
 
 <BaseLayout
   title="How to Block AI Slop Without Hiding Real Human Posts — AdShinobi"
-  description="Why naive AI-text detectors trigger too many false positives on real human writing, how we measured and tuned a local scorer on 160 labelled posts, and why it stays opt-in."
+  description="Why naive AI-text detectors trigger too many false positives on real human writing, how our local scorer performed on 120 unseen labelled posts, and why it stays opt-in."
   currentPath="/blog/block-ai-slop"
   ogType="article"
-  publishedTime="2026-12-22"
+  publishedTime="2026-12-23"
 >
   <article class="section">
     <div class="container prose">
@@ -24,15 +25,14 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
       <h2>Why naive AI detectors fail on real feeds</h2>
       <p>
-        When we tested our first heuristic against 160 labelled posts — including 20 tricky human
-        posts like software changelogs with emoji bullets, hardware specs (<code>CPU:</code>,
-        <code>RAM:</code>), recipes (<code>Prep time:</code>), travel itineraries
-        (<code>Day 1:</code>), and film essays with em-dashes — the baseline filter had a
-        <strong>12.5% false positive rate</strong> at Balanced sensitivity. That is far too noisy
-        to ship silently.
+        When we tested our first heuristic against tricky human posts — software changelogs with
+        emoji bullets, hardware specs (<code>CPU:</code>, <code>RAM:</code>), recipes
+        (<code>Prep time:</code>), travel itineraries (<code>Day 1:</code>), and film essays with
+        em-dashes — naive pattern matching wrongly flagged too many genuine posts. We tightened
+        structure checks so real specs, recipes, and technical writing stay untouched.
       </p>
 
-      <h2>What actually lowered false positives to 0.0%</h2>
+      <h2>What lowered false positives on human writing</h2>
       <ul>
         <li>
           <strong>Stop punishing structured human metadata:</strong> Requiring explicit bold or
@@ -58,12 +58,21 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
       <h2>Measured results &amp; honest limits</h2>
       <p>
-        After tuning on the 160-post corpus, Balanced mode reached <strong>0.0% false positives</strong>
-        (0/80 clean posts) and <strong>98.8% recall</strong> (79/80 slop items) in under 0.1 ms per
-        post, 100% locally. Even so, lexical heuristics cannot catch subtly edited AI prose that
-        avoids clichés, and Strict mode still carries a 3.8% false-positive trade-off. That is why
-        AdShinobi keeps the AI Slop filter <strong>off by default</strong>, always explains why an
-        item was collapsed, and provides a one-click <strong>Show anyway</strong> button.
+        On an unseen {holdout.totalItems}-post holdout set ({holdout.cleanCount} human posts,{' '}
+        {holdout.slopCount} slop posts, never used to tune the scorer, evaluated {holdout.date}),
+        Balanced mode recorded{' '}
+        <strong>{holdout.results.balanced.falsePositiveRatePct.toFixed(1)}% false positives</strong>{' '}
+        ({holdout.results.balanced.fp}/{holdout.cleanCount} human posts) and{' '}
+        <strong>{holdout.results.balanced.recallPct.toFixed(1)}% recall</strong>{' '}
+        ({holdout.results.balanced.tp}/{holdout.slopCount} slop items), while Strict mode reached{' '}
+        <strong>{holdout.results.strict.recallPct.toFixed(1)}% recall</strong>{' '}
+        ({holdout.results.strict.tp}/{holdout.slopCount}) with{' '}
+        <strong>{holdout.results.strict.falsePositiveRatePct.toFixed(1)}% false positives</strong>{' '}
+        — running locally in under 0.1 ms per post. Lexical heuristics catch repetitive broetry,
+        DM-bait threads, and stacked LLM clichés, but they miss fluent AI prose without clichés and
+        unseen bot phrases. That is why AdShinobi keeps the AI Slop filter{' '}
+        <strong>off by default</strong>, always explains why an item was collapsed, and provides a
+        one-click <strong>Show anyway</strong> button.
       </p>
 
       <p style="margin-top: 12px;">

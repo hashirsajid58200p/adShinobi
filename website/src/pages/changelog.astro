@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import holdout from '../../../docs/benchmarks/ai-slop-holdout.json';
 ---
 
 <BaseLayout
@@ -24,7 +25,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           <strong>Stealth hardening:</strong> Enabled <code>use_dynamic_url</code> on Chromium surrogates and removed detectable DOM attributes, fixed IDs, custom page events, and production console logs.
         </li>
         <li>
-          <strong>Redirects &amp; AI Slop evaluation:</strong> Added dedicated browser test suites for popunders, click hijacks, wrapped links, and legitimate popups. Tuned the optional AI Slop filter (off by default) on 160 labelled posts, reducing Balanced false positives from 12.5% to 0.0% while raising recall from 73.8% to 98.8%.
+          <strong>Redirects &amp; AI Slop evaluation:</strong> Added dedicated browser test suites for popunders, click hijacks, wrapped links, and legitimate popups. Evaluated the optional AI Slop filter (off by default) on {holdout.totalItems} unseen holdout posts ({holdout.results.balanced.falsePositiveRatePct.toFixed(1)}% false positives and {holdout.results.balanced.recallPct.toFixed(1)}% recall at Balanced; {holdout.results.strict.recallPct.toFixed(1)}% recall at Strict). Removed all detector/benchmark test-site special-casing.
         </li>
         <li>
           <strong>Focused Popup &amp; modular Settings:</strong> Simplified popup to main power switch, page + 7-day counts, per-site switch, and 15-minute pause; split Options into 6 modular accessible panels with keyboard navigation and WCAG AA contrast.

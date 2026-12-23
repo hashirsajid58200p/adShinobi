@@ -2,9 +2,10 @@ import type { APIRoute } from 'astro';
 import { withBase } from '../utils/url';
 
 const ROUTES: ReadonlyArray<{ path: string; lastmod: string; priority: string }> = [
-  { path: '/', lastmod: '2026-12-22', priority: '1.0' },
-  { path: '/features', lastmod: '2026-12-22', priority: '0.9' },
-  { path: '/compare', lastmod: '2026-12-22', priority: '0.9' },
+  { path: '/', lastmod: '2026-12-23', priority: '1.0' },
+  { path: '/install', lastmod: '2026-12-23', priority: '0.95' },
+  { path: '/features', lastmod: '2026-12-23', priority: '0.9' },
+  { path: '/compare', lastmod: '2026-12-23', priority: '0.9' },
   { path: '/privacy', lastmod: '2026-12-22', priority: '0.7' },
   { path: '/faq', lastmod: '2026-12-22', priority: '0.8' },
   { path: '/changelog', lastmod: '2026-12-22', priority: '0.6' },

@@ -5,7 +5,7 @@ import { withBase } from '../../utils/url';
 
 <BaseLayout
   title="Why we rebuilt WebBroom into AdShinobi — AdShinobi Blog"
-  description="How we fixed v1.0.0 regressions first, compiled 97,193 static MV3 rules, eliminated DOM fingerprints, and measured real parity against uBlock Origin Lite."
+  description="How we fixed v1.0.0 regressions first, compiled 97,193 static MV3 rules, eliminated DOM fingerprints, and benchmarked visible ads and breakage against uBlock Origin Lite."
   currentPath="/blog/introducing-adshinobi"
   ogType="article"
   publishedTime="2026-12-22"
@@ -43,10 +43,10 @@ import { withBase } from '../../utils/url';
 
       <h2>3. Measure honestly instead of guessing</h2>
       <p>
-        We ran AdShinobi head-to-head against uBlock Origin Lite across 30 real sites (news,
-        streaming, search, social, shopping, banking, OAuth, and checkout) and tuned the optional
-        AI Slop filter on 160 labelled posts before enabling it for users. You can inspect the full
-        numbers on our <a href={withBase('/compare')}>Comparison page</a>.
+        We ran AdShinobi head-to-head against uBlock Origin Lite (both Basic and Complete modes)
+        across 30 real sites (news, streaming, search, social, shopping, banking, OAuth, and
+        checkout) and evaluated the optional AI Slop filter on 120 unseen labelled posts. You can
+        inspect the full numbers on our <a href={withBase('/compare')}>Comparison page</a>.
       </p>
 
       <p style="margin-top: 12px;">

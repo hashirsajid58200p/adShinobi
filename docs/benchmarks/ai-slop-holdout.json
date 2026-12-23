@@ -1,0 +1,990 @@
+{
+  "date": "2026-12-23",
+  "generatedAt": "2026-12-23T08:00:50.548Z",
+  "extensionVersion": "2.0.0",
+  "commitSha": "b8c27d1",
+  "corpus": "tests/fixtures/slop-holdout-120.json",
+  "totalItems": 120,
+  "cleanCount": 60,
+  "slopCount": 60,
+  "tunedOnThisCorpus": false,
+  "results": {
+    "light": {
+      "sensitivity": "light",
+      "tp": 5,
+      "fp": 0,
+      "tn": 60,
+      "fn": 55,
+      "falsePositiveRatePct": 0,
+      "precisionPct": 100,
+      "recallPct": 8.3,
+      "f1Pct": 15.3,
+      "accuracyPct": 54.2,
+      "falsePositives": [],
+      "falseNegatives": [
+        {
+          "id": "holdout-slop-001",
+          "category": "linkedin-broetry",
+          "score": 66,
+          "signals": [
+            "cliche-brutal-truth",
+            "bait-unpopular-opinion",
+            "cliche-not-just-but",
+            "cadence-hashtag-stuffing"
+          ]
+        },
+        {
+          "id": "holdout-slop-002",
+          "category": "x-thread-dm-bait",
+          "score": 58,
+          "signals": [
+            "bait-comment-to-get",
+            "bait-so-you-dont-have-to"
+          ]
+        },
+        {
+          "id": "holdout-slop-004",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-005",
+          "category": "bot-reply-short",
+          "score": 58,
+          "signals": [
+            "bot-just-this"
+          ]
+        },
+        {
+          "id": "holdout-slop-006",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-007",
+          "category": "linkedin-fake-story",
+          "score": 66,
+          "signals": [
+            "bait-let-that-sink-in",
+            "cadence-broetry",
+            "cliche-not-just-but",
+            "cadence-hashtag-stuffing"
+          ]
+        },
+        {
+          "id": "holdout-slop-008",
+          "category": "engagement-bait",
+          "score": 62,
+          "signals": [
+            "bait-comment-to-get",
+            "bait-stop-scrolling"
+          ]
+        },
+        {
+          "id": "holdout-slop-010",
+          "category": "ai-praise-bot",
+          "score": 34,
+          "signals": [
+            "bot-ai-praise-opener",
+            "cliche-game-changer"
+          ]
+        },
+        {
+          "id": "holdout-slop-011",
+          "category": "emoji-listicle-slop",
+          "score": 52,
+          "signals": [
+            "bait-bookmark-this",
+            "cadence-emoji-bullets",
+            "cadence-hashtag-stuffing"
+          ]
+        },
+        {
+          "id": "holdout-slop-012",
+          "category": "subtle-ai-prose",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-013",
+          "category": "subtle-ai-career",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-014",
+          "category": "reddit-ai-story",
+          "score": 50,
+          "signals": [
+            "cadence-symmetric-bold-list",
+            "cliche-dive-into",
+            "cliche-not-just-but"
+          ]
+        },
+        {
+          "id": "holdout-slop-015",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-016",
+          "category": "bot-reply-short",
+          "score": 58,
+          "signals": [
+            "bot-spot-on"
+          ]
+        },
+        {
+          "id": "holdout-slop-017",
+          "category": "linkedin-ai-slop",
+          "score": 58,
+          "signals": [
+            "bait-read-that-again",
+            "cadence-symmetric-bold-list",
+            "cadence-hashtag-stuffing"
+          ]
+        },
+        {
+          "id": "holdout-slop-018",
+          "category": "x-promo-bait",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-020",
+          "category": "ai-generic-comment",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-021",
+          "category": "subtle-ai-productivity",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-022",
+          "category": "linkedin-broetry-2",
+          "score": 66,
+          "signals": [
+            "bait-let-that-sink-in",
+            "cadence-broetry",
+            "cliche-not-just-but",
+            "cadence-hashtag-stuffing"
+          ]
+        },
+        {
+          "id": "holdout-slop-023",
+          "category": "x-listicle-slop",
+          "score": 62,
+          "signals": [
+            "bait-thread-emoji",
+            "bait-bookmark-this",
+            "cadence-emoji-bullets"
+          ]
+        },
+        {
+          "id": "holdout-slop-024",
+          "category": "llm-corporate-slop",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-025",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-026",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-027",
+          "category": "facebook-ai-slop",
+          "score": 28,
+          "signals": [
+            "bait-nobody-talking-about",
+            "cadence-hashtag-stuffing"
+          ]
+        },
+        {
+          "id": "holdout-slop-029",
+          "category": "subtle-ai-health",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-030",
+          "category": "ai-linkedin-comment",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-031",
+          "category": "x-guru-slop",
+          "score": 72,
+          "signals": [
+            "bait-comment-to-get",
+            "bait-unpopular-opinion",
+            "cadence-emoji-bullets"
+          ]
+        },
+        {
+          "id": "holdout-slop-032",
+          "category": "llm-seo-filler",
+          "score": 62,
+          "signals": [
+            "cliche-foster-culture",
+            "cliche-delve",
+            "cliche-ever-evolving"
+          ]
+        },
+        {
+          "id": "holdout-slop-033",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-034",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-035",
+          "category": "linkedin-hustle-slop",
+          "score": 24,
+          "signals": [
+            "cliche-not-just-but",
+            "cadence-hashtag-stuffing"
+          ]
+        },
+        {
+          "id": "holdout-slop-036",
+          "category": "x-thread-hook-slop",
+          "score": 62,
+          "signals": [
+            "bait-thread-emoji",
+            "bait-so-you-dont-have-to",
+            "bait-bookmark-this"
+          ]
+        },
+        {
+          "id": "holdout-slop-037",
+          "category": "subtle-ai-tech",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-038",
+          "category": "reddit-ai-advice",
+          "score": 66,
+          "signals": [
+            "cliche-in-an-era",
+            "cliche-quietly-reshaping",
+            "cadence-symmetric-bold-list"
+          ]
+        },
+        {
+          "id": "holdout-slop-039",
+          "category": "ai-praise-bot-2",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-041",
+          "category": "linkedin-parable-slop",
+          "score": 48,
+          "signals": [
+            "bait-let-that-sink-in",
+            "cliche-not-just-but",
+            "cadence-hashtag-stuffing"
+          ]
+        },
+        {
+          "id": "holdout-slop-042",
+          "category": "llm-marketing-slop",
+          "score": 20,
+          "signals": [
+            "cliche-delve"
+          ]
+        },
+        {
+          "id": "holdout-slop-043",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-044",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-045",
+          "category": "subtle-ai-finance",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-046",
+          "category": "linkedin-dm-funnel",
+          "score": 50,
+          "signals": [
+            "bait-comment-to-get",
+            "cadence-hashtag-stuffing"
+          ]
+        },
+        {
+          "id": "holdout-slop-047",
+          "category": "medium-ai-slop-2",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-048",
+          "category": "x-engagement-question",
+          "score": 12,
+          "signals": [
+            "cadence-hashtag-stuffing"
+          ]
+        },
+        {
+          "id": "holdout-slop-049",
+          "category": "ai-generic-comment-2",
+          "score": 24,
+          "signals": [
+            "cliche-fast-paced"
+          ]
+        },
+        {
+          "id": "holdout-slop-050",
+          "category": "linkedin-listicle-slop",
+          "score": 58,
+          "signals": [
+            "cliche-brutal-truth",
+            "cadence-symmetric-bold-list",
+            "cadence-hashtag-stuffing"
+          ]
+        },
+        {
+          "id": "holdout-slop-051",
+          "category": "subtle-ai-writing",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-052",
+          "category": "x-crypto-ai-slop",
+          "score": 42,
+          "signals": [
+            "bait-thread-emoji",
+            "bait-so-you-dont-have-to"
+          ]
+        },
+        {
+          "id": "holdout-slop-053",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-054",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-055",
+          "category": "llm-education-slop",
+          "score": 42,
+          "signals": [
+            "cliche-in-an-era",
+            "cliche-delve"
+          ]
+        },
+        {
+          "id": "holdout-slop-056",
+          "category": "linkedin-founder-slop",
+          "score": 48,
+          "signals": [
+            "bait-let-that-sink-in",
+            "cliche-not-just-but",
+            "cadence-hashtag-stuffing"
+          ]
+        },
+        {
+          "id": "holdout-slop-057",
+          "category": "x-prompt-pack-slop",
+          "score": 38,
+          "signals": [
+            "bait-comment-to-get"
+          ]
+        },
+        {
+          "id": "holdout-slop-058",
+          "category": "subtle-ai-management",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-059",
+          "category": "ai-praise-bot-3",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-060",
+          "category": "llm-wrapup-slop",
+          "score": 12,
+          "signals": [
+            "cliche-not-just-but"
+          ]
+        }
+      ]
+    },
+    "balanced": {
+      "sensitivity": "balanced",
+      "tp": 19,
+      "fp": 0,
+      "tn": 60,
+      "fn": 41,
+      "falsePositiveRatePct": 0,
+      "precisionPct": 100,
+      "recallPct": 31.7,
+      "f1Pct": 48.1,
+      "accuracyPct": 65.8,
+      "falsePositives": [],
+      "falseNegatives": [
+        {
+          "id": "holdout-slop-004",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-006",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-010",
+          "category": "ai-praise-bot",
+          "score": 34,
+          "signals": [
+            "bot-ai-praise-opener",
+            "cliche-game-changer"
+          ]
+        },
+        {
+          "id": "holdout-slop-011",
+          "category": "emoji-listicle-slop",
+          "score": 52,
+          "signals": [
+            "bait-bookmark-this",
+            "cadence-emoji-bullets",
+            "cadence-hashtag-stuffing"
+          ]
+        },
+        {
+          "id": "holdout-slop-012",
+          "category": "subtle-ai-prose",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-013",
+          "category": "subtle-ai-career",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-014",
+          "category": "reddit-ai-story",
+          "score": 50,
+          "signals": [
+            "cadence-symmetric-bold-list",
+            "cliche-dive-into",
+            "cliche-not-just-but"
+          ]
+        },
+        {
+          "id": "holdout-slop-015",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-018",
+          "category": "x-promo-bait",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-020",
+          "category": "ai-generic-comment",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-021",
+          "category": "subtle-ai-productivity",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-024",
+          "category": "llm-corporate-slop",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-025",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-026",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-027",
+          "category": "facebook-ai-slop",
+          "score": 28,
+          "signals": [
+            "bait-nobody-talking-about",
+            "cadence-hashtag-stuffing"
+          ]
+        },
+        {
+          "id": "holdout-slop-029",
+          "category": "subtle-ai-health",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-030",
+          "category": "ai-linkedin-comment",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-033",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-034",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-035",
+          "category": "linkedin-hustle-slop",
+          "score": 24,
+          "signals": [
+            "cliche-not-just-but",
+            "cadence-hashtag-stuffing"
+          ]
+        },
+        {
+          "id": "holdout-slop-037",
+          "category": "subtle-ai-tech",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-039",
+          "category": "ai-praise-bot-2",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-041",
+          "category": "linkedin-parable-slop",
+          "score": 48,
+          "signals": [
+            "bait-let-that-sink-in",
+            "cliche-not-just-but",
+            "cadence-hashtag-stuffing"
+          ]
+        },
+        {
+          "id": "holdout-slop-042",
+          "category": "llm-marketing-slop",
+          "score": 20,
+          "signals": [
+            "cliche-delve"
+          ]
+        },
+        {
+          "id": "holdout-slop-043",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-044",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-045",
+          "category": "subtle-ai-finance",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-046",
+          "category": "linkedin-dm-funnel",
+          "score": 50,
+          "signals": [
+            "bait-comment-to-get",
+            "cadence-hashtag-stuffing"
+          ]
+        },
+        {
+          "id": "holdout-slop-047",
+          "category": "medium-ai-slop-2",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-048",
+          "category": "x-engagement-question",
+          "score": 12,
+          "signals": [
+            "cadence-hashtag-stuffing"
+          ]
+        },
+        {
+          "id": "holdout-slop-049",
+          "category": "ai-generic-comment-2",
+          "score": 24,
+          "signals": [
+            "cliche-fast-paced"
+          ]
+        },
+        {
+          "id": "holdout-slop-051",
+          "category": "subtle-ai-writing",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-052",
+          "category": "x-crypto-ai-slop",
+          "score": 42,
+          "signals": [
+            "bait-thread-emoji",
+            "bait-so-you-dont-have-to"
+          ]
+        },
+        {
+          "id": "holdout-slop-053",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-054",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-055",
+          "category": "llm-education-slop",
+          "score": 42,
+          "signals": [
+            "cliche-in-an-era",
+            "cliche-delve"
+          ]
+        },
+        {
+          "id": "holdout-slop-056",
+          "category": "linkedin-founder-slop",
+          "score": 48,
+          "signals": [
+            "bait-let-that-sink-in",
+            "cliche-not-just-but",
+            "cadence-hashtag-stuffing"
+          ]
+        },
+        {
+          "id": "holdout-slop-057",
+          "category": "x-prompt-pack-slop",
+          "score": 38,
+          "signals": [
+            "bait-comment-to-get"
+          ]
+        },
+        {
+          "id": "holdout-slop-058",
+          "category": "subtle-ai-management",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-059",
+          "category": "ai-praise-bot-3",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-060",
+          "category": "llm-wrapup-slop",
+          "score": 12,
+          "signals": [
+            "cliche-not-just-but"
+          ]
+        }
+      ]
+    },
+    "strict": {
+      "sensitivity": "strict",
+      "tp": 27,
+      "fp": 0,
+      "tn": 60,
+      "fn": 33,
+      "falsePositiveRatePct": 0,
+      "precisionPct": 100,
+      "recallPct": 45,
+      "f1Pct": 62.1,
+      "accuracyPct": 72.5,
+      "falsePositives": [],
+      "falseNegatives": [
+        {
+          "id": "holdout-slop-004",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-006",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-010",
+          "category": "ai-praise-bot",
+          "score": 34,
+          "signals": [
+            "bot-ai-praise-opener",
+            "cliche-game-changer"
+          ]
+        },
+        {
+          "id": "holdout-slop-012",
+          "category": "subtle-ai-prose",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-013",
+          "category": "subtle-ai-career",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-015",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-018",
+          "category": "x-promo-bait",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-020",
+          "category": "ai-generic-comment",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-021",
+          "category": "subtle-ai-productivity",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-024",
+          "category": "llm-corporate-slop",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-025",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-026",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-027",
+          "category": "facebook-ai-slop",
+          "score": 28,
+          "signals": [
+            "bait-nobody-talking-about",
+            "cadence-hashtag-stuffing"
+          ]
+        },
+        {
+          "id": "holdout-slop-029",
+          "category": "subtle-ai-health",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-030",
+          "category": "ai-linkedin-comment",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-033",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-034",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-035",
+          "category": "linkedin-hustle-slop",
+          "score": 24,
+          "signals": [
+            "cliche-not-just-but",
+            "cadence-hashtag-stuffing"
+          ]
+        },
+        {
+          "id": "holdout-slop-037",
+          "category": "subtle-ai-tech",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-039",
+          "category": "ai-praise-bot-2",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-042",
+          "category": "llm-marketing-slop",
+          "score": 20,
+          "signals": [
+            "cliche-delve"
+          ]
+        },
+        {
+          "id": "holdout-slop-043",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-044",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-045",
+          "category": "subtle-ai-finance",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-047",
+          "category": "medium-ai-slop-2",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-048",
+          "category": "x-engagement-question",
+          "score": 12,
+          "signals": [
+            "cadence-hashtag-stuffing"
+          ]
+        },
+        {
+          "id": "holdout-slop-049",
+          "category": "ai-generic-comment-2",
+          "score": 24,
+          "signals": [
+            "cliche-fast-paced"
+          ]
+        },
+        {
+          "id": "holdout-slop-051",
+          "category": "subtle-ai-writing",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-053",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-054",
+          "category": "bot-reply-short",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-058",
+          "category": "subtle-ai-management",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-059",
+          "category": "ai-praise-bot-3",
+          "score": 0,
+          "signals": []
+        },
+        {
+          "id": "holdout-slop-060",
+          "category": "llm-wrapup-slop",
+          "score": 12,
+          "signals": [
+            "cliche-not-just-but"
+          ]
+        }
+      ]
+    }
+  }
+}

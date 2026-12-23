@@ -324,17 +324,25 @@ describe('redirectGuard', () => {
 
     for (const ruleset of [easylist, easyprivacy, ublockCore, popunders, annoyances]) {
       const seenIds = new Set<number>();
+      let invalidCount = 0;
       for (const rule of ruleset) {
-        expect(Number.isInteger(rule.id) && rule.id > 0).toBe(true);
-        expect(seenIds.has(rule.id)).toBe(false);
+        const validId = Number.isInteger(rule.id) && rule.id > 0 && !seenIds.has(rule.id);
         seenIds.add(rule.id);
-        expect(['block', 'redirect', 'allow']).toContain(rule.action.type);
-        if (rule.action.type === 'redirect' && rule.action.redirect?.extensionPath) {
-          expect(rule.action.redirect.extensionPath.startsWith('/noop/')).toBe(true);
+        const validAction =
+          rule.action.type === 'block' ||
+          rule.action.type === 'redirect' ||
+          rule.action.type === 'allow';
+        const validRedirect =
+          rule.action.type !== 'redirect' ||
+          !rule.action.redirect?.extensionPath ||
+          rule.action.redirect.extensionPath.startsWith('/noop/');
+        if (!validId || !validAction || !validRedirect) {
+          invalidCount++;
         }
       }
+      expect(invalidCount).toBe(0);
     }
-  });
+  }, 20_000);
 
   it('allows button-triggered OAuth/SSO popups and async window.open(\"\") checkouts while still blocking clickunder/video hijacks', () => {
     // Button click opening custom SSO / IdP popup

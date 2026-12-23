@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-23",
+  "generatedAt": "2026-12-23T08:06:54.847Z",
+  "extensionVersion": "2.0.0",
+  "commitSha": "b8c27d1",
+  "browser": "159.0.8154.6",
+  "mode": "headed (headless: false)",
+  "signedOutTested": true,
+  "signedInTested": false,
+  "signedInNote": "Automated session has no signed-in Google account; signed-in YouTube verification requires manual check by the owner.",
+  "checks": [
+    {
+      "id": "preflight-registration",
+      "title": "Pre-flight: main-youtube-ad.js registered on youtube.com",
+      "passed": true,
+      "details": "{\"id\":\"wb-main-youtube-ad\",\"matches\":[\"*://*.youtube.com/*\",\"*://youtube.com/*\"],\"excludeMatches\":[]}"
+    },
+    {
+      "id": "homepage-feed",
+      "title": "Homepage feed: no masthead/sponsored ad slots; normal thumbnails visible",
+      "passed": true,
+      "details": "{\"mastheadAds\":0,\"adSlotCards\":0,\"shortsShelves\":0,\"videoThumbs\":0}"
+    },
+    {
+      "id": "preroll-5-videos",
+      "title": "Pre-roll playback (5 videos, signed out): plays without ad-showing or enforcement wall",
+      "passed": false,
+      "details": "4/5 videos played cleanly"
+    },
+    {
+      "id": "watch-companion-ads",
+      "title": "Watch sidebar & companion ads hidden across 5 watch pages",
+      "passed": true,
+      "details": "companionAdsVisible=0"
+    },
+    {
+      "id": "midroll-seek",
+      "title": "Mid-roll seek: playback resumes unmuted at playbackRate === 1",
+      "passed": false,
+      "details": "{\"ok\":false,\"target\":420,\"after\":0,\"muted\":false,\"playbackRate\":1}"
+    },
+    {
+      "id": "spa-navigation",
+      "title": "SPA navigation (Search -> Watch) keeps working without page errors",
+      "passed": true,
+      "details": "url=https://www.youtube.com/watch?v=WhWc3b3KhnY pageErrors=0"
+    },
+    {
+      "id": "shorts-redirect",
+      "title": "Shorts control: /shorts/<id> redirects to /watch?v=<id> when enabled",
+      "passed": true,
+      "details": "landedUrl=https://www.youtube.com/watch?v=aqz-KE-bpKQ"
+    },
+    {
+      "id": "off-for-site",
+      "title": "Off for this site: allowlisting youtube.com unregisters main-youtube-ad.js",
+      "passed": true,
+      "details": "{\"hasYtWhileOff\":false,\"hasYtRestored\":true}"
+    }
+  ],
+  "videoRuns": [
+    {
+      "name": "Big Buck Bunny 60fps (Blender)",
+      "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+      "t0": 4.62,
+      "readyState": 4,
+      "duration": 634.6,
+      "t1": 7.64,
+      "adShowing": false,
+      "enforcementWall": false,
+      "muted": false,
+      "playbackRate": 1,
+      "companionAdsVisible": 0,
+      "advanced": true
+    },
+    {
+      "name": "Rick Astley (Official Music Video)",
+      "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "t0": 0,
+      "readyState": 0,
+      "duration": 213,
+      "t1": 0,
+      "adShowing": false,
+      "enforcementWall": false,
+      "muted": false,
+      "playbackRate": 1,
+      "companionAdsVisible": 0,
+      "advanced": false
+    },
+    {
+      "name": "MKBHD / Tech Video",
+      "url": "https://www.youtube.com/watch?v=LXb3EKWsInQ",
+      "t0": 5.76,
+      "readyState": 4,
+      "duration": 313.8,
+      "t1": 8.8,
+      "adShowing": false,
+      "enforcementWall": false,
+      "muted": false,
+      "playbackRate": 1,
+      "companionAdsVisible": 0,
+      "advanced": true
+    },
+    {
+      "name": "Veritasium (Long Science Video)",
+      "url": "https://www.youtube.com/watch?v=HeQX2HjkcNo",
+      "t0": 4.1,
+      "readyState": 4,
+      "duration": 2039.2,
+      "t1": 7.13,
+      "adShowing": false,
+      "enforcementWall": false,
+      "muted": false,
+      "playbackRate": 1,
+      "companionAdsVisible": 0,
+      "advanced": true
+    },
+    {
+      "name": "3Blue1Brown (Neural Networks)",
+      "url": "https://www.youtube.com/watch?v=aircAruvnKk",
+      "t0": 4.41,
+      "readyState": 4,
+      "duration": 1120,
+      "t1": 7.53,
+      "adShowing": false,
+      "enforcementWall": false,
+      "muted": false,
+      "playbackRate": 1,
+      "companionAdsVisible": 0,
+      "advanced": true
+    }
+  ],
+  "pageErrors": []
+}

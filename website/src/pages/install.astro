@@ -1,0 +1,107 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/url';
+---
+
+<BaseLayout
+  title="Install AdShinobi for Chrome, Edge & Firefox"
+  description="Install AdShinobi v2.0.0 in under two minutes on Chrome, Edge, or Firefox while browser store reviews are pending."
+  currentPath="/install"
+>
+  <section class="section">
+    <div class="container prose" style="max-width: 820px;">
+      <h1>Install AdShinobi (v2.0.0)</h1>
+      <p>
+        Browser store listings are pending review. Until Chrome Web Store, Edge Add-ons, and
+        Firefox Add-ons approve v2.0.0, you can install the signed-off open-source release package
+        directly in under two minutes.
+      </p>
+
+      <div class="cta-row" style="display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 32px;">
+        <a
+          href="https://github.com/hashirsajid58200p/adShinobi/releases/latest/download/adshinobi-2.0.0-chrome.zip"
+          class="btn btn-accent"
+          rel="noopener noreferrer"
+        >
+          Download Chrome / Edge ZIP (v2.0.0)
+        </a>
+        <a
+          href="https://github.com/hashirsajid58200p/adShinobi/releases/latest/download/adshinobi-2.0.0-firefox.zip"
+          class="btn"
+          rel="noopener noreferrer"
+        >
+          Download Firefox ZIP (v2.0.0)
+        </a>
+        <a
+          href="https://github.com/hashirsajid58200p/adShinobi/releases"
+          class="btn"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          View all release files &amp; SHA-256
+        </a>
+      </div>
+
+      <h2>Chrome &amp; Edge (4 steps)</h2>
+      <ol>
+        <li>
+          <strong>Download and unzip</strong> <code>adshinobi-2.0.0-chrome.zip</code> to a permanent
+          folder (for example, <code>Documents/AdShinobi</code>) — do not delete the folder after
+          loading it.
+        </li>
+        <li>
+          Open <code>chrome://extensions</code> (or <code>edge://extensions</code>) in a new tab
+          and turn on <strong>Developer mode</strong> in the top-right corner.
+        </li>
+        <li>
+          Click <strong>Load unpacked</strong> in the top-left bar and choose the unzipped folder
+          containing <code>manifest.json</code>.
+        </li>
+        <li>
+          Click the puzzle icon in your browser toolbar and pin <strong>AdShinobi</strong> so you
+          can pause or allowlist any site in one click.
+        </li>
+      </ol>
+
+      <figure style="margin: 28px 0;">
+        <img
+          src={withBase('/images/install-chrome-extensions.png')}
+          alt="Chrome Extensions page with Developer mode enabled, Load unpacked button visible, and AdShinobi 2.0.0 loaded"
+          width="1280"
+          height="760"
+          style="width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border-strong);"
+        />
+        <figcaption style="margin-top: 8px; font-size: 13px; color: var(--text-muted);">
+          Real Chromium capture of <code>chrome://extensions</code> with Developer mode on and AdShinobi v2.0.0 loaded.
+        </figcaption>
+      </figure>
+
+      <h2>Verify it is active</h2>
+      <p>
+        Click the pinned AdShinobi icon on any website. You should see the main power switch set to
+        <strong>Protection On</strong>, the live count for the current tab, and the per-site toggle.
+      </p>
+
+      <figure style="margin: 24px 0; max-width: 380px;">
+        <img
+          src={withBase('/images/popup-overview.png')}
+          alt="AdShinobi v2.0.0 popup showing Protection On, page blocked count, per-site switch, and 15-minute pause"
+          width="360"
+          height="520"
+          style="width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border-strong);"
+        />
+      </figure>
+
+      <h2>Firefox (temporary load until AMO approval)</h2>
+      <ol>
+        <li>Download <code>adshinobi-2.0.0-firefox.zip</code> from the release links above.</li>
+        <li>Open <code>about:debugging#/runtime/this-firefox</code> in Firefox.</li>
+        <li>Click <strong>Load Temporary Add-on&hellip;</strong> and select the downloaded zip file.</li>
+      </ol>
+      <p style="font-size: 14px; color: var(--text-muted);">
+        Note: Firefox temporary add-ons unload when Firefox closes. Permanent Firefox installation
+        will be available as soon as Mozilla Add-ons (AMO) signs v2.0.0.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

@@ -2,6 +2,12 @@
 import GhostFibers from '../components/GhostFibers.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { withBase } from '../utils/url';
+import benchmark from '../../../docs/benchmarks/latest.json';
+
+const asSuite = benchmark.suites.adshinobi;
+const tcAfterPct = asSuite.detectors.turtlecute.uiPercent ?? 0;
+const tcAfterBlocked = asSuite.detectors.turtlecute.uiBlocked ?? asSuite.detectors.turtlecute.requestsBlocked;
+const tcAfterTotal = asSuite.detectors.turtlecute.uiTotal ?? asSuite.detectors.turtlecute.requestsTotal;
 
 const platformIcons = [
   { name: 'YouTube', icon: 'youtube.svg' },
@@ -42,13 +48,11 @@ const platformIcons = [
         <div class="ext-install-cluster">
           <div class="ext-cta-pair">
             <a
-              href="https://github.com/hashirsajid58200p/adShinobi"
+              href={withBase('/install')}
               class="btn btn-accent"
-              rel="noopener noreferrer"
-              target="_blank"
             >
-              <img src={withBase('/icons/iconify/github.svg')} alt="" width="16" height="16" class="icon-invert-dark" />
-              <span>Install from GitHub</span>
+              <img src={withBase('/icons/iconify/chrome.svg')} alt="" width="16" height="16" />
+              <span>Download for Chrome</span>
             </a>
             <div class="ext-browser-strip" aria-label="Supported browsers">
               <span class="ext-browser-ico" title="Chrome Web Store — pending review">
@@ -180,7 +184,9 @@ const platformIcons = [
               <img src={withBase('/images/mascot-shield.png')} alt="" width="40" height="40" loading="lazy" />
               <div>
                 <strong>Measured in real Chrome</strong>
-                <span>71% on Ad Blocker Test and 216 vs 165 blocked across 30 live sites with 0 broken logins.</span>
+                <span>
+                  {asSuite.summary.totalVisibleAdSlots} visible ad slots and {asSuite.summary.brokenCriticalFlows} broken logins across {asSuite.summary.sitesTested} sites; {tcAfterPct}% ({tcAfterBlocked}/{tcAfterTotal}) on Turtlecute.
+                </span>
               </div>
             </button>
 
@@ -221,7 +227,7 @@ const platformIcons = [
                   Off (12%)
                 </button>
                 <button type="button" class="proof-btn" data-proof="after" aria-pressed="true">
-                  AdShinobi On (71%)
+                  AdShinobi On ({tcAfterPct}%)
                 </button>
               </div>
             </div>
@@ -231,7 +237,7 @@ const platformIcons = [
                 src={withBase('/images/real/turtlecute-after.png')}
                 data-before={withBase('/images/real/turtlecute-before.png')}
                 data-after={withBase('/images/real/turtlecute-after.png')}
-                alt="Real Chrome capture of adblock.turtlecute.org with AdShinobi blocking 71%"
+                alt={`Real Chrome capture of adblock.turtlecute.org with AdShinobi blocking ${tcAfterPct}% (${tcAfterBlocked}/${tcAfterTotal})`}
                 width="1280"
                 height="720"
                 loading="lazy"
@@ -299,13 +305,11 @@ const platformIcons = [
       </div>
       <div class="closing-actions">
         <a
-          href="https://github.com/hashirsajid58200p/adShinobi"
+          href={withBase('/install')}
           class="btn btn-accent"
-          rel="noopener noreferrer"
-          target="_blank"
         >
-          <img src={withBase('/icons/iconify/github.svg')} alt="" width="16" height="16" class="icon-invert-dark" />
-          <span>Get AdShinobi</span>
+          <img src={withBase('/icons/iconify/chrome.svg')} alt="" width="16" height="16" />
+          <span>Download for Chrome</span>
         </a>
         <a href={withBase('/compare')} class="btn">
           30-site benchmark
