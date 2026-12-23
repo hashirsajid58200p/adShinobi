@@ -55,7 +55,7 @@ Two distinct families + functional monospace strictly for URLs, counts, and benc
 
 | Role | Family | Weights | Scale & Tracking |
 | :--- | :--- | :--- | :--- |
-| **Display (`--font-display`)** | `Bricolage Grotesque` (Google Fonts, `display=swap`, never Inter) | `600`, `700` | `H1`: `clamp(2.25rem, 5.2vw, 3.75rem)`, `line-height: 1.04`, `letter-spacing: -0.03em`; `H2`: `clamp(1.625rem, 3vw, 2.25rem)`, `line-height: 1.12`, `letter-spacing: -0.025em`; `H3`: `1.1875rem`, `line-height: 1.3` |
+| **Display (`--font-display`)** | `Space Grotesk` (Google Fonts, `display=swap`, never Inter) | `500`, `600`, `700` | `H1`: `clamp(2.15rem, 4.4vw, 3.45rem)`, `line-height: 1.03`, `letter-spacing: -0.035em`; `H2`: `clamp(1.5rem, 3vw, 2.15rem)`, `line-height: 1.12`, `letter-spacing: -0.025em`; `H3`: `1.125rem`, `line-height: 1.3` |
 | **Body (`--font-sans`)** | `IBM Plex Sans` | `400`, `500`, `600` | Base `16px`, `line-height: 1.6`, max measure `65ch`; lead `1.0625rem–1.1875rem` (`line-height: 1.55`) |
 | **Data (`--font-mono`)** | `JetBrains Mono` | `400`, `500`, `600` | `12.5px–14px`, `font-variant-numeric: tabular-nums` strictly for URLs, counters, versions, benchmark counts |
 
