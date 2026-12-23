@@ -118,7 +118,7 @@ describe('antiAdblockDefuser & youtubeAdDefuser', () => {
     expect(sanitized.playabilityStatus.status).toBe('OK');
   });
 
-  it('detects closed Shadow DOM ad tiles while preserving real video cards and WebBroom UI stubs', () => {
+  it('detects closed Shadow DOM ad tiles while preserving real video cards and AdShinobi UI stubs', () => {
     const parser = new DOMParser();
     const doc = parser.parseFromString('<!doctype html><html><body></body></html>', 'text/html');
 

@@ -21,5 +21,5 @@ AdShinobi runs **100% locally** inside your browser with zero external servers, 
 If you discover a security or privacy issue (for example, a main-world guard bypass, CSP/XSS issue in extension pages, or rule-parsing bug):
 
 1. Please **do not** open a public issue with exploit details.
-2. Report privately via GitHub Security Advisories on [`hashirsajid58200p/webbroom`](https://github.com/hashirsajid58200p/webbroom/security/advisories) or contact the maintainer directly.
+2. Report privately via GitHub Security Advisories on [`hashirsajid58200p/adShinobi`](https://github.com/hashirsajid58200p/adShinobi/security/advisories) or contact the maintainer directly.
 3. Include reproduction steps, browser/version, and impact so a fix can be verified and released promptly.

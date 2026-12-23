@@ -3,7 +3,7 @@
 **Effective Date:** December 22, 2026  
 **Extension:** AdShinobi: Stealth Ad & Popup Blocker  
 **Developer:** Hashir Sajid  
-**Source Code:** https://github.com/hashirsajid58200p/webbroom
+**Source Code:** https://github.com/hashirsajid58200p/adShinobi
 
 ---
 
@@ -72,4 +72,4 @@ AdShinobi requests only the permissions required to block ads, stop click-hijack
 ## 6. Contact
 
 If you have questions about privacy or security, please open an issue at:  
-https://github.com/hashirsajid58200p/webbroom/issues
+https://github.com/hashirsajid58200p/adShinobi/issues

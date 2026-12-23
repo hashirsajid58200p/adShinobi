@@ -22,7 +22,7 @@
   <img src="https://img.shields.io/badge/Firefox-Coming%20Soon-141e24?style=for-the-badge&logo=firefox-browser&logoColor=white" alt="Firefox Add-ons" />
 </p>
 
-> **AdShinobi is free and open source under GPL-3.0.** Formerly published as WebBroom — upgrading from v1.0.x migrates your saved settings, allowlists, and block counts automatically.
+> **AdShinobi is free and open source under GPL-3.0.** Every protection feature runs locally in your browser with zero accounts and zero telemetry.
 
 ---
 
@@ -68,8 +68,8 @@ Full policies: [Privacy Policy](./PRIVACY.md) · [Security Policy](./SECURITY.md
 Requires **Node.js 20+** and **npm 10+**:
 
 ```bash
-git clone https://github.com/hashirsajid58200p/webbroom.git
-cd webbroom
+git clone https://github.com/hashirsajid58200p/adShinobi.git
+cd adShinobi
 npm ci
 npm run build           # Chrome / Edge MV3 -> .output/chrome-mv3/
 npm run build:firefox   # Firefox MV3       -> .output/firefox-mv3/

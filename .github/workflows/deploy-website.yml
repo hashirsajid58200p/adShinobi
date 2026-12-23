@@ -40,7 +40,7 @@ jobs:
         working-directory: website
         env:
           SITE_URL: https://hashirsajid58200p.github.io
-          SITE_BASE: /webbroom
+          SITE_BASE: /adShinobi
         run: npm run build
 
       - name: Upload Pages artifact

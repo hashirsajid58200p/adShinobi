@@ -8,8 +8,8 @@
   `Block ads, popunders, redirect traps & trackers locally with 97,193 MV3 rules and an optional AI slop filter. Zero data.`
 - **Category:** Privacy & Security (Chrome/Edge) · Privacy & Security (Firefox AMO)
 - **License:** GNU General Public License v3.0 (GPL-3.0)
-- **Privacy Policy URL:** `https://hashirsajid58200p.github.io/webbroom/privacy` *(update to custom domain if purchased)*
-- **Homepage / Support URL:** `https://hashirsajid58200p.github.io/webbroom/` · `https://github.com/hashirsajid58200p/webbroom/issues`
+- **Privacy Policy URL:** `https://hashirsajid58200p.github.io/adShinobi/privacy` *(update to custom domain if purchased)*
+- **Homepage / Support URL:** `https://hashirsajid58200p.github.io/adShinobi/` · `https://github.com/hashirsajid58200p/adShinobi/issues`
 
 ---
 
@@ -52,15 +52,15 @@ Run these steps once the website is live on GitHub Pages (or a custom domain):
 
 ### Google Search Console
 1. Sign in at `https://search.google.com/search-console`
-2. Add property: URL prefix `https://hashirsajid58200p.github.io/webbroom/` (or custom domain)
+2. Add property: URL prefix `https://hashirsajid58200p.github.io/adShinobi/` (or custom domain)
 3. Verify ownership via HTML meta tag (add `<meta name="google-site-verification" ...>` in `website/src/layouts/BaseLayout.astro`) or DNS TXT record (if using a custom domain)
-4. Submit sitemap: `https://hashirsajid58200p.github.io/webbroom/sitemap.xml`
+4. Submit sitemap: `https://hashirsajid58200p.github.io/adShinobi/sitemap.xml`
 5. Request indexing for `/`, `/compare`, `/features`, and the 5 guide articles under `/blog/`
 
 ### Bing Webmaster Tools
 1. Sign in at `https://www.bing.com/webmasters`
 2. Import verified site directly from Google Search Console (1-click) or verify via `BingSiteAuth.xml`
-3. Submit sitemap: `https://hashirsajid58200p.github.io/webbroom/sitemap.xml`
-4. Verify `robots.txt` (`https://hashirsajid58200p.github.io/webbroom/robots.txt`) returns HTTP 200
+3. Submit sitemap: `https://hashirsajid58200p.github.io/adShinobi/sitemap.xml`
+4. Verify `robots.txt` (`https://hashirsajid58200p.github.io/adShinobi/robots.txt`) returns HTTP 200
 
 *Realistic expectation:* Ranking for the brand name **AdShinobi** is realistic quickly; generic head terms like "ad blocker" are dominated by decade-old sites and cannot be promised. The five focused guides target specific high-intent queries (`popup blocker for Chrome`, `stop sites opening new tabs`, `redirect blocker extension`, `block AI slop`, `hide AI overviews`).

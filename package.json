@@ -6,7 +6,7 @@
   "description": "AdShinobi — 100% local-first Manifest V3 stealth ad & popup blocker with optional AI slop filtering.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/hashirsajid58200p/webbroom.git"
+    "url": "https://github.com/hashirsajid58200p/adShinobi.git"
   },
   "type": "module",
   "scripts": {
