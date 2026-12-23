@@ -12,8 +12,8 @@ Generated on **2026-12-23** by `scripts/build-filters.ts` (machine-readable data
 | `badware_urlhaus` (Badware + URLhaus) | 6,851 | 0 | Yes (safe actions only, ASCII, no `<`) |
 | `popunder_redirects` | 179 | 3 | Yes (safe actions only, ASCII, no `<`) |
 | `annoyances_streaming` | 37 | 0 | Yes (safe actions only, ASCII, no `<`) |
-| `ad_redirects` (harmless stand-ins) | 608 | 5 | No (normal store review) |
-| **Total** | **127,084** | **8 / 1,000** | 6 safe + 1 redirect ruleset |
+| `ad_redirects` (harmless stand-ins) | 413 | 5 | No (normal store review) |
+| **Total** | **126,889** | **8 / 1,000** | 6 safe + 1 redirect ruleset |
 
 - Per-domain USER cosmetic maps: **6,573** domains
 - Reviewed per-domain scriptlet maps: **1,522** domains
@@ -47,6 +47,7 @@ Generated on **2026-12-23** by `scripts/build-filters.ts` (machine-readable data
 | Reason | Count |
 | :--- | ---: |
 | `main_frame_only_on_ad_list` | 557 |
+| `redirect_query_transform_handled_by_url_cleaner` | 199 |
 | `protected_cmp_or_auth_domain` | 68 |
 | `unsupported_action_modifyHeaders` | 32 |
 | `redirect_undefined_resource` | 14 |

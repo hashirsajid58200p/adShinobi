@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { buildGitHubIssueReportUrl } from '@/core/issueReporter';
 import { resolveDisplaySiteName } from '@/core/siteName';
 import {
   DEFAULT_SETTINGS,
@@ -261,6 +262,15 @@ export function App() {
       ? 'Protection On'
       : 'Protection Off';
 
+  const extensionVersion =
+    typeof browser.runtime?.getManifest === 'function'
+      ? browser.runtime.getManifest().version
+      : '2.0.0';
+  const reportIssueUrl = buildGitHubIssueReportUrl({
+    siteOrUrl: activeHost,
+    extensionVersion,
+  });
+
   return (
     <div className="popup-shell">
       <header className="popup-header">
@@ -437,6 +447,16 @@ export function App() {
           <SettingsIcon size={14} />
           <span>Settings, platforms &amp; AI Slop</span>
         </button>
+
+        <a
+          href={reportIssueUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="cf-btn cf-btn-ghost popup-report-link"
+          data-testid="popup-report-issue-link"
+        >
+          <span>Report broken site or missed ad</span>
+        </a>
 
         <div className="popup-support-footer" aria-label="Support and social links">
           <a

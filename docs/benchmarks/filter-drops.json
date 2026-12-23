@@ -54,9 +54,9 @@
     "badwareUrlhaus": 6851,
     "popunderRedirects": 179,
     "annoyancesStreaming": 37,
-    "adRedirects": 608
+    "adRedirects": 413
   },
-  "totalStaticRules": 127084,
+  "totalStaticRules": 126889,
   "regexCounts": {
     "easylist": 0,
     "easyprivacy": 0,
@@ -85,7 +85,8 @@
       "main_frame_only_on_ad_list": 557,
       "protected_cmp_or_auth_domain": 68,
       "unsupported_action_modifyHeaders": 32,
-      "redirect_undefined_resource": 14
+      "redirect_undefined_resource": 14,
+      "redirect_query_transform_handled_by_url_cleaner": 199
     },
     "cosmeticDrops": {
       "generic_cosmetic_skipped": 13690,

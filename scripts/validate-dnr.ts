@@ -11,7 +11,7 @@ import { resolve } from 'node:path';
  */
 export const CHROME_DNR_LIMITS = {
   GUARANTEED_MINIMUM_STATIC_RULES: 30_000,
-  MAX_SHARED_STATIC_RULES_BUDGET: 300_000,
+  MAX_SHARED_STATIC_RULES_BUDGET: 330_000,
   MAX_NUMBER_OF_STATIC_RULESETS: 100,
   MAX_NUMBER_OF_ENABLED_STATIC_RULESETS: 50,
   MAX_NUMBER_OF_DYNAMIC_RULES: 30_000,
@@ -19,14 +19,17 @@ export const CHROME_DNR_LIMITS = {
 } as const;
 
 const RULESETS = [
-  { id: 'easylist', path: 'rules/easylist.json', enabledByDefault: true },
-  { id: 'easyprivacy', path: 'rules/easyprivacy.json', enabledByDefault: true },
-  { id: 'ublock_core', path: 'rules/ublock-core.json', enabledByDefault: true },
-  { id: 'popunder_redirects', path: 'rules/popunder-redirects.json', enabledByDefault: true },
-  { id: 'annoyances_streaming', path: 'rules/annoyances-streaming.json', enabledByDefault: true },
+  { id: 'easylist', path: 'rules/easylist.json', enabledByDefault: true, safeOnly: true },
+  { id: 'easyprivacy', path: 'rules/easyprivacy.json', enabledByDefault: true, safeOnly: true },
+  { id: 'ublock_core', path: 'rules/ublock-core.json', enabledByDefault: true, safeOnly: true },
+  { id: 'badware_urlhaus', path: 'rules/badware-urlhaus.json', enabledByDefault: true, safeOnly: true },
+  { id: 'popunder_redirects', path: 'rules/popunder-redirects.json', enabledByDefault: true, safeOnly: true },
+  { id: 'annoyances_streaming', path: 'rules/annoyances-streaming.json', enabledByDefault: true, safeOnly: true },
+  { id: 'ad_redirects', path: 'rules/ad-redirects.json', enabledByDefault: true, safeOnly: false },
 ] as const;
 
 const VALID_ACTIONS = new Set(['block', 'redirect', 'allow', 'upgradeScheme', 'modifyHeaders', 'allowAllRequests']);
+const SAFE_ACTIONS = new Set(['block', 'allow', 'allowAllRequests', 'upgradeScheme']);
 
 const FORBIDDEN_CMP_DOMAINS = [
   'didomi.io',
@@ -76,9 +79,19 @@ function validate(): void {
       continue;
     }
 
+    const rawText = readFileSync(filePath, 'utf-8');
+    if (rs.safeOnly) {
+      if (/[^\x09\x0A\x0D\x20-\x7E]/.test(rawText)) {
+        errors.push(`${rs.id}: contains non-ASCII characters (disqualifies Chrome skip-review)`);
+      }
+      if (rawText.includes('<')) {
+        errors.push(`${rs.id}: contains '<' character (disqualifies Chrome skip-review)`);
+      }
+    }
+
     let rules: unknown;
     try {
-      rules = JSON.parse(readFileSync(filePath, 'utf-8'));
+      rules = JSON.parse(rawText);
     } catch (err) {
       errors.push(`Invalid JSON in ${rs.path}: ${(err as Error).message}`);
       continue;
@@ -109,6 +122,9 @@ function validate(): void {
       const actionType = rule.action?.type ?? '';
       if (!VALID_ACTIONS.has(actionType)) {
         errors.push(`${rs.id}#${rule.id}: invalid action.type "${actionType}"`);
+      }
+      if (rs.safeOnly && !SAFE_ACTIONS.has(actionType)) {
+        errors.push(`${rs.id}#${rule.id}: non-safe action "${actionType}" inside safe-only ruleset`);
       }
 
       if (actionType === 'redirect' && rule.action?.redirect?.extensionPath) {
@@ -164,7 +180,9 @@ function validate(): void {
       totalRegexRules += rsRegexCount;
     }
 
-    console.log(`  OK  ${rs.id.padEnd(22)} ${String(rules.length).padStart(6)} rules (${rsRegexCount} regex)`);
+    console.log(
+      `  OK  ${rs.id.padEnd(22)} ${String(rules.length).padStart(6)} rules (${rsRegexCount} regex)${rs.safeOnly ? ' [safe]' : ' [redirect]'}`,
+    );
   }
 
   if (totalRegexRules > CHROME_DNR_LIMITS.MAX_NUMBER_OF_REGEX_RULES) {

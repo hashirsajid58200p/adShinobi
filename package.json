@@ -19,6 +19,8 @@
     "filters:build": "tsx scripts/build-filters.ts",
     "filters:refresh": "tsx scripts/build-filters.ts --refresh",
     "filters:validate": "tsx scripts/validate-dnr.ts",
+    "verify:rules-only": "tsx scripts/verify-rules-only-release.ts",
+    "release:rules-only": "tsx scripts/build-rules-only-zip.ts",
     "postinstall": "wxt prepare",
     "typecheck": "wxt prepare && tsc --noEmit",
     "test": "vitest run",

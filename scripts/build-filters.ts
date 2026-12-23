@@ -354,10 +354,7 @@ function sanitizeAndSplitDnrRules(
           priority: Math.max(rule.priority ?? 1, 2),
         });
       } else if (rule.action.redirect?.transform) {
-        redirects.push({
-          ...rule,
-          priority: Math.max(rule.priority ?? 1, 2),
-        });
+        bump(drops.sanitizerDrops, 'redirect_query_transform_handled_by_url_cleaner');
       } else {
         bump(drops.sanitizerDrops, 'redirect_missing_target');
       }

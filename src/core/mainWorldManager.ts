@@ -149,30 +149,76 @@ export function syncMainWorldScripts(settings: AdShinobiSettings): Promise<void>
   return run;
 }
 
+function sameStringList(a: readonly string[] | undefined, b: readonly string[] | undefined): boolean {
+  const aa = a ?? [];
+  const bb = b ?? [];
+  if (aa.length !== bb.length) return false;
+  for (let i = 0; i < aa.length; i++) {
+    if (aa[i] !== bb[i]) return false;
+  }
+  return true;
+}
+
 async function performSyncMainWorldScripts(settings: AdShinobiSettings): Promise<void> {
   const scripting = browser.scripting;
   if (!scripting?.registerContentScripts || !scripting?.unregisterContentScripts) {
     return;
   }
 
+  let existing: Array<{
+    id: string;
+    matches?: string[];
+    excludeMatches?: string[];
+    js?: string[];
+  }> = [];
   try {
-    const existing = await scripting.getRegisteredContentScripts({
+    const found = await scripting.getRegisteredContentScripts({
       ids: [...ALL_MAIN_SCRIPT_IDS, ...LEGACY_MAIN_SCRIPT_IDS],
     });
-    const existingIds = existing.map((s) => s.id);
-    if (existingIds.length > 0) {
-      await scripting.unregisterContentScripts({ ids: existingIds });
+    if (Array.isArray(found)) {
+      existing = found;
     }
   } catch {
-    // Ignore unregister error if scripts were not yet registered
+    existing = [];
   }
 
   const desired = buildMainWorldRegistrations(settings);
-  if (desired.length === 0) return;
+  const desiredById = new Map(desired.map((s) => [s.id, s]));
+  const existingById = new Map(existing.map((s) => [s.id, s]));
 
-  try {
-    await scripting.registerContentScripts(desired);
-  } catch {
-    // Ignore registration error during browser teardown
+  // Only unregister scripts that were removed, legacy, or whose matches/excludeMatches actually changed
+  const toUnregister: string[] = [];
+  for (const ex of existing) {
+    const want = desiredById.get(ex.id);
+    if (
+      !want ||
+      !sameStringList(ex.matches, want.matches) ||
+      !sameStringList(ex.excludeMatches, want.excludeMatches) ||
+      !sameStringList(ex.js, want.js)
+    ) {
+      toUnregister.push(ex.id);
+    }
+  }
+
+  if (toUnregister.length > 0) {
+    try {
+      await scripting.unregisterContentScripts({ ids: toUnregister });
+    } catch {
+      // Ignore unregister error if scripts were not yet registered
+    }
+  }
+
+  const toRegister = desired.filter(
+    (spec) => !existingById.has(spec.id) || toUnregister.includes(spec.id),
+  );
+
+  // Register each script independently so fast 2-pattern guards (redirect-guard) never wait on
+  // large domain-scoped scriptlet lists.
+  for (const spec of toRegister) {
+    try {
+      await scripting.registerContentScripts([spec]);
+    } catch {
+      // Ignore registration error during browser teardown
+    }
   }
 }

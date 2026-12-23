@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
   "date": "2026-12-23",
-  "generatedAt": "2026-12-23T08:18:17.129Z",
+  "generatedAt": "2026-12-23T11:48:51.749Z",
   "extensionVersion": "2.0.0",
-  "commitSha": "b8c27d1",
-  "adshinobiStaticRules": 97193,
+  "commitSha": "f2f5624",
+  "adshinobiStaticRules": 126889,
   "adshinobiRegexRules": 8,
   "ubolVersion": "2026.1218.1630",
   "browser": "159.0.8154.6",
@@ -24,39 +24,41 @@
         "easylist",
         "easyprivacy",
         "ublock_core",
+        "badware_urlhaus",
         "popunder_redirects",
-        "annoyances_streaming"
+        "annoyances_streaming",
+        "ad_redirects"
       ],
       "registeredContentScripts": 3,
       "filteringMode": null,
       "summary": {
         "sitesTested": 30,
-        "sitesReachableNoWaf": 26,
-        "wafSites": 4,
-        "brokenSites": 1,
+        "sitesReachableNoWaf": 25,
+        "wafSites": 5,
+        "brokenSites": 0,
         "brokenCriticalFlows": 0,
         "sitesWithVisibleAds": 0,
         "totalVisibleAdSlots": 0,
-        "totalRequestsBlocked": 193,
-        "totalRequests": 2959,
-        "medianDomContentLoadedMs": 2087
+        "totalRequestsBlocked": 177,
+        "totalRequests": 3039,
+        "medianDomContentLoadedMs": 2078
       },
       "detectors": {
         "turtlecute": {
           "url": "https://adblock.turtlecute.org/",
-          "uiPercent": 69,
-          "uiBlocked": 90,
+          "uiPercent": 68,
+          "uiBlocked": 89,
           "uiTotal": 130,
-          "requestsBlocked": 87,
+          "requestsBlocked": 86,
           "requestsTotal": 143,
           "error": null
         },
         "adblockTester": {
           "url": "https://adblock-tester.com/",
-          "uiScore": 78,
+          "uiScore": 99,
           "uiMax": 100,
-          "requestsBlocked": 18,
-          "requestsTotal": 50,
+          "requestsBlocked": 28,
+          "requestsTotal": 44,
           "error": null
         },
         "canYouBlockIt": {
@@ -64,7 +66,7 @@
           "visibleAdSlots": 0,
           "visibleLargeImgs": 6,
           "requestsBlocked": 10,
-          "requestsTotal": 73,
+          "requestsTotal": 74,
           "error": null
         },
         "fiveFilters": {
@@ -86,8 +88,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 12,
-          "requestsTotal": 125,
-          "domContentLoadedMs": 1206,
+          "requestsTotal": 124,
+          "domContentLoadedMs": 1552,
           "pageErrors": 11
         },
         {
@@ -100,9 +102,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 17,
-          "requestsTotal": 72,
-          "domContentLoadedMs": 2087,
+          "requestsBlocked": 12,
+          "requestsTotal": 79,
+          "domContentLoadedMs": 2145,
           "pageErrors": 0
         },
         {
@@ -115,9 +117,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 19,
-          "requestsTotal": 109,
-          "domContentLoadedMs": 3849,
+          "requestsBlocked": 18,
+          "requestsTotal": 129,
+          "domContentLoadedMs": 6408,
           "pageErrors": 0
         },
         {
@@ -132,7 +134,7 @@
           "visibleAdSlots": 0,
           "requestsBlocked": 0,
           "requestsTotal": 6,
-          "domContentLoadedMs": 713,
+          "domContentLoadedMs": 759,
           "pageErrors": 0
         },
         {
@@ -145,9 +147,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 14,
-          "requestsTotal": 188,
-          "domContentLoadedMs": 2584,
+          "requestsBlocked": 12,
+          "requestsTotal": 195,
+          "domContentLoadedMs": 3494,
           "pageErrors": 1
         },
         {
@@ -155,14 +157,14 @@
           "category": "News",
           "name": "TechCrunch",
           "url": "https://techcrunch.com/",
-          "httpStatus": 0,
+          "httpStatus": 200,
           "wafBlocked": false,
-          "broken": true,
-          "brokenReason": "TimeoutError: page.goto: Timeout 15000ms exceeded.",
+          "broken": false,
+          "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 9,
-          "requestsTotal": 69,
-          "domContentLoadedMs": 15014,
+          "requestsBlocked": 17,
+          "requestsTotal": 99,
+          "domContentLoadedMs": 2362,
           "pageErrors": 0
         },
         {
@@ -176,8 +178,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 1,
-          "requestsTotal": 20,
-          "domContentLoadedMs": 2182,
+          "requestsTotal": 22,
+          "domContentLoadedMs": 3574,
           "pageErrors": 0
         },
         {
@@ -190,9 +192,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 1,
-          "requestsTotal": 213,
-          "domContentLoadedMs": 2399,
+          "requestsBlocked": 3,
+          "requestsTotal": 307,
+          "domContentLoadedMs": 2078,
           "pageErrors": 0
         },
         {
@@ -206,8 +208,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 0,
-          "requestsTotal": 88,
-          "domContentLoadedMs": 1243,
+          "requestsTotal": 86,
+          "domContentLoadedMs": 2090,
           "pageErrors": 0
         },
         {
@@ -220,9 +222,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 10,
-          "requestsTotal": 47,
-          "domContentLoadedMs": 1610,
+          "requestsBlocked": 9,
+          "requestsTotal": 46,
+          "domContentLoadedMs": 1665,
           "pageErrors": 0
         },
         {
@@ -237,7 +239,7 @@
           "visibleAdSlots": 0,
           "requestsBlocked": 0,
           "requestsTotal": 7,
-          "domContentLoadedMs": 1729,
+          "domContentLoadedMs": 2048,
           "pageErrors": 0
         },
         {
@@ -245,15 +247,15 @@
           "category": "Search",
           "name": "Google Search",
           "url": "https://www.google.com/search?q=weather",
-          "httpStatus": 200,
-          "wafBlocked": false,
+          "httpStatus": 429,
+          "wafBlocked": true,
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 0,
-          "requestsTotal": 19,
-          "domContentLoadedMs": 3813,
-          "pageErrors": 0
+          "requestsTotal": 15,
+          "domContentLoadedMs": 1195,
+          "pageErrors": 1
         },
         {
           "n": 13,
@@ -266,8 +268,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 6,
-          "requestsTotal": 735,
-          "domContentLoadedMs": 2184,
+          "requestsTotal": 704,
+          "domContentLoadedMs": 2360,
           "pageErrors": 0
         },
         {
@@ -281,8 +283,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 22,
-          "requestsTotal": 89,
-          "domContentLoadedMs": 2454,
+          "requestsTotal": 113,
+          "domContentLoadedMs": 2007,
           "pageErrors": 0
         },
         {
@@ -296,8 +298,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 0,
-          "requestsTotal": 14,
-          "domContentLoadedMs": 1139,
+          "requestsTotal": 15,
+          "domContentLoadedMs": 1032,
           "pageErrors": 0
         },
         {
@@ -311,8 +313,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 0,
-          "requestsTotal": 13,
-          "domContentLoadedMs": 649,
+          "requestsTotal": 12,
+          "domContentLoadedMs": 653,
           "pageErrors": 0
         },
         {
@@ -326,8 +328,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 3,
-          "requestsTotal": 42,
-          "domContentLoadedMs": 1959,
+          "requestsTotal": 38,
+          "domContentLoadedMs": 1680,
           "pageErrors": 0
         },
         {
@@ -340,9 +342,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 9,
-          "requestsTotal": 42,
-          "domContentLoadedMs": 1480,
+          "requestsBlocked": 4,
+          "requestsTotal": 34,
+          "domContentLoadedMs": 1148,
           "pageErrors": 0
         },
         {
@@ -357,7 +359,7 @@
           "visibleAdSlots": 0,
           "requestsBlocked": 1,
           "requestsTotal": 20,
-          "domContentLoadedMs": 5635,
+          "domContentLoadedMs": 5253,
           "pageErrors": 0
         },
         {
@@ -370,9 +372,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 2,
-          "requestsTotal": 89,
-          "domContentLoadedMs": 1386,
+          "requestsBlocked": 0,
+          "requestsTotal": 64,
+          "domContentLoadedMs": 1524,
           "pageErrors": 0
         },
         {
@@ -386,8 +388,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 0,
-          "requestsTotal": 21,
-          "domContentLoadedMs": 1458,
+          "requestsTotal": 38,
+          "domContentLoadedMs": 1299,
           "pageErrors": 0
         },
         {
@@ -402,7 +404,7 @@
           "visibleAdSlots": 0,
           "requestsBlocked": 0,
           "requestsTotal": 2,
-          "domContentLoadedMs": 696,
+          "domContentLoadedMs": 791,
           "pageErrors": 0
         },
         {
@@ -417,7 +419,7 @@
           "visibleAdSlots": 0,
           "requestsBlocked": 2,
           "requestsTotal": 333,
-          "domContentLoadedMs": 2944,
+          "domContentLoadedMs": 4882,
           "pageErrors": 12
         },
         {
@@ -432,7 +434,7 @@
           "visibleAdSlots": 0,
           "requestsBlocked": 2,
           "requestsTotal": 24,
-          "domContentLoadedMs": 1639,
+          "domContentLoadedMs": 1733,
           "pageErrors": 0
         },
         {
@@ -445,9 +447,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 8,
-          "requestsTotal": 39,
-          "domContentLoadedMs": 3375,
+          "requestsBlocked": 6,
+          "requestsTotal": 40,
+          "domContentLoadedMs": 2992,
           "pageErrors": 0
         },
         {
@@ -460,9 +462,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 15,
-          "requestsTotal": 110,
-          "domContentLoadedMs": 1662,
+          "requestsBlocked": 6,
+          "requestsTotal": 83,
+          "domContentLoadedMs": 2355,
           "pageErrors": 0
         },
         {
@@ -475,9 +477,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 27,
-          "requestsTotal": 140,
-          "domContentLoadedMs": 1265,
+          "requestsBlocked": 28,
+          "requestsTotal": 149,
+          "domContentLoadedMs": 2043,
           "pageErrors": 0
         },
         {
@@ -491,8 +493,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 12,
-          "requestsTotal": 150,
-          "domContentLoadedMs": 4508,
+          "requestsTotal": 124,
+          "domContentLoadedMs": 1857,
           "pageErrors": 0
         },
         {
@@ -507,7 +509,7 @@
           "visibleAdSlots": 0,
           "requestsBlocked": 0,
           "requestsTotal": 61,
-          "domContentLoadedMs": 4142,
+          "domContentLoadedMs": 2426,
           "pageErrors": 0
         },
         {
@@ -521,8 +523,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 1,
-          "requestsTotal": 72,
-          "domContentLoadedMs": 754,
+          "requestsTotal": 70,
+          "domContentLoadedMs": 810,
           "pageErrors": 0
         }
       ]
@@ -543,21 +545,21 @@
       "filteringMode": 1,
       "summary": {
         "sitesTested": 30,
-        "sitesReachableNoWaf": 26,
-        "wafSites": 4,
-        "brokenSites": 0,
+        "sitesReachableNoWaf": 25,
+        "wafSites": 5,
+        "brokenSites": 1,
         "brokenCriticalFlows": 0,
         "sitesWithVisibleAds": 3,
         "totalVisibleAdSlots": 30,
-        "totalRequestsBlocked": 172,
-        "totalRequests": 3153,
-        "medianDomContentLoadedMs": 1796
+        "totalRequestsBlocked": 158,
+        "totalRequests": 2637,
+        "medianDomContentLoadedMs": 2065
       },
       "detectors": {
         "turtlecute": {
           "url": "https://adblock.turtlecute.org/",
-          "uiPercent": 63,
-          "uiBlocked": 82,
+          "uiPercent": 62,
+          "uiBlocked": 81,
           "uiTotal": 130,
           "requestsBlocked": 80,
           "requestsTotal": 153,
@@ -576,7 +578,7 @@
           "visibleAdSlots": 0,
           "visibleLargeImgs": 6,
           "requestsBlocked": 9,
-          "requestsTotal": 77,
+          "requestsTotal": 76,
           "error": null
         },
         "fiveFilters": {
@@ -597,10 +599,10 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 12,
-          "requestsBlocked": 9,
-          "requestsTotal": 120,
-          "domContentLoadedMs": 781,
-          "pageErrors": 8
+          "requestsBlocked": 7,
+          "requestsTotal": 105,
+          "domContentLoadedMs": 2017,
+          "pageErrors": 7
         },
         {
           "n": 2,
@@ -613,8 +615,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 14,
-          "requestsTotal": 82,
-          "domContentLoadedMs": 1946,
+          "requestsTotal": 76,
+          "domContentLoadedMs": 1994,
           "pageErrors": 0
         },
         {
@@ -628,8 +630,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 16,
-          "requestsTotal": 122,
-          "domContentLoadedMs": 7414,
+          "requestsTotal": 125,
+          "domContentLoadedMs": 5530,
           "pageErrors": 0
         },
         {
@@ -643,8 +645,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 0,
-          "requestsTotal": 3,
-          "domContentLoadedMs": 712,
+          "requestsTotal": 4,
+          "domContentLoadedMs": 1078,
           "pageErrors": 0
         },
         {
@@ -658,8 +660,8 @@
           "brokenReason": null,
           "visibleAdSlots": 15,
           "requestsBlocked": 9,
-          "requestsTotal": 181,
-          "domContentLoadedMs": 1811,
+          "requestsTotal": 180,
+          "domContentLoadedMs": 3266,
           "pageErrors": 1
         },
         {
@@ -667,14 +669,14 @@
           "category": "News",
           "name": "TechCrunch",
           "url": "https://techcrunch.com/",
-          "httpStatus": 200,
+          "httpStatus": 0,
           "wafBlocked": false,
-          "broken": false,
-          "brokenReason": null,
+          "broken": true,
+          "brokenReason": "TimeoutError: page.goto: Timeout 15000ms exceeded.",
           "visibleAdSlots": 0,
-          "requestsBlocked": 5,
-          "requestsTotal": 78,
-          "domContentLoadedMs": 1659,
+          "requestsBlocked": 4,
+          "requestsTotal": 63,
+          "domContentLoadedMs": 15008,
           "pageErrors": 0
         },
         {
@@ -687,9 +689,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 2,
-          "requestsTotal": 26,
-          "domContentLoadedMs": 2263,
+          "requestsBlocked": 0,
+          "requestsTotal": 21,
+          "domContentLoadedMs": 2782,
           "pageErrors": 0
         },
         {
@@ -703,8 +705,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 3,
-          "requestsTotal": 304,
-          "domContentLoadedMs": 2170,
+          "requestsTotal": 250,
+          "domContentLoadedMs": 2087,
           "pageErrors": 0
         },
         {
@@ -719,7 +721,7 @@
           "visibleAdSlots": 0,
           "requestsBlocked": 0,
           "requestsTotal": 86,
-          "domContentLoadedMs": 1293,
+          "domContentLoadedMs": 1102,
           "pageErrors": 0
         },
         {
@@ -733,8 +735,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 9,
-          "requestsTotal": 49,
-          "domContentLoadedMs": 2562,
+          "requestsTotal": 48,
+          "domContentLoadedMs": 2042,
           "pageErrors": 0
         },
         {
@@ -748,8 +750,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 0,
-          "requestsTotal": 8,
-          "domContentLoadedMs": 1686,
+          "requestsTotal": 7,
+          "domContentLoadedMs": 1678,
           "pageErrors": 0
         },
         {
@@ -757,15 +759,15 @@
           "category": "Search",
           "name": "Google Search",
           "url": "https://www.google.com/search?q=weather",
-          "httpStatus": 200,
-          "wafBlocked": false,
+          "httpStatus": 429,
+          "wafBlocked": true,
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 0,
-          "requestsTotal": 16,
-          "domContentLoadedMs": 1718,
-          "pageErrors": 1
+          "requestsTotal": 5,
+          "domContentLoadedMs": 1319,
+          "pageErrors": 0
         },
         {
           "n": 13,
@@ -777,9 +779,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 4,
-          "requestsTotal": 704,
-          "domContentLoadedMs": 1849,
+          "requestsBlocked": 2,
+          "requestsTotal": 467,
+          "domContentLoadedMs": 2567,
           "pageErrors": 0
         },
         {
@@ -793,8 +795,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 23,
-          "requestsTotal": 112,
-          "domContentLoadedMs": 1780,
+          "requestsTotal": 114,
+          "domContentLoadedMs": 1749,
           "pageErrors": 0
         },
         {
@@ -808,8 +810,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 0,
-          "requestsTotal": 14,
-          "domContentLoadedMs": 769,
+          "requestsTotal": 13,
+          "domContentLoadedMs": 781,
           "pageErrors": 0
         },
         {
@@ -824,7 +826,7 @@
           "visibleAdSlots": 0,
           "requestsBlocked": 0,
           "requestsTotal": 13,
-          "domContentLoadedMs": 617,
+          "domContentLoadedMs": 907,
           "pageErrors": 0
         },
         {
@@ -837,9 +839,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 3,
-          "requestsTotal": 41,
-          "domContentLoadedMs": 2551,
+          "requestsBlocked": 2,
+          "requestsTotal": 40,
+          "domContentLoadedMs": 2771,
           "pageErrors": 0
         },
         {
@@ -852,9 +854,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 3,
-          "requestsTotal": 42,
-          "domContentLoadedMs": 2621,
+          "requestsBlocked": 6,
+          "requestsTotal": 36,
+          "domContentLoadedMs": 1092,
           "pageErrors": 0
         },
         {
@@ -869,7 +871,7 @@
           "visibleAdSlots": 0,
           "requestsBlocked": 1,
           "requestsTotal": 20,
-          "domContentLoadedMs": 5142,
+          "domContentLoadedMs": 8191,
           "pageErrors": 0
         },
         {
@@ -882,9 +884,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 2,
-          "requestsTotal": 92,
-          "domContentLoadedMs": 1333,
+          "requestsBlocked": 3,
+          "requestsTotal": 93,
+          "domContentLoadedMs": 2255,
           "pageErrors": 0
         },
         {
@@ -897,9 +899,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 0,
-          "requestsTotal": 38,
-          "domContentLoadedMs": 1183,
+          "requestsBlocked": 1,
+          "requestsTotal": 40,
+          "domContentLoadedMs": 1093,
           "pageErrors": 0
         },
         {
@@ -914,7 +916,7 @@
           "visibleAdSlots": 0,
           "requestsBlocked": 0,
           "requestsTotal": 2,
-          "domContentLoadedMs": 735,
+          "domContentLoadedMs": 838,
           "pageErrors": 0
         },
         {
@@ -928,8 +930,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 3,
-          "requestsTotal": 334,
-          "domContentLoadedMs": 3401,
+          "requestsTotal": 276,
+          "domContentLoadedMs": 3480,
           "pageErrors": 12
         },
         {
@@ -944,7 +946,7 @@
           "visibleAdSlots": 0,
           "requestsBlocked": 2,
           "requestsTotal": 24,
-          "domContentLoadedMs": 1639,
+          "domContentLoadedMs": 1918,
           "pageErrors": 0
         },
         {
@@ -959,7 +961,7 @@
           "visibleAdSlots": 0,
           "requestsBlocked": 6,
           "requestsTotal": 40,
-          "domContentLoadedMs": 2961,
+          "domContentLoadedMs": 3104,
           "pageErrors": 0
         },
         {
@@ -972,9 +974,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 3,
-          "requestsBlocked": 16,
-          "requestsTotal": 116,
-          "domContentLoadedMs": 1656,
+          "requestsBlocked": 5,
+          "requestsTotal": 85,
+          "domContentLoadedMs": 1567,
           "pageErrors": 0
         },
         {
@@ -988,8 +990,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 27,
-          "requestsTotal": 204,
-          "domContentLoadedMs": 1159,
+          "requestsTotal": 152,
+          "domContentLoadedMs": 1496,
           "pageErrors": 0
         },
         {
@@ -1003,8 +1005,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 12,
-          "requestsTotal": 149,
-          "domContentLoadedMs": 2030,
+          "requestsTotal": 150,
+          "domContentLoadedMs": 1905,
           "pageErrors": 0
         },
         {
@@ -1019,7 +1021,7 @@
           "visibleAdSlots": 0,
           "requestsBlocked": 2,
           "requestsTotal": 61,
-          "domContentLoadedMs": 1516,
+          "domContentLoadedMs": 3602,
           "pageErrors": 0
         },
         {
@@ -1033,8 +1035,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 1,
-          "requestsTotal": 72,
-          "domContentLoadedMs": 680,
+          "requestsTotal": 41,
+          "domContentLoadedMs": 4046,
           "pageErrors": 0
         }
       ]
@@ -1057,19 +1059,19 @@
         "sitesTested": 30,
         "sitesReachableNoWaf": 26,
         "wafSites": 4,
-        "brokenSites": 0,
+        "brokenSites": 1,
         "brokenCriticalFlows": 0,
         "sitesWithVisibleAds": 0,
         "totalVisibleAdSlots": 0,
-        "totalRequestsBlocked": 190,
-        "totalRequests": 3234,
-        "medianDomContentLoadedMs": 1876
+        "totalRequestsBlocked": 176,
+        "totalRequests": 2931,
+        "medianDomContentLoadedMs": 2021
       },
       "detectors": {
         "turtlecute": {
           "url": "https://adblock.turtlecute.org/",
-          "uiPercent": 65,
-          "uiBlocked": 84,
+          "uiPercent": 64,
+          "uiBlocked": 83,
           "uiTotal": 130,
           "requestsBlocked": 80,
           "requestsTotal": 153,
@@ -1079,16 +1081,16 @@
           "url": "https://adblock-tester.com/",
           "uiScore": 96,
           "uiMax": 100,
-          "requestsBlocked": 25,
-          "requestsTotal": 49,
+          "requestsBlocked": 22,
+          "requestsTotal": 46,
           "error": null
         },
         "canYouBlockIt": {
           "url": "https://canyoublockit.com/extreme-test/",
           "visibleAdSlots": 0,
-          "visibleLargeImgs": 0,
+          "visibleLargeImgs": 6,
           "requestsBlocked": 9,
-          "requestsTotal": 106,
+          "requestsTotal": 76,
           "error": null
         },
         "fiveFilters": {
@@ -1110,8 +1112,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 12,
-          "requestsTotal": 125,
-          "domContentLoadedMs": 1390,
+          "requestsTotal": 124,
+          "domContentLoadedMs": 1025,
           "pageErrors": 11
         },
         {
@@ -1125,8 +1127,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 14,
-          "requestsTotal": 75,
-          "domContentLoadedMs": 2018,
+          "requestsTotal": 74,
+          "domContentLoadedMs": 4106,
           "pageErrors": 0
         },
         {
@@ -1140,8 +1142,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 16,
-          "requestsTotal": 131,
-          "domContentLoadedMs": 4516,
+          "requestsTotal": 122,
+          "domContentLoadedMs": 4142,
           "pageErrors": 0
         },
         {
@@ -1155,8 +1157,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 0,
-          "requestsTotal": 6,
-          "domContentLoadedMs": 708,
+          "requestsTotal": 5,
+          "domContentLoadedMs": 724,
           "pageErrors": 0
         },
         {
@@ -1170,8 +1172,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 10,
-          "requestsTotal": 196,
-          "domContentLoadedMs": 2661,
+          "requestsTotal": 189,
+          "domContentLoadedMs": 2820,
           "pageErrors": 1
         },
         {
@@ -1179,14 +1181,14 @@
           "category": "News",
           "name": "TechCrunch",
           "url": "https://techcrunch.com/",
-          "httpStatus": 200,
+          "httpStatus": 0,
           "wafBlocked": false,
-          "broken": false,
-          "brokenReason": null,
+          "broken": true,
+          "brokenReason": "TimeoutError: page.goto: Timeout 15000ms exceeded.",
           "visibleAdSlots": 0,
-          "requestsBlocked": 5,
-          "requestsTotal": 83,
-          "domContentLoadedMs": 2043,
+          "requestsBlocked": 4,
+          "requestsTotal": 65,
+          "domContentLoadedMs": 15016,
           "pageErrors": 0
         },
         {
@@ -1199,9 +1201,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 8,
-          "requestsTotal": 57,
-          "domContentLoadedMs": 2460,
+          "requestsBlocked": 0,
+          "requestsTotal": 22,
+          "domContentLoadedMs": 3146,
           "pageErrors": 0
         },
         {
@@ -1215,8 +1217,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 3,
-          "requestsTotal": 281,
-          "domContentLoadedMs": 2151,
+          "requestsTotal": 278,
+          "domContentLoadedMs": 2505,
           "pageErrors": 0
         },
         {
@@ -1231,7 +1233,7 @@
           "visibleAdSlots": 0,
           "requestsBlocked": 0,
           "requestsTotal": 86,
-          "domContentLoadedMs": 1343,
+          "domContentLoadedMs": 1740,
           "pageErrors": 0
         },
         {
@@ -1244,9 +1246,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 9,
-          "requestsTotal": 49,
-          "domContentLoadedMs": 2241,
+          "requestsBlocked": 8,
+          "requestsTotal": 42,
+          "domContentLoadedMs": 2021,
           "pageErrors": 0
         },
         {
@@ -1260,8 +1262,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 0,
-          "requestsTotal": 7,
-          "domContentLoadedMs": 1691,
+          "requestsTotal": 8,
+          "domContentLoadedMs": 1857,
           "pageErrors": 0
         },
         {
@@ -1269,14 +1271,14 @@
           "category": "Search",
           "name": "Google Search",
           "url": "https://www.google.com/search?q=weather",
-          "httpStatus": 200,
-          "wafBlocked": false,
+          "httpStatus": 429,
+          "wafBlocked": true,
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 0,
-          "requestsTotal": 16,
-          "domContentLoadedMs": 2339,
+          "requestsTotal": 12,
+          "domContentLoadedMs": 987,
           "pageErrors": 1
         },
         {
@@ -1289,9 +1291,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 4,
-          "requestsTotal": 725,
-          "domContentLoadedMs": 2089,
+          "requestsBlocked": 2,
+          "requestsTotal": 475,
+          "domContentLoadedMs": 1804,
           "pageErrors": 0
         },
         {
@@ -1304,9 +1306,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 23,
-          "requestsTotal": 111,
-          "domContentLoadedMs": 1771,
+          "requestsBlocked": 22,
+          "requestsTotal": 91,
+          "domContentLoadedMs": 3627,
           "pageErrors": 0
         },
         {
@@ -1320,8 +1322,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 0,
-          "requestsTotal": 14,
-          "domContentLoadedMs": 776,
+          "requestsTotal": 15,
+          "domContentLoadedMs": 1331,
           "pageErrors": 0
         },
         {
@@ -1335,8 +1337,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 0,
-          "requestsTotal": 13,
-          "domContentLoadedMs": 631,
+          "requestsTotal": 12,
+          "domContentLoadedMs": 1507,
           "pageErrors": 0
         },
         {
@@ -1349,9 +1351,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 3,
-          "requestsTotal": 41,
-          "domContentLoadedMs": 1861,
+          "requestsBlocked": 1,
+          "requestsTotal": 20,
+          "domContentLoadedMs": 3897,
           "pageErrors": 0
         },
         {
@@ -1364,9 +1366,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 10,
-          "requestsTotal": 45,
-          "domContentLoadedMs": 929,
+          "requestsBlocked": 9,
+          "requestsTotal": 40,
+          "domContentLoadedMs": 2515,
           "pageErrors": 0
         },
         {
@@ -1381,7 +1383,7 @@
           "visibleAdSlots": 0,
           "requestsBlocked": 1,
           "requestsTotal": 20,
-          "domContentLoadedMs": 5144,
+          "domContentLoadedMs": 5156,
           "pageErrors": 0
         },
         {
@@ -1395,8 +1397,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 1,
-          "requestsTotal": 67,
-          "domContentLoadedMs": 846,
+          "requestsTotal": 77,
+          "domContentLoadedMs": 1260,
           "pageErrors": 0
         },
         {
@@ -1404,14 +1406,14 @@
           "category": "Shopping",
           "name": "Amazon",
           "url": "https://www.amazon.com/",
-          "httpStatus": 202,
-          "wafBlocked": true,
+          "httpStatus": 200,
+          "wafBlocked": false,
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 1,
-          "requestsTotal": 39,
-          "domContentLoadedMs": 840,
+          "requestsBlocked": 5,
+          "requestsTotal": 114,
+          "domContentLoadedMs": 2233,
           "pageErrors": 0
         },
         {
@@ -1426,7 +1428,7 @@
           "visibleAdSlots": 0,
           "requestsBlocked": 0,
           "requestsTotal": 2,
-          "domContentLoadedMs": 789,
+          "domContentLoadedMs": 1287,
           "pageErrors": 0
         },
         {
@@ -1440,8 +1442,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 3,
-          "requestsTotal": 362,
-          "domContentLoadedMs": 2956,
+          "requestsTotal": 434,
+          "domContentLoadedMs": 4054,
           "pageErrors": 12
         },
         {
@@ -1456,7 +1458,7 @@
           "visibleAdSlots": 0,
           "requestsBlocked": 2,
           "requestsTotal": 24,
-          "domContentLoadedMs": 1681,
+          "domContentLoadedMs": 1898,
           "pageErrors": 0
         },
         {
@@ -1471,7 +1473,7 @@
           "visibleAdSlots": 0,
           "requestsBlocked": 6,
           "requestsTotal": 40,
-          "domContentLoadedMs": 2648,
+          "domContentLoadedMs": 3401,
           "pageErrors": 0
         },
         {
@@ -1484,9 +1486,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 16,
-          "requestsTotal": 122,
-          "domContentLoadedMs": 1890,
+          "requestsBlocked": 14,
+          "requestsTotal": 115,
+          "domContentLoadedMs": 1704,
           "pageErrors": 0
         },
         {
@@ -1499,9 +1501,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 28,
-          "requestsTotal": 214,
-          "domContentLoadedMs": 1311,
+          "requestsBlocked": 27,
+          "requestsTotal": 146,
+          "domContentLoadedMs": 1426,
           "pageErrors": 0
         },
         {
@@ -1514,9 +1516,9 @@
           "broken": false,
           "brokenReason": null,
           "visibleAdSlots": 0,
-          "requestsBlocked": 12,
-          "requestsTotal": 153,
-          "domContentLoadedMs": 1598,
+          "requestsBlocked": 13,
+          "requestsTotal": 151,
+          "domContentLoadedMs": 1806,
           "pageErrors": 0
         },
         {
@@ -1531,7 +1533,7 @@
           "visibleAdSlots": 0,
           "requestsBlocked": 2,
           "requestsTotal": 61,
-          "domContentLoadedMs": 1372,
+          "domContentLoadedMs": 1386,
           "pageErrors": 0
         },
         {
@@ -1545,8 +1547,8 @@
           "brokenReason": null,
           "visibleAdSlots": 0,
           "requestsBlocked": 1,
-          "requestsTotal": 69,
-          "domContentLoadedMs": 688,
+          "requestsTotal": 67,
+          "domContentLoadedMs": 1638,
           "pageErrors": 0
         }
       ]

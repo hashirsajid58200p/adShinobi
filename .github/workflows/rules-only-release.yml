@@ -1,0 +1,64 @@
+name: Rules-Only Fast Release (Chrome Skip Review)
+
+on:
+  workflow_dispatch:
+    inputs:
+      baseline_tag:
+        description: 'Published GitHub release tag containing the baseline Chrome zip (e.g. v2.0.0)'
+        required: true
+        default: 'v2.0.0'
+      next_version:
+        description: 'Incremented extension version for the rules-only package (e.g. 2.0.1)'
+        required: true
+      refresh_lists:
+        description: 'Fetch latest upstream filter lists before packaging'
+        type: boolean
+        default: true
+
+jobs:
+  build-and-verify-rules-only:
+    name: Build & Verify Byte-Identical Safe Rules-Only Zip
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Refresh safe static rulesets
+        if: inputs.refresh_lists
+        run: npm run filters:refresh
+
+      - name: Validate compiled DNR rulesets (including ASCII / safe-rule checks)
+        run: npm run filters:validate
+
+      - name: Download published baseline Chrome zip
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p .output/baseline
+          gh release download "${{ inputs.baseline_tag }}" --pattern '*-chrome.zip' --dir .output/baseline
+          ls -lh .output/baseline/*.zip
+
+      - name: Build & verify byte-identical rules-only Chrome zip
+        run: |
+          BASELINE_ZIP=$(ls .output/baseline/*-chrome.zip | head -n 1)
+          OUT_ZIP=".output/adshinobi-${{ inputs.next_version }}-chrome-rules-only.zip"
+          npm run release:rules-only -- --baseline "$BASELINE_ZIP" --version "${{ inputs.next_version }}" --out "$OUT_ZIP"
+          npm run verify:rules-only -- "$BASELINE_ZIP" "$OUT_ZIP"
+
+      - name: Upload verified rules-only zip artifact (manual owner upload to Chrome Web Store)
+        uses: actions/upload-artifact@v4
+        with:
+          name: adshinobi-${{ inputs.next_version }}-chrome-rules-only
+          path: .output/*-rules-only.zip
+          retention-days: 14
