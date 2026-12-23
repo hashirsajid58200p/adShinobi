@@ -17,8 +17,9 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - Enabled `use_dynamic_url: true` for web-accessible surrogate resources on Chromium and removed detectable DOM attributes, fixed element IDs, custom page events, and production console logs.
 - Added automated weekly filter-list refresh workflow (`.github/workflows/refresh-filter-lists.yml`) and CI workflow (`.github/workflows/ci.yml`) running typecheck, unit tests, real Chromium Playwright E2E tests, Chrome/Firefox builds, and release zip packaging.
 - Added dedicated Playwright E2E suites for redirect attacks + legitimate popups (`tests/e2e/redirects.spec.ts`) and Phase 1 bug regressions (`tests/e2e/phase1-regressions.spec.ts`).
-- Published head-to-head 30-site benchmark vs. uBlock Origin Lite (`docs/BENCHMARK_VS_UBOL.md`), 160-post AI Slop evaluation (`docs/AI_SLOP_EVALUATION.md`), YouTube manual test guide (`docs/YOUTUBE_MANUAL_TEST.md`), third-party license attributions (`THIRD_PARTY_LICENSES.md`), and cross-browser release checklist (`docs/RELEASE_CHECKLIST.md`).
-- Tuned the optional AI Slop filter (still **OFF by default**, defaulting to `collapse` with reason + `"Show anyway"`), lowering false positives on the 160-post corpus from **12.5% → 0.0%** at `balanced` sensitivity while increasing recall from **73.8% → 98.8%**.
+- Published single-source JSON benchmark vs. uBlock Origin Lite Basic & Complete (`docs/benchmarks/latest.json` → `docs/BENCHMARK_VS_UBOL.md`), 120-post unseen holdout AI Slop evaluation (`docs/benchmarks/ai-slop-holdout.json` → `docs/AI_SLOP_EVALUATION.md`), headed Chrome YouTube test results (`docs/YOUTUBE_MANUAL_TEST.md`), third-party license attributions (`THIRD_PARTY_LICENSES.md`), and cross-browser release checklist (`docs/RELEASE_CHECKLIST.md`).
+- Evaluated the optional AI Slop filter (still **OFF by default**, defaulting to `collapse` with reason + `"Show anyway"`) on 120 unseen holdout posts (0.0% false positives, 31.7% recall at `balanced`; 45.0% recall at `strict`).
+- Removed test-site special-casing (`ANTI_ADBLOCK_DEFUSER_MATCHES`) so AdShinobi never behaves differently on ad blocker test or benchmark sites.
 
 ### Security
 - Resolved safe non-breaking dev dependency audit advisories (`adm-zip`, `shell-quote`, `tmp`, `esbuild`); production dependency audit remains at **0 vulnerabilities** (`npm audit --omit=dev`).

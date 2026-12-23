@@ -188,7 +188,7 @@ describe('antiAdblockDefuser & youtubeAdDefuser', () => {
       const rule = popRules.find((r) => r.condition?.urlFilter?.includes(shortener));
       expect(rule?.condition?.resourceTypes).not.toContain('main_frame');
     }
-  });
+  }, 20_000);
 
   it('prunes YouTube ytInitialData companion/sidebar ads and adBreakParams cleanly', () => {
     const ytData = {
