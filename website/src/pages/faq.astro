@@ -4,48 +4,50 @@ import { withBase } from '../utils/url';
 
 const faqs = [
   {
-    q: 'What happened to WebBroom? Will I lose my settings on upgrade?',
-    a: 'AdShinobi v2.0.0 is the direct successor to WebBroom v1.0.1 with a rebuilt 97,193-rule MV3 engine and hardened popup shield. It updates the existing browser store item, preserves the Firefox add-on ID, and automatically migrates your saved settings, allowlists, blocked domains, and block counts to the new storage keys.',
+    q: 'Does AdShinobi block YouTube video ads?',
+    a: 'Not reliably yet. In our December 23, 2026 headed Chrome test, 4 of 5 signed-out videos played without ads, 1 music video stalled before starting, mid-roll seeking reset to 0, and signed-in YouTube has not been tested. Until both signed-out and signed-in tests pass, we only claim YouTube Shorts hiding/redirect and watched-video filtering.',
+  },
+  {
+    q: 'Can websites detect AdShinobi?',
+    a: 'Yes. Any ad blocker can be detected by a determined site. AdShinobi avoids public extension events and page-writable flags, runs anti-adblock scripts only on domains listed in public filter lists, and never special-cases test sites.',
+  },
+  {
+    q: 'Does it work on Firefox?',
+    a: 'Yes, a Firefox zip is included in the v2.0.0 release. Until Mozilla Add-ons approves the listing, Firefox requires loading it as a temporary add-on in about:debugging. If you already use full uBlock Origin on Firefox, its older Firefox extension engine can still filter more deeply there.',
+  },
+  {
+    q: 'Does it work on phones?',
+    a: 'Not yet. AdShinobi is built and tested for desktop Chrome, Edge, and Firefox.',
+  },
+  {
+    q: 'Why does it need permission to access all websites?',
+    a: 'Browser network rules alone leave behind empty ad boxes, invisible click-trap layers, and cluttered social feeds. Host access lets AdShinobi collapse those elements locally in your browser without sending any data off your device.',
   },
   {
     q: 'Why is the AI Slop filter off by default?',
-    a: 'Heuristic text filtering can occasionally misclassify human writing that happens to stack common idioms. Keeping AI Slop strictly opt-in lets you choose when to turn it on. When enabled, it defaults to Collapse Stub mode, shows the exact trigger reason, and gives you a one-click "Show anyway" button.',
+    a: 'Deciding whether a post is "AI slop" is a judgment call, not an ad. Keeping it opt-in ensures nothing in your feed gets collapsed unexpectedly. When turned on, it defaults to Collapse mode with the exact trigger reason and a Show anyway button.',
   },
   {
-    q: 'Does AdShinobi block all ads or guarantee zero detection?',
-    a: 'No browser extension can honestly promise that. Ad networks and sites like YouTube change constantly. AdShinobi focuses on strong compiled MV3 filter coverage, targeted bundled scriptlets, low DOM fingerprinting, and honest benchmarks rather than inflated claims.',
+    q: 'What happens when I turn AdShinobi off for a site?',
+    a: 'One toggle in the toolbar popup disables network blocking, cosmetic hiding, popup guards, scriptlets, and URL cleanup for that domain permanently until you switch it back on. It never resets itself behind your back.',
   },
   {
-    q: 'Why does AdShinobi ask for access to all websites?',
-    a: 'Host permissions are needed so AdShinobi can inject per-domain cosmetic CSS to collapse leftover ad boxes, stop click-hijacks and invisible overlays on any site, and apply optional feed rules. None of your page data ever leaves your device.',
-  },
-  {
-    q: 'How are filter lists updated without downloading remote code?',
-    a: 'AdShinobi never downloads executable code or remote filter lists at runtime. A weekly GitHub Action compiles upstream EasyList, EasyPrivacy, and uBlock filters into static MV3 JSON rulesets, validates every rule against browser limits, and opens a pull request for review before release.',
-  },
-  {
-    q: 'Does AdShinobi work in Private / Incognito windows?',
-    a: 'Yes, once you enable "Allow in Incognito / Private Windows" in your browser settings. Per-tab block counts in private windows are stored strictly in memory and cleared as soon as the tab closes.',
-  },
-  {
-    q: 'Why do the Chrome, Edge, and Firefox store buttons say "Pending review"?',
-    a: 'We only mark store install buttons as live after each store listing is approved. Until then, you can download the v2.0.0 release package directly from our Install page and load it in under two minutes.',
+    q: 'Will upgrading from WebBroom v1.0.x keep my settings?',
+    a: 'Yes. AdShinobi v2.0.0 automatically migrates saved WebBroom v1.0.x allowlists, custom blocklists, site toggles, and counters into the new storage keys and preserves the Firefox add-on ID.',
   },
 ];
 ---
 
 <BaseLayout
   title="FAQ — AdShinobi"
-  description="Answers to common questions about AdShinobi, upgrading from WebBroom, permissions, filter updates, Private mode, and the optional AI Slop filter."
+  description="Plain answers about AdShinobi: YouTube status, detection, Firefox, mobile support, website permissions, the optional AI Slop filter, and upgrading from WebBroom."
   currentPath="/faq"
 >
   <section class="section">
     <div class="container">
-      <p class="meta-line">Frequently Asked Questions</p>
-      <h1>Plain answers, no fine print</h1>
+      <h1>Plain answers about AdShinobi</h1>
       <p class="lead">
-        Everything you need to know about how AdShinobi blocks ads and popups locally, how upgrades
-        work, and what it does and does not claim to do.
+        What AdShinobi blocks, where it still falls short, and how permissions and upgrades work.
       </p>
 
       <div class="faq-list">
@@ -58,7 +60,7 @@ const faqs = [
       </div>
 
       <p class="lead" style="margin-top: 28px;">
-        Need details on data handling? Read the <a href={withBase('/privacy')}>Privacy Policy</a> or
+        Need details on local storage? Read the <a href={withBase('/privacy')}>Privacy Policy</a> or
         inspect the <a href={withBase('/compare')}>30-site benchmark</a>.
       </p>
     </div>

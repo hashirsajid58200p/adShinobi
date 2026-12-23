@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/url';
+---
+
+<BaseLayout
+  title="Page Not Found — AdShinobi"
+  description="The page you requested could not be found on AdShinobi."
+  currentPath="/404"
+>
+  <section class="section">
+    <div class="container" style="max-width: 560px; text-align: center; padding: 40px 16px;">
+      <img
+        src={withBase('/images/mascot-paused.png')}
+        alt=""
+        width="64"
+        height="64"
+        style="margin: 0 auto 20px; border-radius: 12px;"
+      />
+      <h1>Page not found</h1>
+      <p class="lead" style="margin: 14px auto 0;">
+        That link does not exist or moved when we rebuilt the site.
+      </p>
+      <div style="margin-top: 24px; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+        <a href={withBase('/')} class="btn btn-accent">Back to home</a>
+        <a href={withBase('/install')} class="btn">Download AdShinobi</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

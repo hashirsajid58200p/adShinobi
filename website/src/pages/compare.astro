@@ -22,14 +22,11 @@ const fmtTc = (d: typeof as.detectors.turtlecute) => {
 >
   <section class="section">
     <div class="container">
-      <p class="meta-line">
-        Measured in real Chromium ({benchmark.browser}) · {benchmark.date} · commit{' '}
-        <code>{benchmark.commitSha}</code>
-      </p>
       <h1>AdShinobi vs uBlock Origin Lite</h1>
       <p class="lead">
-        Every number on this page is loaded directly from{' '}
-        <code>docs/benchmarks/latest.json</code>. We benchmarked AdShinobi v{benchmark.extensionVersion}{' '}
+        Measured in real Chromium (<code>{benchmark.browser}</code>) on {benchmark.date} at commit{' '}
+        <code>{benchmark.commitSha}</code>. Every number on this page loads directly from{' '}
+        <code>docs/benchmarks/latest.json</code>, comparing AdShinobi v{benchmark.extensionVersion}{' '}
         (with zero test-site special-casing) against official uBlock Origin Lite v{benchmark.ubolVersion}{' '}
         in both <strong>Basic</strong> (mode 1) and <strong>Complete</strong> (mode 3) across our
         fixed 30-site matrix and four public detector pages.
