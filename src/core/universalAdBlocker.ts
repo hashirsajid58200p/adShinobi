@@ -196,8 +196,6 @@ const COSMETIC_AD_SELECTORS = [
   '.floating-ad',
   '.bottom-ad-banner',
   '.popunder-overlay',
-  '[data-adshinobi-ad]',
-  '[data-adshinobi-shadow-ad="1"]',
 ].join(', ');
 
 const FLOATING_AD_TOKEN_PATTERN =
@@ -397,11 +395,6 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
   const reset = (doc: Document) => {
     restoreBucket(hiddenCosmetic);
     restoreBucket(hiddenAntiAdblock);
-
-    // Also restore any closed-Shadow-DOM ad hosts marked by MAIN-world attachShadow inspector
-    for (const host of doc.querySelectorAll<HTMLElement>('[data-adshinobi-shadow-ad="1"]')) {
-      host.style.removeProperty('display');
-    }
 
     if (blankedSubframeRoot) {
       doc.documentElement?.style.removeProperty('display');

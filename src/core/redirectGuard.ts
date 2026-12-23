@@ -1,3 +1,5 @@
+import { POPUP_BLOCKED_DOMAINS } from '@/generated/popupDomains';
+
 const TRUSTED_AUTH_HOSTS = new Set([
   'accounts.google.com',
   'appleid.apple.com',
@@ -137,7 +139,19 @@ export function isTrustedAuthHost(rawUrl: string): boolean {
 
 export function isKnownClickunderUrl(rawUrl: string): boolean {
   if (!rawUrl) return false;
-  return KNOWN_CLICKUNDER_URL_PATTERN.test(rawUrl);
+  if (KNOWN_CLICKUNDER_URL_PATTERN.test(rawUrl)) return true;
+  try {
+    let host = new URL(rawUrl).hostname.toLowerCase();
+    while (host.includes('.')) {
+      if (POPUP_BLOCKED_DOMAINS.has(host)) return true;
+      const dot = host.indexOf('.');
+      if (dot === -1) break;
+      host = host.slice(dot + 1);
+    }
+  } catch {
+    // Ignore non-URL strings
+  }
+  return false;
 }
 
 export function isSiteTrusted(

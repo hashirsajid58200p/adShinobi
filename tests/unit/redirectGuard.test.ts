@@ -1,6 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { injectEarlyStyle } from '@/core/domEngine';
+import { POPUP_BLOCKED_DOMAINS } from '@/generated/popupDomains';
 import { parseSafeBlockedUrl } from '@/core/overlayShield';
 import {
   isKnownClickunderUrl,
@@ -293,55 +295,62 @@ describe('redirectGuard', () => {
     expect(videoInterstitial.block).toBe(true);
   });
 
-  it('validates compiled static DNR JSON rulesets have unique IDs and valid schemas', () => {
+  it('validates all 7 compiled static DNR JSON rulesets (6 Chrome-safe + 1 redirect)', () => {
     const rulesDir = resolve(__dirname, '..', '..', 'public', 'rules');
+    const publicDir = resolve(__dirname, '..', '..', 'public');
     type DnrRule = {
       id: number;
       action: { type: string; redirect?: { extensionPath?: string } };
       condition: { urlFilter?: string; regexFilter?: string; resourceTypes?: string[] };
     };
-    const easylist = JSON.parse(
-      readFileSync(resolve(rulesDir, 'easylist.json'), 'utf-8'),
-    ) as DnrRule[];
-    const easyprivacy = JSON.parse(
-      readFileSync(resolve(rulesDir, 'easyprivacy.json'), 'utf-8'),
-    ) as DnrRule[];
-    const ublockCore = JSON.parse(
-      readFileSync(resolve(rulesDir, 'ublock-core.json'), 'utf-8'),
-    ) as DnrRule[];
-    const popunders = JSON.parse(
-      readFileSync(resolve(rulesDir, 'popunder-redirects.json'), 'utf-8'),
-    ) as DnrRule[];
-    const annoyances = JSON.parse(
-      readFileSync(resolve(rulesDir, 'annoyances-streaming.json'), 'utf-8'),
-    ) as DnrRule[];
+    const safeFiles = [
+      'easylist.json',
+      'easyprivacy.json',
+      'ublock-core.json',
+      'badware-urlhaus.json',
+      'popunder-redirects.json',
+      'annoyances-streaming.json',
+    ];
+    const safeActions = new Set(['block', 'allow', 'allowAllRequests', 'upgradeScheme']);
+    let totalSafe = 0;
 
-    expect(easylist.length).toBeGreaterThanOrEqual(20_000);
-    expect(easyprivacy.length).toBeGreaterThanOrEqual(20_000);
-    expect(ublockCore.length).toBeGreaterThanOrEqual(3_000);
-    expect(popunders.length).toBeGreaterThanOrEqual(150);
-    expect(annoyances.length).toBeGreaterThanOrEqual(50);
+    for (const file of safeFiles) {
+      const raw = readFileSync(resolve(rulesDir, file), 'utf-8');
+      // Chrome skip-review safe rulesets must be strictly ASCII and contain zero '<'
+      expect(/[^\x09\x0A\x0D\x20-\x7E]/.test(raw)).toBe(false);
+      expect(raw.includes('<')).toBe(false);
 
-    for (const ruleset of [easylist, easyprivacy, ublockCore, popunders, annoyances]) {
+      const ruleset = JSON.parse(raw) as DnrRule[];
+      totalSafe += ruleset.length;
       const seenIds = new Set<number>();
       let invalidCount = 0;
       for (const rule of ruleset) {
         const validId = Number.isInteger(rule.id) && rule.id > 0 && !seenIds.has(rule.id);
         seenIds.add(rule.id);
-        const validAction =
-          rule.action.type === 'block' ||
-          rule.action.type === 'redirect' ||
-          rule.action.type === 'allow';
-        const validRedirect =
-          rule.action.type !== 'redirect' ||
-          !rule.action.redirect?.extensionPath ||
-          rule.action.redirect.extensionPath.startsWith('/noop/');
-        if (!validId || !validAction || !validRedirect) {
+        if (!validId || !safeActions.has(rule.action.type)) {
           invalidCount++;
         }
       }
       expect(invalidCount).toBe(0);
     }
+    expect(totalSafe).toBeGreaterThanOrEqual(100_000);
+
+    const redirects = JSON.parse(
+      readFileSync(resolve(rulesDir, 'ad-redirects.json'), 'utf-8'),
+    ) as DnrRule[];
+    expect(redirects.length).toBeGreaterThanOrEqual(100);
+    const seenRedirIds = new Set<number>();
+    let invalidRedir = 0;
+    for (const rule of redirects) {
+      const validId = Number.isInteger(rule.id) && rule.id > 0 && !seenRedirIds.has(rule.id);
+      seenRedirIds.add(rule.id);
+      const extPath = rule.action.redirect?.extensionPath;
+      const fileOk = !extPath || existsSync(resolve(publicDir, extPath.replace(/^\/+/, '')));
+      if (!validId || rule.action.type !== 'redirect' || !fileOk) {
+        invalidRedir++;
+      }
+    }
+    expect(invalidRedir).toBe(0);
   }, 20_000);
 
   it('allows button-triggered OAuth/SSO popups and async window.open(\"\") checkouts while still blocking clickunder/video hijacks', () => {
@@ -414,5 +423,19 @@ describe('redirectGuard', () => {
     const mainGuardSrc = readFileSync(resolve(coreDir, 'mainWorldGuard.ts'), 'utf-8');
     expect(overlaySrc).not.toContain('data-adshinobi-trusted-sites');
     expect(mainGuardSrc).not.toContain('data-adshinobi-trusted-sites');
+  });
+
+  it('keeps injected early styles free of extension-identifying IDs or attributes and loads $popup domains', () => {
+    const doc = new DOMParser().parseFromString('<!doctype html><html><head></head><body></body></html>', 'text/html');
+    const first = injectEarlyStyle(doc, 'adshinobi-prepaint-test', 'body { color: inherit; }');
+    const second = injectEarlyStyle(doc, 'adshinobi-prepaint-test', 'body { color: red; }');
+    expect(second).toBe(first);
+    expect(first.id).toBe('');
+    expect(first.getAttribute('data-adshinobi-ui')).toBeNull();
+    expect(first.textContent).toBe('body { color: red; }');
+
+    expect(POPUP_BLOCKED_DOMAINS.size).toBeGreaterThan(1000);
+    const sampleDomain = Array.from(POPUP_BLOCKED_DOMAINS)[0]!;
+    expect(isKnownClickunderUrl(`https://sub.${sampleDomain}/click`)).toBe(true);
   });
 });

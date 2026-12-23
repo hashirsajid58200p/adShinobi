@@ -141,7 +141,7 @@ describe('antiAdblockDefuser & youtubeAdDefuser', () => {
     expect(isShadowRootAdContent(uiShadow, uiHost)).toBe(false);
   });
 
-  it('keeps all 5 MV3 DNR rulesets valid with unique IDs and active clickunder patterns', () => {
+  it('keeps all 7 MV3 DNR rulesets valid with unique IDs and active clickunder patterns', () => {
     expect(isKnownClickunderUrl('https://popads.net/pop?zone=1')).toBe(true);
     expect(isKnownClickunderUrl('https://propellerads.com/click?c=abc')).toBe(true);
 
@@ -150,8 +150,10 @@ describe('antiAdblockDefuser & youtubeAdDefuser', () => {
       'easylist.json',
       'easyprivacy.json',
       'ublock-core.json',
+      'badware-urlhaus.json',
       'popunder-redirects.json',
       'annoyances-streaming.json',
+      'ad-redirects.json',
     ];
     let totalRules = 0;
 

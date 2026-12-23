@@ -23,28 +23,35 @@ export function fastTextHash(input: string): string {
   return (hash >>> 0).toString(36);
 }
 
+const injectedStylesByDoc = new WeakMap<Document, Map<string, HTMLStyleElement>>();
+
 /**
- * Injects an idempotent early stylesheet to prevent Flash of Unstyled Slop (FOUS).
+ * Injects an idempotent early stylesheet to prevent Flash of Unstyled Slop (FOUS),
+ * tracked strictly in an isolated-world WeakMap with zero extension-specific DOM IDs or attributes.
  */
 export function injectEarlyStyle(
   doc: Document,
   styleId: string,
   cssText: string,
 ): HTMLStyleElement {
-  const existing = doc.getElementById(styleId);
-  if (existing && existing.tagName === 'STYLE') {
+  let styleMap = injectedStylesByDoc.get(doc);
+  if (!styleMap) {
+    styleMap = new Map<string, HTMLStyleElement>();
+    injectedStylesByDoc.set(doc, styleMap);
+  }
+  const existing = styleMap.get(styleId);
+  if (existing && existing.isConnected) {
     if (existing.textContent !== cssText) {
       existing.textContent = cssText;
     }
-    return existing as HTMLStyleElement;
+    return existing;
   }
 
   const style = doc.createElement('style');
-  style.id = styleId;
-  style.setAttribute('data-adshinobi-ui', 'style');
   registerInternalUiNode(style);
   style.textContent = cssText;
   (doc.head ?? doc.documentElement).appendChild(style);
+  styleMap.set(styleId, style);
   return style;
 }
 

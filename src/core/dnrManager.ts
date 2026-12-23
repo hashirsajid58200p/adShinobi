@@ -4,8 +4,10 @@ import type { AdShinobiSettings } from './types';
 export const RULESET_EASYLIST = 'easylist';
 export const RULESET_EASYPRIVACY = 'easyprivacy';
 export const RULESET_UBLOCK_CORE = 'ublock_core';
+export const RULESET_BADWARE_URLHAUS = 'badware_urlhaus';
 export const RULESET_POPUNDER_REDIRECTS = 'popunder_redirects';
 export const RULESET_ANNOYANCES_STREAMING = 'annoyances_streaming';
+export const RULESET_AD_REDIRECTS = 'ad_redirects';
 
 const ALLOWLIST_RULE_ID_BASE = 50_000;
 const MAX_ALLOWLIST_RULES = 999;
@@ -35,7 +37,13 @@ async function performSyncDnrRules(settings: AdShinobiSettings): Promise<void> {
   const enableRulesetIds: string[] = [];
   const disableRulesetIds: string[] = [];
 
-  const adTrackerRulesets = [RULESET_EASYLIST, RULESET_EASYPRIVACY, RULESET_UBLOCK_CORE];
+  const adTrackerRulesets = [
+    RULESET_EASYLIST,
+    RULESET_EASYPRIVACY,
+    RULESET_UBLOCK_CORE,
+    RULESET_BADWARE_URLHAUS,
+    RULESET_AD_REDIRECTS,
+  ];
   if (active && settings.adBlock.blockAdsTrackers) {
     enableRulesetIds.push(...adTrackerRulesets);
   } else {

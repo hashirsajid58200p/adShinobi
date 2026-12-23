@@ -36,6 +36,11 @@ export default defineConfig({
           path: 'rules/ublock-core.json',
         },
         {
+          id: 'badware_urlhaus',
+          enabled: true,
+          path: 'rules/badware-urlhaus.json',
+        },
+        {
           id: 'popunder_redirects',
           enabled: true,
           path: 'rules/popunder-redirects.json',
@@ -45,11 +50,25 @@ export default defineConfig({
           enabled: true,
           path: 'rules/annoyances-streaming.json',
         },
+        {
+          id: 'ad_redirects',
+          enabled: true,
+          path: 'rules/ad-redirects.json',
+        },
       ],
     },
     web_accessible_resources: [
       {
-        resources: ['noop/*.js', 'noop/*.gif'],
+        resources: [
+          'noop/*.js',
+          'noop/*.css',
+          'noop/*.gif',
+          'noop/*.png',
+          'noop/*.html',
+          'noop/*.json',
+          'noop/*.mp3',
+          'noop/*.mp4',
+        ],
         matches: ['http://*/*', 'https://*/*'],
         ...(browser !== 'firefox' ? { use_dynamic_url: true } : {}),
       },

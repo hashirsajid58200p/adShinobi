@@ -1,0 +1,144 @@
+{
+  "generatedAt": "2026-12-23",
+  "upstreamLists": [
+    {
+      "name": "easylist",
+      "license": "GPL-3.0 / CC-BY-SA 3.0",
+      "rawLines": 84420
+    },
+    {
+      "name": "easyprivacy",
+      "license": "GPL-3.0 / CC-BY-SA 3.0",
+      "rawLines": 57928
+    },
+    {
+      "name": "pgl-adservers",
+      "license": "Permissive (attribution, GPL-3.0 compatible)",
+      "rawLines": 3601
+    },
+    {
+      "name": "ublock-filters",
+      "license": "GPL-3.0",
+      "rawLines": 10496
+    },
+    {
+      "name": "ublock-privacy",
+      "license": "GPL-3.0",
+      "rawLines": 3456
+    },
+    {
+      "name": "ublock-unbreak",
+      "license": "GPL-3.0",
+      "rawLines": 6106
+    },
+    {
+      "name": "ublock-badware",
+      "license": "GPL-3.0",
+      "rawLines": 6894
+    },
+    {
+      "name": "ublock-quick-fixes",
+      "license": "GPL-3.0",
+      "rawLines": 755
+    },
+    {
+      "name": "urlhaus-online",
+      "license": "CC0 1.0 / MIT",
+      "rawLines": 2441
+    }
+  ],
+  "rulesetCounts": {
+    "easylist": 55654,
+    "easyprivacy": 57000,
+    "ublockCore": 6755,
+    "badwareUrlhaus": 6851,
+    "popunderRedirects": 179,
+    "annoyancesStreaming": 37,
+    "adRedirects": 608
+  },
+  "totalStaticRules": 127084,
+  "regexCounts": {
+    "easylist": 0,
+    "easyprivacy": 0,
+    "ublockCore": 0,
+    "badwareUrlhaus": 0,
+    "popunderRedirects": 3,
+    "annoyancesStreaming": 0,
+    "adRedirects": 5
+  },
+  "totalRegexRules": 8,
+  "domainCosmeticsCount": 6573,
+  "domainScriptletsCount": 1522,
+  "recoveredPopupDomains": 2520,
+  "rewrittenRedirectRuleLines": 148,
+  "drops": {
+    "converterErrors": {
+      "dnr_unsupported_regex_syntax": 247,
+      "dnr_unsupported_popup_modifier": 2817,
+      "dnr_unsupported_csp_modifier": 3,
+      "dnr_unsupported_redirect_allowlist": 52,
+      "dnr_other_conversion_error": 430,
+      "dnr_unsupported_option": 36,
+      "dnr_unsupported_header_regex": 4
+    },
+    "sanitizerDrops": {
+      "main_frame_only_on_ad_list": 557,
+      "protected_cmp_or_auth_domain": 68,
+      "unsupported_action_modifyHeaders": 32,
+      "redirect_undefined_resource": 14
+    },
+    "cosmeticDrops": {
+      "generic_cosmetic_skipped": 13690,
+      "too_many_domains_gt_12": 101,
+      "extended_or_procedural_css": 1298,
+      "css_injection_chars": 43,
+      "negated_only_or_invalid_domain": 465,
+      "selector_empty_or_too_long": 22
+    },
+    "scriptletDrops": {
+      "unreviewed_scriptlet:trusted-replace-xhr-response": 10,
+      "unreviewed_scriptlet:trusted-rpfr": 6,
+      "unreviewed_scriptlet:json-prune-fetch-response": 4,
+      "unreviewed_scriptlet:json-edit-fetch-response": 1,
+      "unreviewed_scriptlet:no-fetch-if": 39,
+      "unreviewed_scriptlet:json-edit": 4,
+      "unreviewed_scriptlet:rpnt": 26,
+      "unreviewed_scriptlet:json-prune-xhr-response": 4,
+      "unreviewed_scriptlet:jsonl-edit-xhr-response": 4,
+      "scriptlet_domain_count_invalid": 561,
+      "unreviewed_scriptlet:rmnt": 39,
+      "unreviewed_scriptlet:trusted-replace-argument": 13,
+      "unreviewed_scriptlet:nowebrtc": 42,
+      "unreviewed_scriptlet:no-xhr-if": 43,
+      "unreviewed_scriptlet:aost": 27,
+      "unreviewed_scriptlet:ra": 33,
+      "unreviewed_scriptlet:popads.net": 3,
+      "unreviewed_scriptlet:norafif": 1,
+      "unreviewed_scriptlet:set-cookie": 7,
+      "unreviewed_scriptlet:cookie-remover": 3,
+      "unreviewed_scriptlet:href-sanitizer": 1,
+      "unreviewed_scriptlet:trusted-prevent-fetch": 3,
+      "unreviewed_scriptlet:disable-newtab-links": 2,
+      "unreviewed_scriptlet:refresh-defuser": 4,
+      "unreviewed_scriptlet:set-local-storage-item": 3,
+      "unreviewed_scriptlet:trusted-prevent-xhr": 2,
+      "unreviewed_scriptlet:trusted-rpnt": 6,
+      "unreviewed_scriptlet:set-attr": 1,
+      "unreviewed_scriptlet:fingerprint2": 1,
+      "unreviewed_scriptlet:trusted-set": 3,
+      "unreviewed_scriptlet:trusted-set-cookie": 1,
+      "unreviewed_scriptlet:trusted-replace-outbound-text": 3,
+      "unreviewed_scriptlet:trusted-edit-inbound-object": 8,
+      "unreviewed_scriptlet:trusted-prevent-dom-bypass": 49,
+      "unreviewed_scriptlet:trusted-replace-node-text": 1,
+      "unreviewed_scriptlet:trusted-create-html": 7,
+      "unreviewed_scriptlet:trusted-set-attr": 4,
+      "unreviewed_scriptlet:trusted-override-element-method": 6,
+      "unreviewed_scriptlet:trusted-set-local-storage-item": 1,
+      "unreviewed_scriptlet:trusted-suppress-native-method": 56,
+      "unreviewed_scriptlet:prevent-fetch": 1
+    },
+    "recoveredPopupDomains": 2520,
+    "rewrittenRedirectRuleLines": 148
+  }
+}
