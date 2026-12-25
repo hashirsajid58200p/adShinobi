@@ -64,8 +64,8 @@ English
 | Screenshot 3 [RECOMMENDED] | 1280×800 PNG | ✅ Ready | `docs/store/screenshots/03-popups-shield-1280x800.png` |
 | Screenshot 4 | 1280×800 PNG | ✅ Ready | `docs/store/screenshots/04-platforms-1280x800.png` |
 | Screenshot 5 | 1280×800 PNG | ✅ Ready | `docs/store/screenshots/05-ai-slop-1280x800.png` |
-| Small Promo Tile [RECOMMENDED] | 440×280 PNG | ✅ Ready | `docs/store/screenshots/promo-small-440x280.png` |
-| Marquee Promo Tile | 1400×560 PNG | ⬜ Optional | — |
+| Small Promo Tile [RECOMMENDED] | 440×280 24-bit PNG | ✅ Ready | `docs/store/screenshots/promo-small-440x280.png` |
+| Marquee Promo Tile | 1400×560 24-bit PNG | ✅ Ready | `docs/store/screenshots/promo-marquee-1400x560.png` |
 
 ### Screenshot Notes
 1. `01-overview-1280x800.png` — Current AdShinobi v2.0.0 toolbar popup (zero-scroll dark UI) alongside the Ads & Popups Settings panel.
@@ -125,7 +125,10 @@ https://adshinobi.pages.dev/privacy
 Hashir Sajid
 
 **Contact Email** [REQUIRED]
-Use your verified, actively monitored developer email in the Chrome Web Store Developer Console (note: `support@adshinobi.com` is listed as a placeholder until the custom domain & email routing are configured; enter a working monitored email in the Console Account tab).
+`hs58200p@gmail.com`
+
+**Chrome Web Store Item ID**
+`hmhcgeiomcbpbojefhpgombokiolbhbf` (Store URL: `https://chromewebstore.google.com/detail/hmhcgeiomcbpbojefhpgombokiolbhbf`)
 
 **Support URL / Email** [RECOMMENDED]
 https://github.com/hashirsajid58200p/adShinobi/issues
