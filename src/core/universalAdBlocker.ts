@@ -249,6 +249,52 @@ const KNOWN_ANTI_ADBLOCK_WALL_SELECTORS = [
 const BACKDROP_TOKEN_PATTERN = /(?:^|[\s_-])(?:overlay|backdrop|dimmer|mask|modal-bg)(?:$|[\s_-])/i;
 
 /**
+ * Interactive communication, productivity, and developer web apps where heuristic full-DOM
+ * banner/modal sweeps are unnecessary and risk hiding avatars, video tiles, or glassmorphic UI.
+ * Network DNR rules and explicit site adapters still operate normally.
+ */
+const TRUSTED_INTERACTIVE_APP_HOSTS = new Set([
+  'meet.google.com',
+  'docs.google.com',
+  'drive.google.com',
+  'mail.google.com',
+  'calendar.google.com',
+  'accounts.google.com',
+  'ogs.google.com',
+  'chat.google.com',
+  'classroom.google.com',
+  'web.whatsapp.com',
+  'discord.com',
+  'app.slack.com',
+  'teams.microsoft.com',
+  'teams.live.com',
+  'zoom.us',
+  'app.zoom.us',
+  'figma.com',
+  'www.figma.com',
+  'notion.so',
+  'www.notion.so',
+  'linear.app',
+  'github.com',
+  'gitlab.com',
+  'vercel.com',
+  'dash.cloudflare.com',
+  'console.cloud.google.com',
+  'chrome.google.com',
+  'chromewebstore.google.com',
+]);
+
+export function isTrustedInteractiveAppHost(href: string): boolean {
+  if (!href) return false;
+  try {
+    const host = new URL(href).hostname.toLowerCase();
+    return TRUSTED_INTERACTIVE_APP_HOSTS.has(host);
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Protects empty/offscreen anti-adblock bait elements (like `<div class="ad-banner">&nbsp;</div>`
  * or `<ins class="adsbygoogle"></ins>`) from being hidden so site bait checks pass stealthily.
  */
@@ -344,8 +390,12 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
   const unblurredElements = new Set<HTMLElement>();
   const preAdMutedState = new WeakMap<HTMLVideoElement, boolean>();
   const boundPrerollVideos = new WeakSet<HTMLVideoElement>();
+  const lastVideoCheckAt = new WeakMap<HTMLVideoElement, number>();
   const activePrerollVideos = new Set<HTMLVideoElement>();
   const cleanElementSignatures = new WeakMap<HTMLElement, string>();
+  const cleanDisplaySignatures = new WeakMap<HTMLElement, string>();
+  const cleanModalSignatures = new WeakMap<HTMLElement, string>();
+  const cleanNoticeSignatures = new WeakMap<HTMLElement, string>();
   let blankedSubframeRoot = false;
   let unlockedBodyScroll = false;
   let cosmeticActive = false;
@@ -457,8 +507,15 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
 
     const win = doc.defaultView;
     const currentUrl = win?.location?.href ?? '';
+    const isInteractiveApp = isTrustedInteractiveAppHost(currentUrl);
     const handledInPass = new Set<HTMLElement>();
     let blockedAds = 0;
+
+    // On interactive communication/productivity apps (Google Meet, Docs, Gmail, WhatsApp Web, Discord, etc.)
+    // skip heuristic DOM/video/modal sweeps completely so avatars, video tiles, and glassmorphic UI never break or lag.
+    if (isInteractiveApp) {
+      return 0;
+    }
 
     if (settings.adBlock.cosmeticFiltering) {
       // 0. Subframe Self-Blanking: if we are running inside an IAB-sized ad subframe (`window !== window.top`),
@@ -686,6 +743,17 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
           if (isInternalUiNode(box) || hasHiddenAncestor(box) || handledInPass.has(box)) {
             continue;
           }
+          // Fast DOM-only pre-filter & signature cache BEFORE forcing layout via getBoundingClientRect()
+          if (box.childElementCount > 45) continue;
+          const dSig = `${typeof box.className === 'string' ? box.className : ''}|${box.childElementCount}|${box.getAttribute('style') ?? ''}`;
+          if (cleanDisplaySignatures.get(box) === dSig) continue;
+          if (
+            box.querySelector('a[href], iframe') === null &&
+            box.querySelector('svg text') === null
+          ) {
+            cleanDisplaySignatures.set(box, dSig);
+            continue;
+          }
 
           const verdict = classifyDisplayElement(box, win, currentUrl);
           if (verdict.isAd) {
@@ -698,6 +766,8 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
               handledInPass.add(box);
             }
             blockedAds++;
+          } else {
+            cleanDisplaySignatures.set(box, dSig);
           }
         }
 
@@ -756,17 +826,23 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
 
         const videos = doc.querySelectorAll<HTMLVideoElement>('video');
         for (const video of videos) {
+          if (video.srcObject != null || video.duration === Infinity) continue;
           if (!boundPrerollVideos.has(video)) {
             boundPrerollVideos.add(video);
             const onMediaEvent = () => {
-              if (cosmeticActive) {
-                handlePrerollVideo(video);
+              if (!cosmeticActive) return;
+              if (video.srcObject != null || video.duration === Infinity) return;
+              if (Number.isFinite(video.duration) && video.duration > 90 && !activePrerollVideos.has(video)) {
+                return;
               }
+              const now = Date.now();
+              if (now - (lastVideoCheckAt.get(video) ?? 0) < 750) return;
+              lastVideoCheckAt.set(video, now);
+              handlePrerollVideo(video);
             };
             video.addEventListener('loadedmetadata', onMediaEvent);
             video.addEventListener('durationchange', onMediaEvent);
             video.addEventListener('play', onMediaEvent);
-            video.addEventListener('timeupdate', onMediaEvent);
           }
           if (handlePrerollVideo(video)) {
             blockedAds++;
@@ -798,21 +874,6 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
       const vh = win.innerHeight || 720;
       let dismissedAnyWall = hiddenAntiAdblock.size > 0;
 
-      // Detect if the page currently has a blurred main container or backdrop-blur overlay
-      let pageHasBlurredContent = false;
-      const blurCheckNodes = doc.querySelectorAll<HTMLElement>(
-        'body, main, #content, #app, #root, body > div, body > section',
-      );
-      for (const n of blurCheckNodes) {
-        const s = win.getComputedStyle(n);
-        const f = s.filter || '';
-        const bf = (s as unknown as { backdropFilter?: string }).backdropFilter || '';
-        if (f.includes('blur') || bf.includes('blur')) {
-          pageHasBlurredContent = true;
-          break;
-        }
-      }
-
       // 5a. Known commercial anti-adblock roots (FundingChoices, Admiral, generic adblock modals)
       const knownWalls = doc.querySelectorAll<HTMLElement>(KNOWN_ANTI_ADBLOCK_WALL_SELECTORS);
       for (const wall of knownWalls) {
@@ -825,6 +886,7 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
       }
 
       // 5b. Generic fixed/modal anti-adblock walls (text-based, image-based, & slim top warning bars)
+      // Pre-check text & image signatures BEFORE calling getComputedStyle() so we avoid full-DOM layout thrashing.
       const modalCandidates = doc.querySelectorAll<HTMLElement>(
         'div, section, aside, dialog, [role="dialog"], [role="alertdialog"]',
       );
@@ -837,6 +899,16 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
         if (el.tagName === 'BODY' || el.tagName === 'MAIN' || el.querySelector('video')) {
           continue;
         }
+        const mSig = `${typeof el.className === 'string' ? el.className : ''}|${el.childElementCount}|${el.getAttribute('style') ?? ''}`;
+        if (cleanModalSignatures.get(el) === mSig) continue;
+
+        const text = (el.textContent ?? '').trim();
+        const isTextWall = isAntiAdblockModalText(text);
+        const isImageWall = !isTextWall && hasAntiAdblockImage(el);
+        if (!isTextWall && !isImageWall) {
+          cleanModalSignatures.set(el, mSig);
+          continue;
+        }
 
         const style = win.getComputedStyle(el);
         const zIndex = parseInt(style.zIndex, 10) || 0;
@@ -846,20 +918,14 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
           el.getAttribute('role') === 'alertdialog' ||
           el.tagName === 'DIALOG';
 
-        if (!isOverlay) continue;
-        if (style.position === 'fixed' && zIndex < 50 && el.tagName !== 'DIALOG') continue;
-
-        const text = (el.textContent ?? '').trim();
-        const isTextWall = isAntiAdblockModalText(text);
-        const isImageWall = hasAntiAdblockImage(el);
-        const isBlurredImageOverlay =
-          pageHasBlurredContent &&
-          zIndex >= 500 &&
-          el.querySelector('img') !== null &&
-          text.length <= 120 &&
-          el.querySelector('form, input[type="password"]') === null;
-
-        if (!isTextWall && !isImageWall && !isBlurredImageOverlay) continue;
+        if (!isOverlay) {
+          cleanModalSignatures.set(el, mSig);
+          continue;
+        }
+        if (style.position === 'fixed' && zIndex < 50 && el.tagName !== 'DIALOG') {
+          cleanModalSignatures.set(el, mSig);
+          continue;
+        }
 
         const rect = el.getBoundingClientRect();
         const isSlimAlertBar =
@@ -870,7 +936,6 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
         const isSignificant =
           isSlimAlertBar ||
           isImageWall ||
-          isBlurredImageOverlay ||
           el.tagName === 'DIALOG' ||
           el.getAttribute('role') === 'dialog' ||
           el.getAttribute('role') === 'alertdialog' ||
@@ -882,6 +947,8 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
           handledInPass.add(el);
           blockedAds++;
           dismissedAnyWall = true;
+        } else {
+          cleanModalSignatures.set(el, mSig);
         }
       }
 
@@ -892,11 +959,18 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
           continue;
         }
         if (bar.tagName === 'BODY' || bar.tagName === 'MAIN') continue;
-        if (bar.querySelector('video, main, article, nav, header, form')) continue;
+        const nSig = `${bar.childElementCount}|${bar.textContent?.length ?? 0}`;
+        if (cleanNoticeSignatures.get(bar) === nSig) continue;
+        if (bar.querySelector('video, main, article, nav, header, form')) {
+          cleanNoticeSignatures.set(bar, nSig);
+          continue;
+        }
 
         const txt = (bar.textContent ?? '').trim();
-        if (txt.length < 18 || txt.length > 260) continue;
-        if (!isAntiAdblockModalText(txt)) continue;
+        if (txt.length < 18 || txt.length > 260 || !isAntiAdblockModalText(txt)) {
+          cleanNoticeSignatures.set(bar, nSig);
+          continue;
+        }
 
         // Only hide the tightest banner container (skip huge layout wrappers)
         const rect = bar.getBoundingClientRect();

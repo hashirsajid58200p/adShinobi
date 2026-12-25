@@ -200,7 +200,7 @@ export function createDomObserver(
   let lastScanAt = 0;
   let lastHref = win?.location?.href ?? '';
   let disconnected = false;
-  const MIN_SCAN_INTERVAL_MS = 120;
+  const MIN_SCAN_INTERVAL_MS = 350;
 
   const runScan = () => {
     rafId = null;

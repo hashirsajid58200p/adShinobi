@@ -24,7 +24,7 @@ export const AD_IFRAME_HOST_PATTERN =
   /(?:doubleclick\.net|googlesyndication\.com|googleadservices|adsterra|profitablegate|highperformanceformat|effectivegatecpm|highcpmgate|topcreativeformat|popads\.net|popcash\.net|propellerads|monetag|hilltopads|adbutler\.com|adkernel\.com|mgid\.com|taboola\.com|outbrain\.com|revcontent\.com|adcash\.com|clickadu|galaksion|richads|rollerads|springserve|bidgear|clickaine|adskeeper|ad-maven|google_ads_iframe|adframe|adserver|adserve|delivery\/afr\.php|banner[-_]?ad)/i;
 
 export const KNOWN_VIDEO_EMBED_PATTERN =
-  /(?:youtube\.com|youtube-nocookie\.com|youtu\.be|vimeo\.com|dailymotion\.com|twitch\.tv|cloudflarestream|jwplayer|rumble\.com|odysee\.com|streamable\.com|loom\.com|wistia)/i;
+  /(?:youtube\.com|youtube-nocookie\.com|youtu\.be|vimeo\.com|dailymotion\.com|twitch\.tv|cloudflarestream|jwplayer|jwplatform|rumble\.com|odysee\.com|streamable\.com|loom\.com|wistia|bunny\.net|mediadelivery\.net|mux\.com|brightcove|kaltura|vidyard|facebook\.com\/plugins\/video|tiktok\.com\/embed|spotify\.com\/embed|soundcloud\.com\/player|accounts\.google\.com|ogs\.google\.com|meet\.google\.com|docs\.google\.com|drive\.google\.com|recaptcha|hcaptcha|turnstile|stripe\.com|paypal\.com)/i;
 
 export const EXPLICIT_AD_BADGE_PATTERN =
   /^(?:#?ad|ads|advertisement|adchoices|sponsored|promoted|advertentie|anzeige|publicité|anuncio)$/i;
@@ -80,12 +80,15 @@ export function matchesIabAdSize(width: number, height: number): boolean {
 }
 
 /**
- * Hard Veto #1: Protects real HTML5 video players (controls, seekbar, large player wrappers).
+ * Hard Veto #1: Protects real HTML5 video players, WebRTC streams (Google Meet/Zoom/Teams),
+ * live streams, and standalone video elements while still allowing explicit ad-badged video tiles.
  */
 export function isRealVideoPlayerContainer(el: Element, rect?: DOMRect | null): boolean {
   const video = el.querySelector<HTMLVideoElement>('video');
   if (!video) return false;
   if (video.controls) return true;
+  if (video.srcObject != null) return true;
+  if (video.duration === Infinity) return true;
   if (Number.isFinite(video.duration) && video.duration > 90) return true;
   if (
     el.querySelector(
@@ -98,6 +101,10 @@ export function isRealVideoPlayerContainer(el: Element, rect?: DOMRect | null): 
     return true;
   }
   if (rect && rect.width > 420) return true;
+  // Standalone <video> (not wrapped inside a clickable ad anchor) with no explicit ad badge is real video/WebRTC/preview
+  if (!video.closest('a[href]') && !hasExplicitAdBadge(el)) {
+    return true;
+  }
   return false;
 }
 
@@ -188,6 +195,11 @@ export function isLegitimateVideoEmbedFrame(
     return true;
   }
 
+  // Unstyled browser-default 300x150 iframes with a real src are often still resizing (e.g. embeds/widgets)
+  if (src && width === 300 && height === 150 && !frame.hasAttribute('width') && !frame.hasAttribute('height')) {
+    return true;
+  }
+
   // Same-origin iframes without ad tokens are protected unless explicitly exact IAB banner size
   if (src && currentUrl && isSameSiteOrigin(src, currentUrl) && !matchesIabAdSize(width, height)) {
     return true;
@@ -270,15 +282,20 @@ export function hasBlobOrTrackCreative(el: Element, win?: Window | null): boolea
   ) {
     return true;
   }
-  if (el.querySelector('img[src^="blob:"], img[srcset*="blob:"], [style*="blob:"]')) {
+  // Modern web apps (Google Meet, Drive, MSE video players, React avatars) routinely use blob: / data:image/ URLs.
+  // Only treat blob:/data:image/ media as an ad creative when wrapped in a clickable link (banner ad pattern).
+  if (el.querySelector('a[href]') === null) {
+    return false;
+  }
+  if (el.querySelector('a[href] img[src^="blob:"], a[href] img[srcset*="blob:"], a[href] [style*="blob:"]')) {
     return true;
   }
-  if (el.querySelector('video[src^="blob:"], video > source[src^="blob:"]')) {
+  if (el.querySelector('a[href] video[src^="blob:"], a[href] video > source[src^="blob:"]')) {
     return true;
   }
   if (win) {
     const bg = win.getComputedStyle(el).backgroundImage || '';
-    if (/url\(["']?(?:blob:|data:image\/)/i.test(bg)) return true;
+    if (/url\(["']?blob:/i.test(bg)) return true;
   }
   return false;
 }
@@ -328,7 +345,7 @@ export function classifyDisplayElement(
     return { isAd: false, score: 0, reasons: [] };
   }
 
-  const hasBgCreative = /url\(["']?(?:blob:|data:image\/)/i.test(
+  const hasBgCreative = /url\(["']?blob:/i.test(
     win.getComputedStyle(el).backgroundImage || '',
   );
   const hasMedia =
@@ -337,11 +354,19 @@ export function classifyDisplayElement(
     return { isAd: false, score: 0, reasons: [] };
   }
 
+  // A display ad box must have at least a clickable link, an ad badge, or an embedded iframe;
+  // standalone profile avatars, previews, and interactive app tiles with zero links/badges are never ads.
+  const hasClickableLink = el.querySelector('a[href]') !== null;
+  const hasAdBadge = hasExplicitAdBadge(el, win);
+  if (!hasClickableLink && !hasAdBadge && el.querySelector('iframe') === null) {
+    return { isAd: false, score: 0, reasons: [], vetoedBy: 'non-clickable-media-tile' };
+  }
+
   // Stage 2: Weighted Feature Scoring
   let score = 0;
   const reasons: string[] = [];
 
-  if (hasExplicitAdBadge(el, win)) {
+  if (hasAdBadge) {
     score += 65;
     reasons.push('explicit-ad-badge');
   }
@@ -402,7 +427,10 @@ export function classifyDisplayElement(
  * Hard-vetoes videos longer than 90s and NEVER triggers on generic "Skip 10s" / "Skip Intro" / Audio Description controls.
  */
 export function classifyVideoAdState(video: HTMLVideoElement, win: Window): VideoAdStateResult {
-  // Hard Veto: real movies, TV episodes, and long videos (> 90s) are NEVER pre-roll ads
+  // Hard Veto: WebRTC streams (Google Meet/Zoom/Teams), live streams, and long videos (> 90s) are NEVER pre-roll ads
+  if (video.srcObject != null || video.duration === Infinity) {
+    return { isAd: false, reason: 'veto-live-or-webrtc-stream', skipButton: null };
+  }
   if (Number.isFinite(video.duration) && video.duration > 90) {
     return { isAd: false, reason: 'veto-long-content-video', skipButton: null };
   }

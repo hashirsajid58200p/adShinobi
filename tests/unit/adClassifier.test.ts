@@ -180,4 +180,60 @@ describe('adClassifier (On-Device Dynamic Ad vs Content Engine)', () => {
     expect(neutralized).toBe(0);
     expect(playLayer.style.pointerEvents).not.toBe('none');
   });
+
+  it('never hides Google Meet profile avatars, blurred glassmorphic popups, WebRTC video tiles, or standalone MSE blob: videos', () => {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(
+      `<!doctype html><html><body>
+        <div id="glass-bar" style="backdrop-filter: blur(12px);">Toolbar</div>
+        <div id="meet-profile-popup" style="position:fixed;top:60px;right:20px;z-index:999;">
+          <img src="https://lh3.googleusercontent.com/a/avatar=s96-c" alt="User profile" />
+          <span>Alex Rivera</span>
+        </div>
+        <div id="meet-avatar-tile" style="background-image:url(data:image/png;base64,iVBORw0KGgo=);">
+          <img src="blob:https://app.example.test/avatar-123" alt="Participant" />
+        </div>
+        <div id="webrtc-tile">
+          <video id="webrtc-video" autoplay playsinline></video>
+        </div>
+        <div id="mse-player-box">
+          <video id="mse-video" src="blob:https://video.example.test/stream-1" autoplay playsinline></video>
+        </div>
+      </body></html>`,
+      'text/html',
+    );
+
+    const profilePopup = doc.getElementById('meet-profile-popup')!;
+    const avatarTile = doc.getElementById('meet-avatar-tile')!;
+    const webrtcTile = doc.getElementById('webrtc-tile')!;
+    const webrtcVideo = doc.getElementById('webrtc-video') as HTMLVideoElement;
+    const mseBox = doc.getElementById('mse-player-box')!;
+    const mseVideo = doc.getElementById('mse-video') as HTMLVideoElement;
+
+    profilePopup.getBoundingClientRect = () => makeRect(300, 250);
+    avatarTile.getBoundingClientRect = () => makeRect(300, 250);
+    webrtcTile.getBoundingClientRect = () => makeRect(300, 250);
+    mseBox.getBoundingClientRect = () => makeRect(320, 240);
+
+    Object.defineProperty(webrtcVideo, 'srcObject', { configurable: true, value: {} });
+    Object.defineProperty(webrtcVideo, 'duration', { configurable: true, value: Infinity });
+    webrtcVideo.muted = false;
+    mseVideo.muted = false;
+
+    expect(classifyDisplayElement(avatarTile, doc.defaultView!, 'https://app.example.test/').isAd).toBe(false);
+    expect(classifyDisplayElement(webrtcTile, doc.defaultView!, 'https://app.example.test/').isAd).toBe(false);
+    expect(classifyDisplayElement(mseBox, doc.defaultView!, 'https://video.example.test/').isAd).toBe(false);
+    expect(classifyVideoAdState(webrtcVideo, doc.defaultView!).isAd).toBe(false);
+    expect(classifyVideoAdState(mseVideo, doc.defaultView!).isAd).toBe(false);
+
+    const blocker = createUniversalAdBlocker();
+    blocker.scan(doc, structuredClone(DEFAULT_SETTINGS));
+
+    expect(profilePopup.style.display).not.toBe('none');
+    expect(avatarTile.style.display).not.toBe('none');
+    expect(webrtcTile.style.display).not.toBe('none');
+    expect(mseBox.style.display).not.toBe('none');
+    expect(webrtcVideo.muted).toBe(false);
+    expect(mseVideo.muted).toBe(false);
+  });
 });

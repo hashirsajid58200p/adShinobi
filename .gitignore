@@ -7,3 +7,5 @@ test-results/
 filters/raw/
 website/dist/
 website/.astro/
+# Local secrets written by `elevenlabs onboard`
+/.env
