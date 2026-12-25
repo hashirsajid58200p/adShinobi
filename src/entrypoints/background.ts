@@ -11,6 +11,7 @@ import {
   DEFAULT_STATS,
   getSettings,
   getStats,
+  isFilteringPaused,
   migrateLegacyStorage,
   migrateSettings,
   recordBlockedEvents,
@@ -48,26 +49,27 @@ function formatBadgeCount(count: number): string {
   return String(count);
 }
 
-let actionIconEnsured = false;
-async function ensureActionIcon(): Promise<void> {
-  if (actionIconEnsured || typeof browser.action?.setIcon !== 'function') return;
-  actionIconEnsured = true;
+let lastIconPausedState: boolean | null = null;
+async function syncActionIcon(paused: boolean): Promise<void> {
+  if (lastIconPausedState === paused || typeof browser.action?.setIcon !== 'function') return;
+  lastIconPausedState = paused;
+  const prefix = paused ? 'icon-paused' : 'icon';
   try {
     await browser.action.setIcon({
       path: {
-        16: '/icons/icon-16.png',
-        32: '/icons/icon-32.png',
-        48: '/icons/icon-48.png',
+        16: `/icons/${prefix}-16.png`,
+        32: `/icons/${prefix}-32.png`,
+        48: `/icons/${prefix}-48.png`,
+        128: `/icons/${prefix}-128.png`,
       },
     });
   } catch {
-    actionIconEnsured = false;
+    lastIconPausedState = null;
   }
 }
 
 async function updateTabBadge(tabId: number, total: number): Promise<void> {
   try {
-    await ensureActionIcon();
     await browser.action.setBadgeText({
       tabId,
       text: formatBadgeCount(total),
@@ -104,7 +106,11 @@ export default defineBackground(() => {
         });
         await browser.alarms?.clear(PAUSE_RESUME_ALARM).catch(() => {});
         await browser.alarms?.clear(LEGACY_PAUSE_RESUME_ALARM).catch(() => {});
-        await Promise.all([syncDnrRules(resumed), syncMainWorldScripts(resumed)]);
+        await Promise.all([
+          syncDnrRules(resumed),
+          syncMainWorldScripts(resumed),
+          syncActionIcon(isFilteringPaused(resumed)),
+        ]);
         return;
       }
       await schedulePauseResume(current);
@@ -145,10 +151,13 @@ export default defineBackground(() => {
 
   const initializeRules = async () => {
     try {
-      await ensureActionIcon();
       await migrateLegacyStorage();
       const settings = await getSettings();
-      await Promise.all([syncDnrRules(settings), syncMainWorldScripts(settings)]);
+      await Promise.all([
+        syncDnrRules(settings),
+        syncMainWorldScripts(settings),
+        syncActionIcon(isFilteringPaused(settings)),
+      ]);
       await schedulePauseResume(settings);
     } catch {
       // Ignore transient startup error
@@ -165,7 +174,11 @@ export default defineBackground(() => {
       const saved = await saveSettings(settings ?? DEFAULT_SETTINGS);
       const stats = await getStats();
       await browser.storage.local.set({ [STATS_STORAGE_KEY]: stats ?? DEFAULT_STATS });
-      await Promise.all([syncDnrRules(saved), syncMainWorldScripts(saved)]);
+      await Promise.all([
+        syncDnrRules(saved),
+        syncMainWorldScripts(saved),
+        syncActionIcon(isFilteringPaused(saved)),
+      ]);
       await schedulePauseResume(saved);
     } catch {
       // Ignore transient install storage error
@@ -191,6 +204,7 @@ export default defineBackground(() => {
     const nextSettings = migrateSettings(nextRaw);
     void syncDnrRules(nextSettings);
     void syncMainWorldScripts(nextSettings);
+    void syncActionIcon(isFilteringPaused(nextSettings));
     void schedulePauseResume(nextSettings);
   });
 

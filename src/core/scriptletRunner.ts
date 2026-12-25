@@ -55,7 +55,7 @@ export function runTargetedScriptlets(win: Window = window): number {
           name,
           args,
           engine: 'extension',
-          version: '1.0.1',
+          version: '2.0.0',
           verbose: false,
           domainName: host,
         },
