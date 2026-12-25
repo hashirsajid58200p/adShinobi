@@ -153,6 +153,16 @@ function validate(): void {
         if (/[^\x20-\x7E]/.test(cond.regexFilter)) {
           errors.push(`${rs.id}#${rule.id}: non-ASCII regexFilter`);
         }
+        // Chrome RE2 enforces a strict 2KB compiled memory limit per regexFilter.
+        // Large bounded quantifiers like [a-f0-9]{32} expand into many NFA states and get skipped by Chrome.
+        const largeQuant = cond.regexFilter.match(/\{(\d+)(?:,(\d*))?\}/);
+        if (largeQuant) {
+          const lo = Number(largeQuant[1]);
+          const hi = largeQuant[2] ? Number(largeQuant[2]) : lo;
+          if (lo >= 10 || hi >= 10) {
+            errors.push(`${rs.id}#${rule.id}: regexFilter bounded quantifier ${largeQuant[0]} risks exceeding Chrome 2KB RE2 memory limit`);
+          }
+        }
         try {
           new RegExp(cond.regexFilter, 'i');
         } catch (err) {

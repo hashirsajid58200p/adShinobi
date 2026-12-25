@@ -349,6 +349,13 @@ describe('redirectGuard', () => {
       if (!validId || rule.action.type !== 'redirect' || !fileOk) {
         invalidRedir++;
       }
+      if (rule.condition.regexFilter) {
+        // Prevent large bounded quantifiers like {32} that exceed Chrome RE2's 2KB memory limit
+        const largeQuant = rule.condition.regexFilter.match(/\{(\d+)(?:,(\d*))?\}/);
+        const lo = largeQuant ? Number(largeQuant[1]) : 0;
+        const hi = largeQuant && largeQuant[2] ? Number(largeQuant[2]) : lo;
+        expect(Math.max(lo, hi)).toBeLessThan(10);
+      }
     }
     expect(invalidRedir).toBe(0);
   }, 20_000);

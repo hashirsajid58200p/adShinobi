@@ -464,7 +464,8 @@
       }
     },
     "condition": {
-      "regexFilter": "^https?://[^/]+/[a-f0-9]{32}/invoke\\.js(\\?|$)",
+      "regexFilter": "^https?://[^/]+/[a-f0-9]+/invoke\\.js(\\?|$)",
+      "domainType": "thirdParty",
       "isUrlFilterCaseSensitive": false,
       "resourceTypes": [
         "script"
