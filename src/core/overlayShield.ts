@@ -118,6 +118,48 @@ export function scanAndNeutralizeOverlays(
     if (isInternalUiNode(el) || neutralizedOverlayMeta.has(el)) {
       continue;
     }
+
+    // Cheap DOM-only rejections BEFORE calling getComputedStyle() so we never force style
+    // recalculation on text containers, interactive UI, or native HTML popovers (which avoids
+    // triggering host-page CSS deprecation warnings like `position-visibility: anchors-visible`).
+    if (el.hasAttribute('popover')) continue;
+    if (el.style.pointerEvents === 'none' || el.style.display === 'none') continue;
+
+    const textLength = (el.textContent ?? '').trim().length;
+    if (textLength > 4) continue;
+
+    // Protect legitimate interactive player click-to-play/poster layers and UI modal/menu/popover backdrops
+    // (Primer/GitHub, Radix, Headless UI, MUI, Bootstrap, consent/dialog overlays) so sites never break.
+    if (el.tagName !== 'A') {
+      const tokens = `${el.id} ${typeof el.className === 'string' ? el.className : ''}`;
+      const isLegitUiLayer =
+        el.hasAttribute('role') ||
+        el.hasAttribute('aria-label') ||
+        el.hasAttribute('aria-modal') ||
+        el.hasAttribute('aria-hidden') ||
+        el.hasAttribute('tabindex') ||
+        Array.from(el.attributes).some(
+          (a) =>
+            a.name.startsWith('data-radix') ||
+            a.name.startsWith('data-headlessui') ||
+            a.name.startsWith('data-mui') ||
+            a.name.startsWith('data-dismiss') ||
+            a.name.startsWith('data-bs-') ||
+            a.name.startsWith('data-popover') ||
+            a.name.startsWith('data-tooltip'),
+        ) ||
+        /(?:vjs-|jw-|plyr|ytp-|fp-|poster|play[-_]?layer|click[-_]?to[-_]?play|controls?|backdrop|modal|dialog|drawer|popover|dropdown|menu|tooltip|lightbox|cookie|consent|anchored)/i.test(
+          tokens,
+        );
+      if (isLegitUiLayer) {
+        continue;
+      }
+    }
+
+    const hasMediaOrControls =
+      el.querySelector('video, audio, input, textarea, select, button, canvas, svg, img') !== null;
+    if (hasMediaOrControls) continue;
+
     const style = win.getComputedStyle(el);
     if (style.pointerEvents === 'none' || style.display === 'none' || style.visibility === 'hidden') {
       continue;
@@ -131,34 +173,6 @@ export function scanAndNeutralizeOverlays(
     const rect = el.getBoundingClientRect();
     if (rect.width < 120 || rect.height < 80) continue;
 
-    const hasMediaOrControls =
-      el.querySelector('video, audio, input, textarea, select, button, canvas, svg, img') !== null;
-
-    // Protect legitimate interactive player click-to-play/poster layers and UI modal/menu backdrops
-    // (Radix, Headless UI, MUI, Bootstrap, consent/dialog overlays) so sites never break.
-    if (el.tagName !== 'A') {
-      const tokens = `${el.id} ${typeof el.className === 'string' ? el.className : ''}`;
-      const isLegitUiLayer =
-        el.hasAttribute('role') ||
-        el.hasAttribute('aria-label') ||
-        el.hasAttribute('aria-modal') ||
-        el.hasAttribute('aria-hidden') ||
-        el.hasAttribute('tabindex') ||
-        Array.from(el.attributes).some((a) =>
-          a.name.startsWith('data-radix') ||
-          a.name.startsWith('data-headlessui') ||
-          a.name.startsWith('data-mui') ||
-          a.name.startsWith('data-dismiss') ||
-          a.name.startsWith('data-bs-'),
-        ) ||
-        /(?:vjs-|jw-|plyr|ytp-|fp-|poster|play[-_]?layer|click[-_]?to[-_]?play|controls?|backdrop|modal|dialog|drawer|popover|dropdown|menu|tooltip|lightbox|cookie|consent)/i.test(
-          tokens,
-        );
-      if (isLegitUiLayer) {
-        continue;
-      }
-    }
-
     const suspicious = isSuspiciousOverlay({
       position: style.position,
       zIndex,
@@ -168,7 +182,7 @@ export function scanAndNeutralizeOverlays(
       height: rect.height,
       viewportWidth,
       viewportHeight,
-      textLength: (el.textContent ?? '').trim().length,
+      textLength,
       hasMediaOrControls,
       coversMediaElement: elementCoversMedia(doc, rect),
     });
