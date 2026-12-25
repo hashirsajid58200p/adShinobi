@@ -54,7 +54,7 @@ export function SlopTesterPanel({ sensitivity }: SlopTesterPanelProps) {
     <>
       <div className="section-header section-header-mascot">
         <img
-          src="/icons/mascot-detective.png"
+          src="/icons/mascot-tester.png"
           alt=""
           width={60}
           height={60}

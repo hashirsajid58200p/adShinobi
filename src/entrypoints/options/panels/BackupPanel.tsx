@@ -46,7 +46,7 @@ export function BackupPanel({
     <>
       <div className="section-header section-header-mascot">
         <img
-          src="/icons/mascot-shield.png"
+          src="/icons/mascot-backup.png"
           alt=""
           width={60}
           height={60}
