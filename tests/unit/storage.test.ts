@@ -390,4 +390,17 @@ describe('urlCleaner', () => {
     expect(extractCleanHostname('https://www.streamportal.example/watch/123')).toBe('streamportal.example');
     expect(extractCleanHostname('about:newtab')).toBe('');
   });
+
+  it('rejects oversized settings imports (>512 KB) and caps allowlist sizes safely', () => {
+    const oversized = `{"globalEnabled":true,"pad":"${'a'.repeat(520_000)}"}`;
+    expect(() => importSettingsJson(oversized)).toThrow(/512 KB/);
+
+    const manyHosts = Array.from({ length: 650 }, (_, i) => `site-${i}.example.com`);
+    const imported = importSettingsJson(
+      JSON.stringify({
+        adBlock: { allowlistedSites: manyHosts },
+      }),
+    );
+    expect(imported.adBlock.allowlistedSites).toHaveLength(500);
+  });
 });

@@ -227,6 +227,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+const MAX_STRING_ARRAY_ITEMS = 500;
+const MAX_STRING_ITEM_LENGTH = 256;
+
 function normalizeStringArray(value: unknown, lowercase = false): string[] {
   if (!Array.isArray(value)) return [];
   return Array.from(
@@ -234,12 +237,12 @@ function normalizeStringArray(value: unknown, lowercase = false): string[] {
       value
         .filter((item): item is string => typeof item === 'string')
         .map((item) => {
-          const t = item.trim();
+          const t = item.trim().slice(0, MAX_STRING_ITEM_LENGTH);
           return lowercase ? t.toLowerCase() : t;
         })
         .filter((item) => item.length > 0),
     ),
-  );
+  ).slice(0, MAX_STRING_ARRAY_ITEMS);
 }
 
 function asBoolean(value: unknown, fallback: boolean): boolean {
@@ -991,7 +994,12 @@ export function exportSettingsJson(settings: AdShinobiSettings): string {
   return JSON.stringify(migrateSettings(settings), null, 2);
 }
 
+export const MAX_IMPORT_JSON_BYTES = 512_000;
+
 export function importSettingsJson(jsonText: string): AdShinobiSettings {
+  if (typeof jsonText !== 'string' || jsonText.length > MAX_IMPORT_JSON_BYTES) {
+    throw new Error('Settings backup exceeds maximum allowed size (512 KB)');
+  }
   let parsed: unknown;
   try {
     parsed = JSON.parse(jsonText);

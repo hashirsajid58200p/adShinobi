@@ -219,6 +219,8 @@ export default defineBackground(() => {
     });
   }
 
+  let suppressNextSyncPush = false;
+
   browser.storage.onChanged.addListener((changes, areaName) => {
     if (areaName === 'sync') {
       const syncedRaw = changes[SYNC_SETTINGS_KEY]?.newValue;
@@ -228,8 +230,15 @@ export default defineBackground(() => {
         if (!localSettings.cloudSyncEnabled) return;
         const incoming = migrateSettings(syncedRaw);
         if (JSON.stringify(incoming) === JSON.stringify(localSettings)) return;
-        await saveSettings(incoming);
-      })().catch(() => {});
+        suppressNextSyncPush = true;
+        try {
+          await saveSettings(incoming);
+        } finally {
+          suppressNextSyncPush = false;
+        }
+      })().catch(() => {
+        suppressNextSyncPush = false;
+      });
       return;
     }
     if (areaName !== 'local') return;
@@ -240,7 +249,7 @@ export default defineBackground(() => {
     void syncMainWorldScripts(nextSettings);
     void syncActionIcon(isFilteringPaused(nextSettings));
     void schedulePauseResume(nextSettings);
-    if (nextSettings.cloudSyncEnabled) {
+    if (nextSettings.cloudSyncEnabled && !suppressNextSyncPush) {
       void pushSettingsToCloudSync(nextSettings);
     }
   });
@@ -392,7 +401,37 @@ export default defineBackground(() => {
     },
   });
 
+  const MAX_REPORTED_DELTA_PER_EVENT = 500;
+  const clampDelta = (
+    raw: Partial<Record<keyof ReturnType<typeof createEmptyCounts>, number>> | undefined,
+  ) => {
+    if (!raw || typeof raw !== 'object') return undefined;
+    const safe: Partial<ReturnType<typeof createEmptyCounts>> = {};
+    for (const [cat, inc] of Object.entries(raw)) {
+      if (typeof inc === 'number' && Number.isFinite(inc) && inc > 0) {
+        safe[cat as keyof ReturnType<typeof createEmptyCounts>] = Math.min(
+          MAX_REPORTED_DELTA_PER_EVENT,
+          Math.floor(inc),
+        );
+      }
+    }
+    return safe;
+  };
+
+  const isExtensionUiSender = (sender: { id?: string; tab?: unknown; url?: string }): boolean => {
+    if (browser.runtime?.id && sender.id !== browser.runtime.id) return false;
+    if (sender.tab) return false;
+    if (sender.url && typeof browser.runtime?.getURL === 'function') {
+      const extPrefix = browser.runtime.getURL('' as never);
+      if (extPrefix && !sender.url.startsWith(extPrefix)) return false;
+    }
+    return true;
+  };
+
   browser.runtime.onMessage.addListener((rawMessage: unknown, sender, sendResponse) => {
+    if (browser.runtime?.id && sender.id && sender.id !== browser.runtime.id) {
+      return false;
+    }
     const message = rawMessage as RuntimeMessage | undefined;
     if (!message || typeof message !== 'object' || typeof message.type !== 'string') {
       return false;
@@ -404,6 +443,7 @@ export default defineBackground(() => {
         switch (message.type) {
           case 'REPORT_TAB_STATUS': {
             const tabId = sender.tab?.id;
+            const safeDelta = clampDelta(message.delta);
             const total = await enqueueStorageWrite(async () => {
               const reportedTotal = sumCounts(message.counts);
 
@@ -439,9 +479,9 @@ export default defineBackground(() => {
                 await updateTabBadge(tabId, mergedTotal);
               }
 
-              if (message.delta && !isIncognito) {
+              if (safeDelta && !isIncognito) {
                 const host = message.hostname ?? extractCleanHostname(message.url);
-                await recordBlockedEvents(message.delta, undefined, undefined, host);
+                await recordBlockedEvents(safeDelta, undefined, undefined, host);
               }
               return reportedTotal;
             });
@@ -451,13 +491,14 @@ export default defineBackground(() => {
 
           case 'REPORT_SUBFRAME_BLOCKED': {
             const tabId = sender.tab?.id;
+            const safeDelta = clampDelta(message.delta) ?? {};
             await enqueueStorageWrite(async () => {
               if (typeof tabId === 'number') {
                 const prevStatus = await readTabStatus(tabId, isIncognito);
                 const counts = prevStatus?.counts
                   ? { ...createEmptyCounts(), ...prevStatus.counts }
                   : createEmptyCounts();
-                for (const [cat, inc] of Object.entries(message.delta)) {
+                for (const [cat, inc] of Object.entries(safeDelta)) {
                   if (typeof inc === 'number' && inc > 0 && cat in counts) {
                     counts[cat as keyof typeof counts] += Math.floor(inc);
                   }
@@ -478,7 +519,7 @@ export default defineBackground(() => {
               }
               if (!isIncognito) {
                 const host = extractCleanHostname(sender.tab?.url ?? '');
-                await recordBlockedEvents(message.delta, undefined, undefined, host);
+                await recordBlockedEvents(safeDelta, undefined, undefined, host);
               }
             });
             sendResponse({ ok: true });
@@ -543,18 +584,30 @@ export default defineBackground(() => {
           }
 
           case 'GET_TAB_STATUS': {
+            if (!isExtensionUiSender(sender)) {
+              sendResponse({ ok: false, error: 'Unauthorized sender' });
+              return;
+            }
             const status = (await readTabStatus(message.tabId, false)) ?? null;
             sendResponse({ ok: true, status });
             return;
           }
 
           case 'GET_SETTINGS': {
+            if (!isExtensionUiSender(sender)) {
+              sendResponse({ ok: false, error: 'Unauthorized sender' });
+              return;
+            }
             const settings = await getSettings();
             sendResponse({ ok: true, settings });
             return;
           }
 
           case 'GET_STATS': {
+            if (!isExtensionUiSender(sender)) {
+              sendResponse({ ok: false, error: 'Unauthorized sender' });
+              return;
+            }
             const stats = await getStats();
             sendResponse({ ok: true, stats });
             return;
@@ -563,9 +616,13 @@ export default defineBackground(() => {
           case 'INJECT_COSMETIC_CSS': {
             const tabId = sender.tab?.id;
             const frameId = sender.frameId ?? 0;
-            if (typeof tabId === 'number') {
+            const verifiedUrl =
+              typeof sender.url === 'string' && /^https?:\/\//i.test(sender.url)
+                ? sender.url
+                : message.url;
+            if (typeof tabId === 'number' && verifiedUrl) {
               const settings = await getSettings();
-              await injectCosmeticCssForFrame(tabId, frameId, message.url, settings);
+              await injectCosmeticCssForFrame(tabId, frameId, verifiedUrl, settings);
             }
             sendResponse({ ok: true });
             return;
@@ -582,6 +639,10 @@ export default defineBackground(() => {
           }
 
           case 'RESET_STATS': {
+            if (!isExtensionUiSender(sender)) {
+              sendResponse({ ok: false, error: 'Unauthorized sender' });
+              return;
+            }
             await browser.storage.local.set({
               [STATS_STORAGE_KEY]: structuredClone(DEFAULT_STATS),
             });
@@ -590,12 +651,20 @@ export default defineBackground(() => {
           }
 
           case 'GET_CLOUD_SYNC_STATUS': {
+            if (!isExtensionUiSender(sender)) {
+              sendResponse({ ok: false, error: 'Unauthorized sender' });
+              return;
+            }
             const syncStatus = await getCloudSyncStatus();
             sendResponse({ ok: true, status: syncStatus });
             return;
           }
 
           case 'PUSH_CLOUD_SYNC': {
+            if (!isExtensionUiSender(sender)) {
+              sendResponse({ ok: false, error: 'Unauthorized sender' });
+              return;
+            }
             const settings = await getSettings();
             const result = await pushSettingsToCloudSync(settings);
             sendResponse({ ok: result.ok, result });
@@ -603,13 +672,22 @@ export default defineBackground(() => {
           }
 
           case 'PULL_CLOUD_SYNC': {
+            if (!isExtensionUiSender(sender)) {
+              sendResponse({ ok: false, error: 'Unauthorized sender' });
+              return;
+            }
             const pulled = await pullSettingsFromCloudSync();
             if (!pulled) {
               sendResponse({ ok: false, error: 'No synced profile backup found' });
               return;
             }
-            const saved = await saveSettings(pulled.settings);
-            sendResponse({ ok: true, settings: saved, updatedAt: pulled.updatedAt });
+            suppressNextSyncPush = true;
+            try {
+              const saved = await saveSettings(pulled.settings);
+              sendResponse({ ok: true, settings: saved, updatedAt: pulled.updatedAt });
+            } finally {
+              suppressNextSyncPush = false;
+            }
             return;
           }
 

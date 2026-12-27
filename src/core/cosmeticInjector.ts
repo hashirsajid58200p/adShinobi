@@ -58,11 +58,15 @@ async function loadDomainCosmeticMap(): Promise<DomainCosmeticMap> {
       try {
         const url = browser.runtime.getURL('/cosmetics/domain-cosmetics.json' as never);
         const resp = await fetch(url);
-        if (!resp.ok) return {};
+        if (!resp.ok) {
+          loadPromise = null;
+          return {};
+        }
         const parsed = (await resp.json()) as DomainCosmeticMap;
         cachedDomainMap = parsed && typeof parsed === 'object' ? parsed : {};
         return cachedDomainMap;
       } catch {
+        loadPromise = null;
         return {};
       }
     })();
