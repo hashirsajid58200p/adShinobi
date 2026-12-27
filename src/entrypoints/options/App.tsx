@@ -24,7 +24,6 @@ import { SupportBanner } from '@/ui/components/SupportBanner';
 import {
   ArchiveIcon,
   BarChartIcon,
-  ChevronRightIcon,
   DiscordIcon,
   FlaskIcon,
   GitHubIcon,
@@ -425,7 +424,7 @@ export function App() {
           <div className="rail-support" aria-label="Support and community links">
             <SupportBanner href={SUPPORT_LINKS.patreon} compact />
             <div className="rail-follow-block">
-              <span className="rail-follow-label">Community</span>
+              <span className="rail-follow-label">Links</span>
               <div className="rail-social-links">
                 <a
                   href={SUPPORT_LINKS.website}
@@ -470,19 +469,6 @@ export function App() {
                 </a>
               </div>
             </div>
-            <a
-              href={SUPPORT_LINKS.website}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rail-website-link"
-              data-testid="rail-website-link"
-            >
-              <span className="rail-website-left">
-                <GlobeIcon size={14} />
-                <span>adshinobi.xyz</span>
-              </span>
-              <ChevronRightIcon size={13} />
-            </a>
           </div>
         </aside>
 
