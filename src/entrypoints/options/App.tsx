@@ -424,7 +424,7 @@ export function App() {
           <div className="rail-support" aria-label="Support and community links">
             <SupportBanner href={SUPPORT_LINKS.patreon} compact />
             <div className="rail-follow-block">
-              <span className="rail-follow-label">Links</span>
+              <span className="rail-follow-label">Follow Me</span>
               <div className="rail-social-links">
                 <a
                   href={SUPPORT_LINKS.website}
