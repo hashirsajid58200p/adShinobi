@@ -309,25 +309,35 @@ export function installMainWorldRedirectGuard(win: Window = window): void {
 
   let bridgePort: MessagePort | null = null;
   let bridgeAcked = false;
+  const pendingPorts = new Set<MessagePort>();
   const queuedBlockedUrls: string[] = [];
+  const guardInstalledAt = Date.now();
+  const HANDSHAKE_WINDOW_MS = 3000;
 
   const sendInitPort = () => {
-    if (bridgeAcked) return;
-    try {
-      bridgePort?.close();
-    } catch {
-      // Ignore close error
-    }
+    if (bridgeAcked || pendingPorts.size >= 4) return;
     const ch = new MessageChannel();
-    bridgePort = ch.port1;
-    ch.port1.onmessage = (ev: MessageEvent) => {
+    const localPort = ch.port1;
+    pendingPorts.add(localPort);
+    localPort.onmessage = (ev: MessageEvent) => {
       const payload = ev.data as { kind?: string } | null;
-      if (payload?.kind === 'ack') {
+      if (payload?.kind === 'ack' && !bridgeAcked) {
         bridgeAcked = true;
+        bridgePort = localPort;
         win.removeEventListener('message', handleHandshakeReq);
+        for (const other of pendingPorts) {
+          if (other !== localPort) {
+            try {
+              other.close();
+            } catch {
+              // Ignore close error
+            }
+          }
+        }
+        pendingPorts.clear();
         for (const pendingUrl of queuedBlockedUrls.splice(0)) {
           try {
-            ch.port1.postMessage({ kind: 'blocked', targetUrl: pendingUrl });
+            localPort.postMessage({ kind: 'blocked', targetUrl: pendingUrl });
           } catch {
             // Ignore closed port error
           }
@@ -337,7 +347,12 @@ export function installMainWorldRedirectGuard(win: Window = window): void {
     try {
       win.postMessage({ type: PORT_HANDSHAKE_INIT }, '*', [ch.port2]);
     } catch {
-      // Ignore restricted frames
+      pendingPorts.delete(localPort);
+      try {
+        localPort.close();
+      } catch {
+        // Ignore close error
+      }
     }
   };
 
@@ -345,7 +360,7 @@ export function installMainWorldRedirectGuard(win: Window = window): void {
     if (ev.source !== win || bridgeAcked) return;
     const data = ev.data as { type?: string } | null;
     if (data?.type !== PORT_HANDSHAKE_REQ) return;
-    if (win.document.readyState !== 'loading') {
+    if (Date.now() - guardInstalledAt > HANDSHAKE_WINDOW_MS) {
       win.removeEventListener('message', handleHandshakeReq);
       return;
     }

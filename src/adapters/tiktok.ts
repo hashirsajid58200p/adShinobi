@@ -1,10 +1,7 @@
-import {
-  applyRootGates,
-  hideElementCleanly,
-  restoreElement,
-} from '@/core/domEngine';
+import { applyRootGates } from '@/core/domEngine';
 import { createEmptyCounts, isFilteringPaused, sumCounts } from '@/core/storage';
 import type { AdShinobiSettings } from '@/core/types';
+import { createAdapterTracker, hasExactLeafText } from './helpers';
 import type { AdapterScanResult, SiteAdapter } from './types';
 
 export const TIKTOK_PREPAINT_CSS = `
@@ -16,30 +13,9 @@ html[data-adshinobi-tt-nags="1"] [class*="DivGetAppBanner"] {
 }
 `;
 
-function hasExactLeafText(root: Element, pattern: RegExp): boolean {
-  const nodes = root.querySelectorAll('span, div, p, a');
-  for (const node of nodes) {
-    if (node.children.length > 0) continue;
-    const text = (node.textContent ?? '').trim();
-    if (pattern.test(text)) return true;
-  }
-  return false;
-}
-
 export function createTikTokAdapter(): SiteAdapter {
-  const hiddenElements = new Set<HTMLElement>();
-
-  const trackHide = (el: HTMLElement, reason: string, category: string) => {
-    hideElementCleanly(el, reason, category);
-    hiddenElements.add(el);
-  };
-
-  const reset = () => {
-    for (const el of hiddenElements) {
-      restoreElement(el);
-    }
-    hiddenElements.clear();
-  };
+  const tracker = createAdapterTracker();
+  const { trackHide, reset } = tracker;
 
   const syncGates = (doc: Document, settings: AdShinobiSettings) => {
     const active = !isFilteringPaused(settings) && settings.sites.tiktok.enabled;
@@ -66,9 +42,8 @@ export function createTikTokAdapter(): SiteAdapter {
       if (tt.hidePromoNags) {
         trackHide(nag, 'TikTok promo nag', 'ads');
         counts.ads++;
-      } else if (hiddenElements.has(nag)) {
-        restoreElement(nag);
-        hiddenElements.delete(nag);
+      } else {
+        tracker.restoreIfTracked(nag);
       }
     }
 
@@ -95,10 +70,7 @@ export function createTikTokAdapter(): SiteAdapter {
         continue;
       }
 
-      if (hiddenElements.has(item)) {
-        restoreElement(item);
-        hiddenElements.delete(item);
-      }
+      tracker.restoreIfTracked(item);
     }
 
     return { counts, total: sumCounts(counts) };

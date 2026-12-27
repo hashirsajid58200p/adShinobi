@@ -1,10 +1,7 @@
-import {
-  applyRootGates,
-  hideElementCleanly,
-  restoreElement,
-} from '@/core/domEngine';
+import { applyRootGates } from '@/core/domEngine';
 import { createEmptyCounts, isFilteringPaused, sumCounts } from '@/core/storage';
 import type { AdShinobiSettings } from '@/core/types';
+import { createAdapterTracker, hasExactLeafText } from './helpers';
 import type { AdapterScanResult, SiteAdapter } from './types';
 
 export const TWITCH_PREPAINT_CSS = `
@@ -22,30 +19,9 @@ html[data-adshinobi-tw-sidebar="1"] [data-a-target="side-nav-recommended-section
 }
 `;
 
-function hasExactLeafText(root: Element, pattern: RegExp): boolean {
-  const nodes = root.querySelectorAll('span, div, p, a');
-  for (const node of nodes) {
-    if (node.children.length > 0) continue;
-    const text = (node.textContent ?? '').trim();
-    if (pattern.test(text)) return true;
-  }
-  return false;
-}
-
 export function createTwitchAdapter(): SiteAdapter {
-  const hiddenElements = new Set<HTMLElement>();
-
-  const trackHide = (el: HTMLElement, reason: string, category: string) => {
-    hideElementCleanly(el, reason, category);
-    hiddenElements.add(el);
-  };
-
-  const reset = () => {
-    for (const el of hiddenElements) {
-      restoreElement(el);
-    }
-    hiddenElements.clear();
-  };
+  const tracker = createAdapterTracker();
+  const { trackHide, reset } = tracker;
 
   const syncGates = (doc: Document, settings: AdShinobiSettings) => {
     const active = !isFilteringPaused(settings) && settings.sites.twitch.enabled;
@@ -73,9 +49,8 @@ export function createTwitchAdapter(): SiteAdapter {
       if (tw.hideAdBanners) {
         trackHide(banner, 'Twitch ad banner', 'ads');
         counts.ads++;
-      } else if (hiddenElements.has(banner)) {
-        restoreElement(banner);
-        hiddenElements.delete(banner);
+      } else {
+        tracker.restoreIfTracked(banner);
       }
     }
 
@@ -87,9 +62,8 @@ export function createTwitchAdapter(): SiteAdapter {
       if (tw.hideSidebarClutter) {
         trackHide(sb, 'Twitch sidebar recommended', 'shorts');
         counts.shorts++;
-      } else if (hiddenElements.has(sb)) {
-        restoreElement(sb);
-        hiddenElements.delete(sb);
+      } else {
+        tracker.restoreIfTracked(sb);
       }
     }
 
@@ -102,9 +76,8 @@ export function createTwitchAdapter(): SiteAdapter {
       if (tw.hidePromoted && isPromoted) {
         trackHide(card, 'Twitch Promoted stream', 'ads');
         counts.ads++;
-      } else if (hiddenElements.has(card)) {
-        restoreElement(card);
-        hiddenElements.delete(card);
+      } else {
+        tracker.restoreIfTracked(card);
       }
     }
 

@@ -1,13 +1,9 @@
-import {
-  applyRootGates,
-  fastTextHash,
-  hideElementCleanly,
-  restoreElement,
-} from '@/core/domEngine';
+import { applyRootGates, fastTextHash } from '@/core/domEngine';
 import { scoreText } from '@/core/slopScorer';
 import { createEmptyCounts, isFilteringPaused, sumCounts } from '@/core/storage';
 import type { AdShinobiSettings } from '@/core/types';
 import { applySlopAction, clearSlopUiForTarget } from '@/ui/collapseStub';
+import { createAdapterTracker, hasExactLeafText } from './helpers';
 import type { AdapterCallbacks, AdapterScanResult, SiteAdapter } from './types';
 
 export const QUORA_PREPAINT_CSS = `
@@ -22,32 +18,10 @@ html[data-adshinobi-quora-nags="1"] [class*="AppBanner"] {
 }
 `;
 
-function hasExactLeafText(root: Element, pattern: RegExp): boolean {
-  const nodes = root.querySelectorAll('span, div, a');
-  for (const node of nodes) {
-    if (node.children.length > 0) continue;
-    const text = (node.textContent ?? '').trim();
-    if (pattern.test(text)) return true;
-  }
-  return false;
-}
-
 export function createQuoraAdapter(callbacks: AdapterCallbacks = {}): SiteAdapter {
   const revealedSignatures = new Set<string>();
-  const hiddenElements = new Set<HTMLElement>();
-  const slopTargets = new Set<HTMLElement>();
-
-  const trackHide = (el: HTMLElement, reason: string, category: string) => {
-    hideElementCleanly(el, reason, category);
-    hiddenElements.add(el);
-  };
-
-  const reset = () => {
-    for (const el of hiddenElements) restoreElement(el);
-    hiddenElements.clear();
-    for (const el of slopTargets) clearSlopUiForTarget(el);
-    slopTargets.clear();
-  };
+  const tracker = createAdapterTracker();
+  const { trackHide, reset } = tracker;
 
   const syncGates = (doc: Document, settings: AdShinobiSettings) => {
     const active = !isFilteringPaused(settings) && settings.sites.quora.enabled;
@@ -59,8 +33,7 @@ export function createQuoraAdapter(callbacks: AdapterCallbacks = {}): SiteAdapte
 
   const scan = (doc: Document, settings: AdShinobiSettings): AdapterScanResult => {
     syncGates(doc, settings);
-    for (const el of hiddenElements) if (!el.isConnected) hiddenElements.delete(el);
-    for (const el of slopTargets) if (!el.isConnected) slopTargets.delete(el);
+    tracker.pruneDisconnected();
 
     const counts = createEmptyCounts();
     const quora = settings.sites.quora;
@@ -109,10 +82,7 @@ export function createQuoraAdapter(callbacks: AdapterCallbacks = {}): SiteAdapte
         continue;
       }
 
-      if (hiddenElements.has(card)) {
-        restoreElement(card);
-        hiddenElements.delete(card);
-      }
+      tracker.restoreIfTracked(card);
 
       const authorLink = card.querySelector<HTMLAnchorElement>('a[href*="/profile/"]');
       const author = (authorLink?.textContent ?? '').trim();
@@ -127,10 +97,7 @@ export function createQuoraAdapter(callbacks: AdapterCallbacks = {}): SiteAdapte
         isAllowlisted ||
         revealedSignatures.has(signature)
       ) {
-        if (slopTargets.has(card)) {
-          clearSlopUiForTarget(card);
-          slopTargets.delete(card);
-        }
+        tracker.clearSlopIfTracked(card);
         continue;
       }
 
@@ -158,11 +125,10 @@ export function createQuoraAdapter(callbacks: AdapterCallbacks = {}): SiteAdapte
               }
             : undefined,
         });
-        slopTargets.add(card);
+        tracker.slopTargets.add(card);
         counts.aiSlop++;
-      } else if (slopTargets.has(card)) {
-        clearSlopUiForTarget(card);
-        slopTargets.delete(card);
+      } else {
+        tracker.clearSlopIfTracked(card);
       }
     }
 

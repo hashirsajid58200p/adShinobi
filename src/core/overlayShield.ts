@@ -519,15 +519,17 @@ export function mountOverlayAndRedirectShield(): void {
   };
 
   window.addEventListener('message', onHandshakeInit);
-  window.setTimeout(() => {
-    if (!receivedBridgePort && document.readyState === 'loading') {
-      try {
-        window.postMessage({ type: PORT_HANDSHAKE_REQ }, '*');
-      } catch {
-        // Ignore restricted frames
-      }
+  const requestBridgePort = () => {
+    if (receivedBridgePort) return;
+    try {
+      window.postMessage({ type: PORT_HANDSHAKE_REQ }, '*');
+    } catch {
+      // Ignore restricted frames
     }
-  }, 0);
+  };
+  // Give an in-flight document_start INIT port one tick to arrive, then request if not yet paired
+  window.setTimeout(requestBridgePort, 0);
+  window.setTimeout(requestBridgePort, 60);
 
   const init = async () => {
     try {

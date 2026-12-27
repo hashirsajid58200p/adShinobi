@@ -1,11 +1,8 @@
-import {
-  applyRootGates,
-  hideElementCleanly,
-  restoreElement,
-} from '@/core/domEngine';
+import { applyRootGates } from '@/core/domEngine';
 import { createEmptyCounts, isFilteringPaused, sumCounts } from '@/core/storage';
 import type { AdShinobiSettings } from '@/core/types';
 import { getInstagramReelsRedirectUrl } from '@/core/urlCleaner';
+import { createAdapterTracker, hasExactLeafText } from './helpers';
 import type { AdapterCallbacks, AdapterScanResult, SiteAdapter } from './types';
 
 export const INSTAGRAM_PREPAINT_CSS = `
@@ -16,30 +13,9 @@ html[data-adshinobi-ig-reels="1"] [data-adshinobi-ig-reels-shelf] {
 }
 `;
 
-function hasExactLeafText(root: Element, pattern: RegExp): boolean {
-  const nodes = root.querySelectorAll('span, div, a');
-  for (const node of nodes) {
-    if (node.children.length > 0) continue;
-    const text = (node.textContent ?? '').trim();
-    if (pattern.test(text)) return true;
-  }
-  return false;
-}
-
 export function createInstagramAdapter(callbacks: AdapterCallbacks = {}): SiteAdapter {
-  const hiddenElements = new Set<HTMLElement>();
-
-  const trackHide = (el: HTMLElement, reason: string, category: string) => {
-    hideElementCleanly(el, reason, category);
-    hiddenElements.add(el);
-  };
-
-  const reset = () => {
-    for (const el of hiddenElements) {
-      restoreElement(el);
-    }
-    hiddenElements.clear();
-  };
+  const tracker = createAdapterTracker();
+  const { trackHide, reset } = tracker;
 
   const syncGates = (doc: Document, settings: AdShinobiSettings) => {
     const active = !isFilteringPaused(settings) && settings.sites.instagram.enabled;
@@ -89,9 +65,8 @@ export function createInstagramAdapter(callbacks: AdapterCallbacks = {}): SiteAd
       if (ig.hideReels) {
         trackHide(container, 'Instagram Reels', 'shorts');
         counts.shorts++;
-      } else if (hiddenElements.has(container)) {
-        restoreElement(container);
-        hiddenElements.delete(container);
+      } else {
+        tracker.restoreIfTracked(container);
       }
     }
 
@@ -121,10 +96,7 @@ export function createInstagramAdapter(callbacks: AdapterCallbacks = {}): SiteAd
         continue;
       }
 
-      if (hiddenElements.has(article)) {
-        restoreElement(article);
-        hiddenElements.delete(article);
-      }
+      tracker.restoreIfTracked(article);
     }
 
     return { counts, total: sumCounts(counts) };

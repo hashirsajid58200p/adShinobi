@@ -1,13 +1,9 @@
-import {
-  applyRootGates,
-  fastTextHash,
-  hideElementCleanly,
-  restoreElement,
-} from '@/core/domEngine';
+import { applyRootGates, fastTextHash } from '@/core/domEngine';
 import { scoreText } from '@/core/slopScorer';
 import { createEmptyCounts, isFilteringPaused, sumCounts } from '@/core/storage';
 import type { AdShinobiSettings } from '@/core/types';
 import { applySlopAction, clearSlopUiForTarget } from '@/ui/collapseStub';
+import { createAdapterTracker, hasExactLeafText } from './helpers';
 import type { AdapterCallbacks, AdapterScanResult, SiteAdapter } from './types';
 
 export const LINKEDIN_PREPAINT_CSS = `
@@ -18,16 +14,6 @@ html[data-adshinobi-li-sidebar="1"] .ad-banner-container {
   display: none !important;
 }
 `;
-
-function hasExactLeafText(root: Element, pattern: RegExp): boolean {
-  const nodes = root.querySelectorAll('span, div, p, a');
-  for (const node of nodes) {
-    if (node.children.length > 0) continue;
-    const text = (node.textContent ?? '').trim();
-    if (pattern.test(text)) return true;
-  }
-  return false;
-}
 
 function extractPostInfo(post: HTMLElement): { author: string; text: string } {
   const author = (
@@ -45,25 +31,8 @@ function extractPostInfo(post: HTMLElement): { author: string; text: string } {
 
 export function createLinkedInAdapter(callbacks: AdapterCallbacks = {}): SiteAdapter {
   const revealedSignatures = new Set<string>();
-  const hiddenElements = new Set<HTMLElement>();
-  const slopTargets = new Set<HTMLElement>();
-
-  const trackHide = (el: HTMLElement, reason: string, category: string) => {
-    hideElementCleanly(el, reason, category);
-    hiddenElements.add(el);
-  };
-
-  const reset = () => {
-    for (const el of hiddenElements) {
-      restoreElement(el);
-    }
-    hiddenElements.clear();
-
-    for (const el of slopTargets) {
-      clearSlopUiForTarget(el);
-    }
-    slopTargets.clear();
-  };
+  const tracker = createAdapterTracker();
+  const { trackHide, reset } = tracker;
 
   const syncGates = (doc: Document, settings: AdShinobiSettings) => {
     const active = !isFilteringPaused(settings) && settings.sites.linkedin.enabled;
@@ -91,9 +60,8 @@ export function createLinkedInAdapter(callbacks: AdapterCallbacks = {}): SiteAda
     for (const node of sidebarNodes) {
       if (li.hideSidebarClutter) {
         trackHide(node, 'LinkedIn sidebar clutter', 'ads');
-      } else if (hiddenElements.has(node)) {
-        restoreElement(node);
-        hiddenElements.delete(node);
+      } else {
+        tracker.restoreIfTracked(node);
       }
     }
 
@@ -122,10 +90,7 @@ export function createLinkedInAdapter(callbacks: AdapterCallbacks = {}): SiteAda
         continue;
       }
 
-      if (hiddenElements.has(outer)) {
-        restoreElement(outer);
-        hiddenElements.delete(outer);
-      }
+      tracker.restoreIfTracked(outer);
 
       // 3. Optional AI Slop Remover (opt-in)
       const { author, text } = extractPostInfo(outer);
@@ -139,10 +104,7 @@ export function createLinkedInAdapter(callbacks: AdapterCallbacks = {}): SiteAda
         isAllowlisted ||
         revealedSignatures.has(signature)
       ) {
-        if (slopTargets.has(outer)) {
-          clearSlopUiForTarget(outer);
-          slopTargets.delete(outer);
-        }
+        tracker.clearSlopIfTracked(outer);
         continue;
       }
 
@@ -171,11 +133,10 @@ export function createLinkedInAdapter(callbacks: AdapterCallbacks = {}): SiteAda
               }
             : undefined,
         });
-        slopTargets.add(outer);
+        tracker.slopTargets.add(outer);
         counts.aiSlop++;
-      } else if (slopTargets.has(outer)) {
-        clearSlopUiForTarget(outer);
-        slopTargets.delete(outer);
+      } else {
+        tracker.clearSlopIfTracked(outer);
       }
     }
 

@@ -1,13 +1,9 @@
-import {
-  applyRootGates,
-  fastTextHash,
-  hideElementCleanly,
-  restoreElement,
-} from '@/core/domEngine';
+import { applyRootGates, fastTextHash } from '@/core/domEngine';
 import { scoreText } from '@/core/slopScorer';
 import { createEmptyCounts, isFilteringPaused, sumCounts } from '@/core/storage';
 import type { AdShinobiSettings } from '@/core/types';
 import { applySlopAction, clearSlopUiForTarget } from '@/ui/collapseStub';
+import { createAdapterTracker, hasExactLeafText } from './helpers';
 import type { AdapterCallbacks, AdapterScanResult, SiteAdapter } from './types';
 
 export const PINTEREST_PREPAINT_CSS = `
@@ -17,37 +13,10 @@ html[data-adshinobi-pin-ads="1"] [data-test-id="promoted-pin-badge"] {
 }
 `;
 
-function hasExactLeafText(root: Element, pattern: RegExp): boolean {
-  const nodes = root.querySelectorAll('span, div, a, p');
-  for (const node of nodes) {
-    if (node.children.length > 0) continue;
-    const text = (node.textContent ?? '').trim();
-    if (pattern.test(text)) return true;
-  }
-  return false;
-}
-
 export function createPinterestAdapter(callbacks: AdapterCallbacks = {}): SiteAdapter {
   const revealedSignatures = new Set<string>();
-  const hiddenElements = new Set<HTMLElement>();
-  const slopTargets = new Set<HTMLElement>();
-
-  const trackHide = (el: HTMLElement, reason: string, category: string) => {
-    hideElementCleanly(el, reason, category);
-    hiddenElements.add(el);
-  };
-
-  const reset = () => {
-    for (const el of hiddenElements) {
-      restoreElement(el);
-    }
-    hiddenElements.clear();
-
-    for (const el of slopTargets) {
-      clearSlopUiForTarget(el);
-    }
-    slopTargets.clear();
-  };
+  const tracker = createAdapterTracker();
+  const { trackHide, reset } = tracker;
 
   const syncGates = (doc: Document, settings: AdShinobiSettings) => {
     const active = !isFilteringPaused(settings) && settings.sites.pinterest.enabled;
@@ -94,10 +63,7 @@ export function createPinterestAdapter(callbacks: AdapterCallbacks = {}): SiteAd
         continue;
       }
 
-      if (hiddenElements.has(item)) {
-        restoreElement(item);
-        hiddenElements.delete(item);
-      }
+      tracker.restoreIfTracked(item);
 
       // Optional AI Slop pin check
       const text = (item.textContent ?? '').trim();
@@ -107,10 +73,7 @@ export function createPinterestAdapter(callbacks: AdapterCallbacks = {}): SiteAd
         !pin.filterAiSlopPins ||
         revealedSignatures.has(signature)
       ) {
-        if (slopTargets.has(item)) {
-          clearSlopUiForTarget(item);
-          slopTargets.delete(item);
-        }
+        tracker.clearSlopIfTracked(item);
         continue;
       }
 
@@ -130,11 +93,10 @@ export function createPinterestAdapter(callbacks: AdapterCallbacks = {}): SiteAd
             callbacks.onRequestRescan?.();
           },
         });
-        slopTargets.add(item);
+        tracker.slopTargets.add(item);
         counts.aiSlop++;
-      } else if (slopTargets.has(item)) {
-        clearSlopUiForTarget(item);
-        slopTargets.delete(item);
+      } else {
+        tracker.clearSlopIfTracked(item);
       }
     }
 

@@ -1,45 +1,15 @@
-import {
-  fastTextHash,
-  hideElementCleanly,
-  restoreElement,
-} from '@/core/domEngine';
+import { fastTextHash } from '@/core/domEngine';
 import { scoreText } from '@/core/slopScorer';
 import { createEmptyCounts, isFilteringPaused, sumCounts } from '@/core/storage';
 import type { AdShinobiSettings } from '@/core/types';
 import { applySlopAction, clearSlopUiForTarget } from '@/ui/collapseStub';
+import { createAdapterTracker, hasExactLeafText } from './helpers';
 import type { AdapterCallbacks, AdapterScanResult, SiteAdapter } from './types';
-
-function hasExactLeafText(root: Element, pattern: RegExp): boolean {
-  const nodes = root.querySelectorAll('span, div, a');
-  for (const node of nodes) {
-    if (node.children.length > 0) continue;
-    const text = (node.textContent ?? '').trim();
-    if (pattern.test(text)) return true;
-  }
-  return false;
-}
 
 export function createThreadsAdapter(callbacks: AdapterCallbacks = {}): SiteAdapter {
   const revealedSignatures = new Set<string>();
-  const hiddenElements = new Set<HTMLElement>();
-  const slopTargets = new Set<HTMLElement>();
-
-  const trackHide = (el: HTMLElement, reason: string, category: string) => {
-    hideElementCleanly(el, reason, category);
-    hiddenElements.add(el);
-  };
-
-  const reset = () => {
-    for (const el of hiddenElements) {
-      restoreElement(el);
-    }
-    hiddenElements.clear();
-
-    for (const el of slopTargets) {
-      clearSlopUiForTarget(el);
-    }
-    slopTargets.clear();
-  };
+  const tracker = createAdapterTracker();
+  const { trackHide, reset } = tracker;
 
   const syncGates = () => {
     // Dynamic DOM-only adapter
@@ -76,10 +46,7 @@ export function createThreadsAdapter(callbacks: AdapterCallbacks = {}): SiteAdap
         continue;
       }
 
-      if (hiddenElements.has(post)) {
-        restoreElement(post);
-        hiddenElements.delete(post);
-      }
+      tracker.restoreIfTracked(post);
 
       const authorLink = post.querySelector<HTMLAnchorElement>('a[href^="/@"]');
       const author = (authorLink?.textContent ?? '').trim().replace(/^@/, '');
@@ -94,10 +61,7 @@ export function createThreadsAdapter(callbacks: AdapterCallbacks = {}): SiteAdap
         isAllowlisted ||
         revealedSignatures.has(signature)
       ) {
-        if (slopTargets.has(post)) {
-          clearSlopUiForTarget(post);
-          slopTargets.delete(post);
-        }
+        tracker.clearSlopIfTracked(post);
         continue;
       }
 
@@ -126,11 +90,10 @@ export function createThreadsAdapter(callbacks: AdapterCallbacks = {}): SiteAdap
               }
             : undefined,
         });
-        slopTargets.add(post);
+        tracker.slopTargets.add(post);
         counts.aiSlop++;
-      } else if (slopTargets.has(post)) {
-        clearSlopUiForTarget(post);
-        slopTargets.delete(post);
+      } else {
+        tracker.clearSlopIfTracked(post);
       }
     }
 

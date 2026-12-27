@@ -1,10 +1,7 @@
-import {
-  applyRootGates,
-  hideElementCleanly,
-  restoreElement,
-} from '@/core/domEngine';
+import { applyRootGates } from '@/core/domEngine';
 import { createEmptyCounts, isFilteringPaused, sumCounts } from '@/core/storage';
 import type { AdShinobiSettings } from '@/core/types';
+import { createAdapterTracker, hasExactLeafText } from './helpers';
 import type { AdapterScanResult, SiteAdapter } from './types';
 
 export const FACEBOOK_PREPAINT_CSS = `
@@ -19,30 +16,11 @@ html[data-adshinobi-fb-stories="1"] [data-pagelet="Stories"] {
 }
 `;
 
-function hasExactLeafText(root: Element, pattern: RegExp): boolean {
-  const nodes = root.querySelectorAll('span, div, a, h2, h3, h4');
-  for (const node of nodes) {
-    if (node.children.length > 0) continue;
-    const text = (node.textContent ?? '').trim();
-    if (pattern.test(text)) return true;
-  }
-  return false;
-}
+const FB_LEAF_SELECTOR = 'span, div, a, h2, h3, h4';
 
 export function createFacebookAdapter(): SiteAdapter {
-  const hiddenElements = new Set<HTMLElement>();
-
-  const trackHide = (el: HTMLElement, reason: string, category: string) => {
-    hideElementCleanly(el, reason, category);
-    hiddenElements.add(el);
-  };
-
-  const reset = () => {
-    for (const el of hiddenElements) {
-      restoreElement(el);
-    }
-    hiddenElements.clear();
-  };
+  const tracker = createAdapterTracker();
+  const { trackHide, reset } = tracker;
 
   const syncGates = (doc: Document, settings: AdShinobiSettings) => {
     const active = !isFilteringPaused(settings) && settings.sites.facebook.enabled;
@@ -70,9 +48,8 @@ export function createFacebookAdapter(): SiteAdapter {
       if (fb.hideStories) {
         trackHide(stories, 'Facebook Stories', 'shorts');
         counts.shorts++;
-      } else if (hiddenElements.has(stories)) {
-        restoreElement(stories);
-        hiddenElements.delete(stories);
+      } else {
+        tracker.restoreIfTracked(stories);
       }
     }
 
@@ -87,7 +64,7 @@ export function createFacebookAdapter(): SiteAdapter {
       const isReelsShelf =
         unit.hasAttribute('data-adshinobi-fb-reels-shelf') ||
         unit.getAttribute('aria-label') === 'Reels' ||
-        hasExactLeafText(unit, /^reels(?: and short videos)?$/i) ||
+        hasExactLeafText(unit, /^reels(?: and short videos)?$/i, FB_LEAF_SELECTOR) ||
         unit.querySelector('a[href*="/reel/"]') !== null;
 
       if (isReelsShelf) {
@@ -96,23 +73,19 @@ export function createFacebookAdapter(): SiteAdapter {
           handledUnits.add(unit);
           counts.shorts++;
           continue;
-        } else if (hiddenElements.has(unit)) {
-          restoreElement(unit);
-          hiddenElements.delete(unit);
         }
+        tracker.restoreIfTracked(unit);
       }
 
-      const isPymk = hasExactLeafText(unit, /^people you may know$/i);
+      const isPymk = hasExactLeafText(unit, /^people you may know$/i, FB_LEAF_SELECTOR);
       if (isPymk) {
         if (fb.hidePeopleYouMayKnow) {
           trackHide(unit, 'People You May Know', 'ads');
           handledUnits.add(unit);
           counts.ads++;
           continue;
-        } else if (hiddenElements.has(unit)) {
-          restoreElement(unit);
-          hiddenElements.delete(unit);
         }
+        tracker.restoreIfTracked(unit);
       }
     }
 
@@ -123,7 +96,7 @@ export function createFacebookAdapter(): SiteAdapter {
       if (handledUnits.has(outer)) continue;
 
       const isSponsored =
-        hasExactLeafText(article, /^sponsored$/i) ||
+        hasExactLeafText(article, /^sponsored$/i, FB_LEAF_SELECTOR) ||
         article.querySelector('a[aria-label="Sponsored"]') !== null;
       if (fb.hideSponsored && isSponsored) {
         trackHide(outer, 'Facebook Sponsored', 'ads');
@@ -140,10 +113,7 @@ export function createFacebookAdapter(): SiteAdapter {
         continue;
       }
 
-      if (hiddenElements.has(outer)) {
-        restoreElement(outer);
-        hiddenElements.delete(outer);
-      }
+      tracker.restoreIfTracked(outer);
     }
 
     return { counts, total: sumCounts(counts) };

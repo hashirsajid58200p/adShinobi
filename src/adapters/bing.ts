@@ -1,6 +1,7 @@
-import { applyRootGates, hideElementCleanly, restoreElement } from '@/core/domEngine';
+import { applyRootGates } from '@/core/domEngine';
 import { createEmptyCounts, isFilteringPaused, sumCounts } from '@/core/storage';
 import type { AdShinobiSettings } from '@/core/types';
+import { createAdapterTracker } from './helpers';
 import type { AdapterScanResult, SiteAdapter } from './types';
 
 export const BING_PREPAINT_CSS = `
@@ -18,17 +19,8 @@ html[data-adshinobi-bing-ads="1"] .b_adBottom {
 `;
 
 export function createBingAdapter(): SiteAdapter {
-  const hiddenElements = new Set<HTMLElement>();
-
-  const trackHide = (el: HTMLElement, reason: string, category: string) => {
-    hideElementCleanly(el, reason, category);
-    hiddenElements.add(el);
-  };
-
-  const reset = () => {
-    for (const el of hiddenElements) restoreElement(el);
-    hiddenElements.clear();
-  };
+  const tracker = createAdapterTracker();
+  const { trackHide, reset } = tracker;
 
   const syncGates = (doc: Document, settings: AdShinobiSettings) => {
     const active = !isFilteringPaused(settings) && settings.sites.bing.enabled;
@@ -40,7 +32,7 @@ export function createBingAdapter(): SiteAdapter {
 
   const scan = (doc: Document, settings: AdShinobiSettings): AdapterScanResult => {
     syncGates(doc, settings);
-    for (const el of hiddenElements) if (!el.isConnected) hiddenElements.delete(el);
+    tracker.pruneDisconnected();
 
     const counts = createEmptyCounts();
     const bing = settings.sites.bing;
@@ -87,12 +79,7 @@ export function createBingAdapter(): SiteAdapter {
       }
     }
 
-    for (const prev of Array.from(hiddenElements)) {
-      if (!handled.has(prev)) {
-        restoreElement(prev);
-        hiddenElements.delete(prev);
-      }
-    }
+    tracker.restoreNotIn(handled);
 
     return { counts, total: sumCounts(counts) };
   };
