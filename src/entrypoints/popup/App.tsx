@@ -36,7 +36,7 @@ import {
 import { ToggleSwitch } from '@/ui/components/ToggleSwitch';
 
 const SUPPORT_LINKS = {
-  patreon: 'https://www.patreon.com/c/HashirSajid',
+  patreon: 'https://www.patreon.com/HashirSajid/posts/tip-adshinobi-179518135',
   x: 'https://x.com/hs58200p',
   discord: 'https://discord.com/users/1348037205976940547',
   github: 'https://github.com/hashirsajid58200p',

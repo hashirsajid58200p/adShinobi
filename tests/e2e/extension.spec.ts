@@ -460,7 +460,7 @@ test('AdShinobi Popup & Modular Options UX: simplified popup, keyboard tabs, zer
 
   await expect(optionsPage.getByTestId('link-patreon')).toHaveAttribute(
     'href',
-    'https://www.patreon.com/c/HashirSajid',
+    'https://www.patreon.com/HashirSajid/posts/tip-adshinobi-179518135',
   );
   await expect(optionsPage.getByTestId('link-x')).toHaveAttribute('href', 'https://x.com/hs58200p');
   await expect(optionsPage.getByTestId('link-discord')).toHaveAttribute(
