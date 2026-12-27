@@ -562,26 +562,6 @@ body::-webkit-scrollbar {
   gap: 10px;
 }
 
-.tip-banner-link {
-  display: block;
-  width: 100%;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  border: 1px solid rgba(255, 66, 77, 0.35);
-  transition: filter 140ms ease, transform 120ms ease;
-}
-
-.tip-banner-link:hover {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
-}
-
-.tip-banner-img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
 .popup-social-row {
   display: flex;
   align-items: center;
@@ -617,6 +597,11 @@ body::-webkit-scrollbar {
 
 .social-icon-link:hover {
   filter: brightness(1.14);
+}
+
+.social-website {
+  background: #16A34A;
+  border-color: transparent;
 }
 
 .social-x {

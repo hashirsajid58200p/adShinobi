@@ -34,10 +34,12 @@ import {
   XIcon,
 } from '@/ui/components/Icons';
 import { SlidingNumber } from '@/ui/components/SlidingNumber';
+import { SupportBanner } from '@/ui/components/SupportBanner';
 import { ToggleSwitch } from '@/ui/components/ToggleSwitch';
 
 const SUPPORT_LINKS = {
   patreon: 'https://www.patreon.com/HashirSajid/posts/tip-adshinobi-179518135',
+  website: 'https://adshinobi.xyz/',
   x: 'https://x.com/hs58200p',
   discord: 'https://discord.com/users/1348037205976940547',
   github: 'https://github.com/hashirsajid58200p',
@@ -670,20 +672,7 @@ export function App() {
 
       <footer className="popup-footer">
         <div className="popup-support-footer" aria-label="Support and quick links">
-          <a
-            href={SUPPORT_LINKS.patreon}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="tip-banner-link"
-            aria-label="Tip me — Support on Patreon"
-            data-testid="link-patreon"
-          >
-            <img
-              src="/icons/tip-patreon-banner.png"
-              alt="Tip me — Support on Patreon"
-              className="tip-banner-img"
-            />
-          </a>
+          <SupportBanner href={SUPPORT_LINKS.patreon} />
           <div className="popup-social-row">
             <a
               href={reportIssueUrl}
@@ -698,6 +687,17 @@ export function App() {
               <span>Report Issue</span>
             </a>
             <div className="popup-social-links">
+              <a
+                href={SUPPORT_LINKS.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="social-icon-link social-website"
+                title="Visit adshinobi.xyz"
+                aria-label="Visit AdShinobi website"
+                data-testid="link-website"
+              >
+                <GlobeIcon size={14} />
+              </a>
               <a
                 href={SUPPORT_LINKS.x}
                 target="_blank"

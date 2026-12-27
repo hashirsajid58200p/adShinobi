@@ -20,12 +20,15 @@ import {
 } from '@/core/storage';
 import type { AdShinobiSettings, StatsRecord } from '@/core/types';
 import { BrandMark } from '@/ui/components/BrandMark';
+import { SupportBanner } from '@/ui/components/SupportBanner';
 import {
   ArchiveIcon,
   BarChartIcon,
+  ChevronRightIcon,
   DiscordIcon,
   FlaskIcon,
   GitHubIcon,
+  GlobeIcon,
   HelpCircleIcon,
   ListFilterIcon,
   ShieldBanIcon,
@@ -43,6 +46,7 @@ import { PlatformsPanel } from './PlatformsPanel';
 
 const SUPPORT_LINKS = {
   patreon: 'https://www.patreon.com/HashirSajid/posts/tip-adshinobi-179518135',
+  website: 'https://adshinobi.xyz/',
   x: 'https://x.com/hs58200p',
   discord: 'https://discord.com/users/1348037205976940547',
   github: 'https://github.com/hashirsajid58200p',
@@ -419,23 +423,21 @@ export function App() {
           </nav>
 
           <div className="rail-support" aria-label="Support and community links">
-            <a
-              href={SUPPORT_LINKS.patreon}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rail-tip-banner"
-              aria-label="Tip me — Support on Patreon"
-              data-testid="link-patreon"
-            >
-              <img
-                src="/icons/tip-patreon-banner.png"
-                alt="Tip me — Support on Patreon"
-                className="rail-tip-banner-img"
-              />
-            </a>
+            <SupportBanner href={SUPPORT_LINKS.patreon} compact />
             <div className="rail-follow-block">
               <span className="rail-follow-label">Community</span>
               <div className="rail-social-links">
+                <a
+                  href={SUPPORT_LINKS.website}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rail-social-btn rail-social-website"
+                  title="Visit adshinobi.xyz"
+                  aria-label="Visit AdShinobi website"
+                  data-testid="link-website"
+                >
+                  <GlobeIcon size={14} />
+                </a>
                 <a
                   href={SUPPORT_LINKS.x}
                   target="_blank"
@@ -468,6 +470,19 @@ export function App() {
                 </a>
               </div>
             </div>
+            <a
+              href={SUPPORT_LINKS.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rail-website-link"
+              data-testid="rail-website-link"
+            >
+              <span className="rail-website-left">
+                <GlobeIcon size={14} />
+                <span>adshinobi.xyz</span>
+              </span>
+              <ChevronRightIcon size={13} />
+            </a>
           </div>
         </aside>
 

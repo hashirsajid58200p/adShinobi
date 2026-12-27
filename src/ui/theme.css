@@ -1,3 +1,19 @@
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/poppins-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/poppins-800.woff2') format('woff2');
+}
+
 :root {
   color-scheme: light dark;
 
@@ -462,5 +478,199 @@ select {
   }
   .cf-switch-thumb {
     background: CanvasText;
+  }
+}
+
+/* 60fps Vector-Sharp Buy Me Time Support Banner */
+.shinobi-support-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 64px;
+  padding: 0 14px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: linear-gradient(135deg, #FF424D 0%, #F93545 100%);
+  text-decoration: none;
+  color: #FFFFFF;
+  transition: filter 140ms ease, transform 120ms ease;
+}
+
+.shinobi-support-banner:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+
+.shinobi-support-stage {
+  position: relative;
+  width: 66px;
+  height: 58px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.shinobi-support-mascot {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 50px;
+  height: 55px;
+  object-fit: contain;
+  transform-origin: center bottom;
+  animation: shinobi-mascot-bob 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.shinobi-prop {
+  position: absolute;
+  left: -2px;
+  top: 2px;
+  width: 30px;
+  height: 38px;
+  z-index: 3;
+  pointer-events: none;
+  transform-origin: 85% 90%;
+  will-change: transform, opacity;
+}
+
+.shinobi-prop-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.shinobi-prop-hourglass {
+  animation: shinobi-prop-a 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.shinobi-prop-patreon {
+  animation: shinobi-prop-b 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.shinobi-sparkles {
+  transform-origin: center;
+  animation: shinobi-sparkle-pulse 1.4s ease-in-out infinite;
+}
+
+.shinobi-heart {
+  transform-origin: 23px 15px;
+  animation: shinobi-heart-beat 1.2s ease-in-out infinite;
+}
+
+.shinobi-support-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.shinobi-support-title {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  color: #FFFFFF;
+  white-space: nowrap;
+}
+
+.shinobi-support-sub {
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.96);
+  white-space: nowrap;
+}
+
+/* Compact variant for Settings left rail */
+.shinobi-support-banner.is-compact {
+  height: 54px;
+  padding: 0 9px;
+  gap: 7px;
+}
+
+.shinobi-support-banner.is-compact .shinobi-support-stage {
+  width: 52px;
+  height: 46px;
+}
+
+.shinobi-support-banner.is-compact .shinobi-support-mascot {
+  width: 40px;
+  height: 44px;
+}
+
+.shinobi-support-banner.is-compact .shinobi-prop {
+  left: -2px;
+  top: 1px;
+  width: 24px;
+  height: 31px;
+}
+
+.shinobi-support-banner.is-compact .shinobi-support-title {
+  font-size: 15.5px;
+}
+
+.shinobi-support-banner.is-compact .shinobi-support-sub {
+  font-size: 8.8px;
+}
+
+@keyframes shinobi-mascot-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  22% { transform: translateY(-1.5px) rotate(-1.5deg); }
+  45% { transform: translateY(1.5px) rotate(4deg); }
+  52% { transform: translateY(-2px) rotate(-2deg); }
+  74% { transform: translateY(-1.5px) rotate(1.5deg); }
+  94% { transform: translateY(1.5px) rotate(4deg); }
+}
+
+@keyframes shinobi-prop-a {
+  0% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); z-index: 3; }
+  36% { opacity: 1; transform: translate(0, -1.5px) scale(1.03) rotate(-3deg); z-index: 3; }
+  44% { opacity: 0; transform: translate(18px, 12px) scale(0.32) rotate(22deg); z-index: 1; }
+  92% { opacity: 0; transform: translate(18px, 12px) scale(0.32) rotate(22deg); z-index: 1; }
+  98% { opacity: 1; transform: translate(-1px, -2px) scale(1.06) rotate(-4deg); z-index: 3; }
+  100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); z-index: 3; }
+}
+
+@keyframes shinobi-prop-b {
+  0%, 44% { opacity: 0; transform: translate(18px, 12px) scale(0.32) rotate(22deg); z-index: 1; }
+  51% { opacity: 1; transform: translate(-1px, -2px) scale(1.07) rotate(-4deg); z-index: 3; }
+  56% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); z-index: 3; }
+  86% { opacity: 1; transform: translate(0, -1.5px) scale(1.03) rotate(-2deg); z-index: 3; }
+  94%, 100% { opacity: 0; transform: translate(18px, 12px) scale(0.32) rotate(22deg); z-index: 1; }
+}
+
+@keyframes shinobi-sparkle-pulse {
+  0%, 100% { opacity: 0.7; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+@keyframes shinobi-heart-beat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.16); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shinobi-support-mascot,
+  .shinobi-sparkles,
+  .shinobi-heart {
+    animation: none;
+  }
+  .shinobi-prop-hourglass {
+    animation: none;
+    opacity: 1;
+  }
+  .shinobi-prop-patreon {
+    animation: none;
+    opacity: 0;
   }
 }
