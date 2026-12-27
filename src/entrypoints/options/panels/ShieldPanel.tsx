@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { normalizeHostname } from '@/core/storage';
 import type { AdShinobiSettings } from '@/core/types';
 import { ShieldBanIcon, ShieldIcon } from '@/ui/components/Icons';
@@ -13,6 +13,13 @@ interface ShieldPanelProps {
 export function ShieldPanel({ settings, incognitoAllowed, onPersist }: ShieldPanelProps) {
   const [adAllowInput, setAdAllowInput] = useState('');
   const [trustedRedirectInput, setTrustedRedirectInput] = useState('');
+  const [pauseDurationDraft, setPauseDurationDraft] = useState(
+    String(settings.pause.defaultDurationMinutes),
+  );
+
+  useEffect(() => {
+    setPauseDurationDraft(String(settings.pause.defaultDurationMinutes));
+  }, [settings.pause.defaultDurationMinutes]);
 
   const addHost = (
     raw: string,
@@ -187,15 +194,32 @@ export function ShieldPanel({ settings, incognitoAllowed, onPersist }: ShieldPan
               max={180}
               className="cf-input"
               style={{ width: '78px', textAlign: 'center' }}
-              value={settings.pause.defaultDurationMinutes}
+              value={pauseDurationDraft}
               onChange={(e) => {
-                const parsed = Number(e.target.value);
-                if (!Number.isFinite(parsed)) return;
+                const raw = e.target.value;
+                setPauseDurationDraft(raw);
+                if (raw.trim() === '') return;
+                const parsed = Number(raw);
+                if (!Number.isFinite(parsed) || parsed < 1) return;
                 const clamped = Math.max(1, Math.min(180, Math.round(parsed)));
                 onPersist({
                   ...settings,
                   pause: { ...settings.pause, defaultDurationMinutes: clamped },
                 });
+              }}
+              onBlur={() => {
+                const parsed = Number(pauseDurationDraft);
+                const clamped =
+                  Number.isFinite(parsed) && parsed >= 1
+                    ? Math.max(1, Math.min(180, Math.round(parsed)))
+                    : settings.pause.defaultDurationMinutes;
+                setPauseDurationDraft(String(clamped));
+                if (clamped !== settings.pause.defaultDurationMinutes) {
+                  onPersist({
+                    ...settings,
+                    pause: { ...settings.pause, defaultDurationMinutes: clamped },
+                  });
+                }
               }}
             />
           </div>

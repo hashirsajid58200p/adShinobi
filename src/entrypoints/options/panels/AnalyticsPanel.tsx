@@ -62,12 +62,12 @@ export function AnalyticsPanel({ settings, stats, onPersist, onStatsReset }: Ana
   );
 
   const topSites = useMemo(() => {
-    const entries = Object.entries(stats.byHost ?? {})
+    const allEntries = Object.entries(stats.byHost ?? {})
       .filter(([, count]) => count > 0)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 7);
+      .sort((a, b) => b[1] - a[1]);
+    const totalHostCount = allEntries.reduce((acc, [, c]) => acc + c, 0);
+    const entries = allEntries.slice(0, 7);
     const maxCount = entries[0]?.[1] ?? 1;
-    const totalHostCount = entries.reduce((acc, [, c]) => acc + c, 0);
     return entries.map(([host, count]) => ({
       host,
       count,
@@ -119,7 +119,7 @@ export function AnalyticsPanel({ settings, stats, onPersist, onStatsReset }: Ana
   const stepX = plotW / Math.max(1, series.length);
   const barW = Math.max(6, Math.min(34, stepX * 0.58));
 
-  const yTicks = [0, Math.round(maxDayTotal / 2), maxDayTotal];
+  const yTicks = Array.from(new Set([0, Math.round(maxDayTotal / 2), maxDayTotal]));
   const labelStride = series.length <= 7 ? 1 : series.length <= 14 ? 2 : 5;
 
   return (
@@ -314,7 +314,7 @@ export function AnalyticsPanel({ settings, stats, onPersist, onStatsReset }: Ana
                   cy="60"
                   r={donutRadius}
                   fill="none"
-                  stroke="rgba(255,255,255,0.07)"
+                  stroke="var(--bg-elevated)"
                   strokeWidth="12"
                 />
                 {donutSegments.map((seg) => (

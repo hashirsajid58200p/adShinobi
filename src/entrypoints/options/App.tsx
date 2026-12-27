@@ -12,7 +12,11 @@ import {
   DEFAULT_STATS,
   getSettings,
   getStats,
+  migrateSettings,
+  normalizeStats,
   saveSettings,
+  SETTINGS_STORAGE_KEY,
+  STATS_STORAGE_KEY,
 } from '@/core/storage';
 import type { AdShinobiSettings, StatsRecord } from '@/core/types';
 import { BrandMark } from '@/ui/components/BrandMark';
@@ -287,8 +291,35 @@ export function App() {
       }
     };
     void load();
+
+    const handleStorageChange = (
+      changes: Record<string, { oldValue?: unknown; newValue?: unknown }>,
+      areaName: string,
+    ) => {
+      if (!mounted || areaName !== 'local') return;
+      if (changes[SETTINGS_STORAGE_KEY]?.newValue) {
+        const nextSettings = migrateSettings(changes[SETTINGS_STORAGE_KEY].newValue);
+        const prevSettings = changes[SETTINGS_STORAGE_KEY].oldValue
+          ? migrateSettings(changes[SETTINGS_STORAGE_KEY].oldValue)
+          : null;
+        setSettings(nextSettings);
+        if (
+          !prevSettings ||
+          JSON.stringify(prevSettings.sites.google.blockedDomains) !==
+            JSON.stringify(nextSettings.sites.google.blockedDomains)
+        ) {
+          setDomainDraft(formatUBlacklistText(nextSettings.sites.google.blockedDomains));
+        }
+      }
+      if (changes[STATS_STORAGE_KEY]?.newValue) {
+        setStats(normalizeStats(changes[STATS_STORAGE_KEY].newValue));
+      }
+    };
+
+    browser.storage?.onChanged?.addListener(handleStorageChange);
     return () => {
       mounted = false;
+      browser.storage?.onChanged?.removeListener(handleStorageChange);
     };
   }, []);
 

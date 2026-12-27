@@ -1454,9 +1454,9 @@ export function getDailySeries(
     const counts = stats.daily[dayKey] ? { ...stats.daily[dayKey] } : createEmptyCounts();
     const shortLabel =
       safeDays <= 7
-        ? WEEKDAY_SHORT[d.getDay()] ?? dayKey.slice(5)
-        : `${MONTH_SHORT[d.getMonth()]} ${d.getDate()}`;
-    const fullLabel = `${WEEKDAY_SHORT[d.getDay()]}, ${MONTH_SHORT[d.getMonth()]} ${d.getDate()}`;
+        ? WEEKDAY_SHORT[d.getUTCDay()] ?? dayKey.slice(5)
+        : `${MONTH_SHORT[d.getUTCMonth()]} ${d.getUTCDate()}`;
+    const fullLabel = `${WEEKDAY_SHORT[d.getUTCDay()]}, ${MONTH_SHORT[d.getUTCMonth()]} ${d.getUTCDate()}`;
     points.push({
       dayKey,
       shortLabel,

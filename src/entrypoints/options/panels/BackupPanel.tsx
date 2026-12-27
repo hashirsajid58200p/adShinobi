@@ -55,7 +55,7 @@ export function BackupPanel({
     null,
   );
   const [syncState, setSyncState] = useState<BrowserSyncState>({
-    enabled: true,
+    enabled: settings.cloudSyncEnabled,
     available: true,
     lastSyncedAt: null,
   });
@@ -64,16 +64,26 @@ export function BackupPanel({
   useEffect(() => {
     let mounted = true;
     void getBrowserSyncState().then((state) => {
-      if (mounted) setSyncState(state);
+      if (mounted) {
+        setSyncState({ ...state, enabled: settings.cloudSyncEnabled });
+      }
     });
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [settings.cloudSyncEnabled]);
 
   const handleToggleSync = async (enabled: boolean) => {
-    const next = await setBrowserSyncEnabled(enabled, settings);
-    setSyncState(next);
+    const updatedSettings: AdShinobiSettings = {
+      ...settings,
+      cloudSyncEnabled: enabled,
+    };
+    const next = await setBrowserSyncEnabled(enabled, updatedSettings);
+    setSyncState({ ...next, enabled });
+    onPersist(
+      updatedSettings,
+      enabled ? 'Browser sync enabled' : 'Browser sync paused',
+    );
     setBackupMessage({
       kind: 'ok',
       text: enabled
@@ -85,7 +95,10 @@ export function BackupPanel({
   const handleSyncNow = async () => {
     const res = await syncSettingsNow(settings);
     if (res.ok) {
-      setSyncState((prev) => ({ ...prev, lastSyncedAt: res.syncedAt ?? Date.now() }));
+      if (!settings.cloudSyncEnabled) {
+        onPersist({ ...settings, cloudSyncEnabled: true }, 'Settings synced');
+      }
+      setSyncState((prev) => ({ ...prev, enabled: true, lastSyncedAt: res.syncedAt ?? Date.now() }));
       setBackupMessage({ kind: 'ok', text: 'Settings synced with your browser account.' });
     } else {
       setBackupMessage({ kind: 'error', text: res.error ?? 'Sync failed' });

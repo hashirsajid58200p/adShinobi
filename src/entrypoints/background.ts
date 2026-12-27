@@ -27,6 +27,7 @@ import {
   shouldTrackStatsForTab,
   STATS_STORAGE_KEY,
   sumCounts,
+  SYNC_LAST_AT_KEY,
 } from '@/core/storage';
 import { installTabSweeper } from '@/core/tabSweeper';
 import type { AdShinobiSettings, RuntimeMessage, SessionTabStatus } from '@/core/types';
@@ -256,7 +257,11 @@ export default defineBackground(() => {
     void syncActionIcon(isFilteringPaused(nextSettings));
     void schedulePauseResume(nextSettings);
     if (nextSettings.cloudSyncEnabled && !suppressNextSyncPush) {
-      void pushSettingsToCloudSync(nextSettings);
+      void pushSettingsToCloudSync(nextSettings).then((res) => {
+        if (res.ok && res.updatedAt) {
+          void browser.storage.local.set({ [SYNC_LAST_AT_KEY]: res.updatedAt }).catch(() => {});
+        }
+      });
     }
     if (!nextSettings.trackIncognitoStats && incognitoTabStatus.size > 0) {
       for (const [tabId, existing] of incognitoTabStatus.entries()) {

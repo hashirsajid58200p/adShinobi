@@ -7,9 +7,11 @@ import {
   getSettings,
   isFilteringPaused,
   isHostAllowlisted,
+  migrateSettings,
   pauseHostForMinutes,
   saveSettings,
   setHostProtectionEnabled,
+  SETTINGS_STORAGE_KEY,
 } from '@/core/storage';
 import type {
   AdShinobiSettings,
@@ -125,8 +127,22 @@ export function App() {
       }
     };
     void load();
+
+    const handleStorageChange = (
+      changes: Record<string, { newValue?: unknown }>,
+      areaName: string,
+    ) => {
+      if (!mounted || areaName !== 'local') return;
+      if (changes[SETTINGS_STORAGE_KEY]?.newValue) {
+        setSettings(migrateSettings(changes[SETTINGS_STORAGE_KEY].newValue));
+        setNow(Date.now());
+      }
+    };
+
+    browser.storage?.onChanged?.addListener(handleStorageChange);
     return () => {
       mounted = false;
+      browser.storage?.onChanged?.removeListener(handleStorageChange);
     };
   }, []);
 

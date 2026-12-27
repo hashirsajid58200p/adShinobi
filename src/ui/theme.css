@@ -138,8 +138,13 @@ select {
   transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
 }
 
-.cf-btn:hover {
+.cf-btn:hover:not(:disabled) {
   background: var(--bg-hover);
+}
+
+.cf-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .cf-btn-primary {
@@ -148,7 +153,7 @@ select {
   color: var(--bg-canvas);
 }
 
-.cf-btn-primary:hover {
+.cf-btn-primary:hover:not(:disabled) {
   opacity: 0.9;
   background: var(--text-primary);
 }
@@ -159,7 +164,7 @@ select {
   color: var(--text-secondary);
 }
 
-.cf-btn-ghost:hover {
+.cf-btn-ghost:hover:not(:disabled) {
   color: var(--text-primary);
   background: var(--bg-elevated);
   border-color: var(--border-strong);
