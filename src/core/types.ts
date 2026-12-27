@@ -211,6 +211,7 @@ export interface TumblrSettings {
 export interface AdShinobiSettings {
   schemaVersion: 4;
   globalEnabled: boolean;
+  cloudSyncEnabled: boolean;
   pause: PauseState;
   aiSlop: AiSlopSettings;
   slopActionMode: SlopActionMode;
@@ -242,9 +243,17 @@ export interface AdShinobiSettings {
 
 export type CategoryCounts = Record<StatCategory, number>;
 
+export interface SiteStatEntry {
+  hostname: string;
+  counts: CategoryCounts;
+  total: number;
+  lastSeen: number;
+}
+
 export interface StatsRecord {
   totals: CategoryCounts;
   daily: Record<string, CategoryCounts>;
+  bySite: Record<string, SiteStatEntry>;
 }
 
 export interface SessionTabStatus {
@@ -347,4 +356,13 @@ export type RuntimeMessage =
     }
   | {
       type: 'REMOVE_COSMETIC_CSS';
+    }
+  | {
+      type: 'GET_CLOUD_SYNC_STATUS';
+    }
+  | {
+      type: 'PUSH_CLOUD_SYNC';
+    }
+  | {
+      type: 'PULL_CLOUD_SYNC';
     };

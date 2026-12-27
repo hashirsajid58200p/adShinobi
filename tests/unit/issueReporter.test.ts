@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { buildGitHubIssueReportUrl, GITHUB_ISSUES_NEW_URL } from '@/core/issueReporter';
+import {
+  buildDiscordIssueReportData,
+  buildEmailIssueReportUrl,
+  buildGitHubIssueReportUrl,
+  buildReportChannels,
+  DISCORD_INVITE_URL,
+  GITHUB_ISSUES_NEW_URL,
+  SUPPORT_EMAIL,
+} from '@/core/issueReporter';
 
-describe('buildGitHubIssueReportUrl', () => {
+describe('issueReporter (GitHub, Email, Discord)', () => {
   it('prefills only the sanitized hostname and strips paths, query tokens, and hashes', () => {
     const url = buildGitHubIssueReportUrl({
       siteOrUrl: 'https://www.ExampleNews.com/private/account?token=secret123#section',
@@ -30,5 +38,31 @@ describe('buildGitHubIssueReportUrl', () => {
     expect(parsed.searchParams.get('title')).toBe('Site report: broken site or missed ad');
     expect(parsed.searchParams.get('body')).not.toContain('chrome://');
     expect(parsed.searchParams.get('body')).not.toContain('abcdef');
+  });
+
+  it('builds sanitized Email (mailto:) and Discord report channels alongside GitHub', () => {
+    const emailUrl = buildEmailIssueReportUrl({
+      siteOrUrl: 'https://www.ShopSite.com/orders/999?auth=secret',
+      extensionVersion: '2.0.0',
+    });
+    expect(emailUrl.startsWith(`mailto:${SUPPORT_EMAIL}?`)).toBe(true);
+    expect(decodeURIComponent(emailUrl)).toContain('shopsite.com');
+    expect(emailUrl).not.toContain('secret');
+    expect(emailUrl).not.toContain('orders/999');
+
+    const discord = buildDiscordIssueReportData({
+      siteOrUrl: 'https://www.ShopSite.com/orders/999?auth=secret',
+      extensionVersion: '2.0.0',
+    });
+    expect(discord.inviteUrl).toBe(DISCORD_INVITE_URL);
+    expect(discord.hostname).toBe('shopsite.com');
+    expect(discord.prefilledText).toContain('Site: shopsite.com');
+    expect(discord.prefilledText).not.toContain('secret');
+
+    const all = buildReportChannels({ siteOrUrl: 'https://news.example.org/article?id=5' });
+    expect(all.hostname).toBe('news.example.org');
+    expect(all.emailUrl).toContain('mailto:');
+    expect(all.githubUrl).toContain(GITHUB_ISSUES_NEW_URL);
+    expect(all.discord.inviteUrl).toBe(DISCORD_INVITE_URL);
   });
 });

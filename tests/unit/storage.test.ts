@@ -6,9 +6,11 @@ import {
   CURRENT_SCHEMA_VERSION,
   DEFAULT_SETTINGS,
   exportSettingsJson,
+  getDailyTrendSeries,
   getLast7DaysCounts,
   getSettings,
   getStats,
+  getTopSitesStats,
   importSettingsJson,
   isFilteringPaused,
   isHostAllowlisted,
@@ -200,6 +202,29 @@ describe('storage & migrations', () => {
     expect(last7.aiSlop).toBe(0);
   });
 
+  it('tracks local per-site analytics (bySite), ranks top sites, and builds zero-filled daily trend series', async () => {
+    const mem = createMemoryStorage();
+    const d1 = new Date('2026-07-10T10:00:00Z');
+    const d2 = new Date('2026-07-11T12:00:00Z');
+
+    await recordBlockedEvents({ ads: 5, redirects: 2 }, mem, d1, 'www.speedtest.net');
+    await recordBlockedEvents({ ads: 14, shorts: 3 }, mem, d2, 'youtube.com');
+    const stats = await recordBlockedEvents({ ads: 3 }, mem, d2, 'speedtest.net');
+
+    const top = getTopSitesStats(stats, 5);
+    expect(top.map((s) => s.hostname)).toEqual(['youtube.com', 'speedtest.net']);
+    expect(top[0]?.total).toBe(17);
+    expect(top[1]?.counts.ads).toBe(8);
+    expect(top[1]?.counts.redirects).toBe(2);
+    expect(top[1]?.total).toBe(10);
+
+    const trend = getDailyTrendSeries(stats, 3, d2);
+    expect(trend).toHaveLength(3);
+    expect(trend[0]).toMatchObject({ date: '2026-07-09', total: 0 });
+    expect(trend[1]).toMatchObject({ date: '2026-07-10', total: 7 });
+    expect(trend[2]).toMatchObject({ date: '2026-07-11', total: 20 });
+  });
+
   it('migrates v1.0.1 webbroom_settings and webbroom_stats keys into AdShinobi keys without data loss', async () => {
     const mem = createMemoryStorage();
     const v101Settings = {
@@ -328,6 +353,17 @@ describe('urlCleaner', () => {
       'https://app.example.com/oauth?si=session123&pp=page2&feature=sso&utm_source=email&fbclid=xyz',
     );
     expect(appCleaned).toBe('https://app.example.com/oauth?si=session123&pp=page2&feature=sso');
+
+    // E-commerce checkout, cart, and payment URLs (Shopify, Stripe, PayPal) must remain 100% untouched
+    const shopifyCheckout =
+      'https://mystore.myshopify.com/checkouts/cn/abc123?utm_source=ig&fbclid=xyz&discount=SAVE10';
+    expect(stripTrackingParams(shopifyCheckout)).toBe(shopifyCheckout);
+
+    const stripeUrl = 'https://checkout.stripe.com/c/pay/cs_live_123?utm_campaign=checkout';
+    expect(stripTrackingParams(stripeUrl)).toBe(stripeUrl);
+
+    const cartUrl = 'https://shop.example.com/cart?utm_medium=social&variant=42';
+    expect(stripTrackingParams(cartUrl)).toBe(cartUrl);
   });
 
   it('detects all 17 supported sites and extracts clean hostnames', () => {

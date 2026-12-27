@@ -3,6 +3,7 @@ import type {
   AdShinobiSettings,
   CategoryCounts,
   SensitivityLevel,
+  SiteStatEntry,
   SlopActionMode,
   StatCategory,
   StatsRecord,
@@ -53,6 +54,7 @@ export function sumCounts(counts: CategoryCounts): number {
 export const DEFAULT_SETTINGS: AdShinobiSettings = {
   schemaVersion: CURRENT_SCHEMA_VERSION,
   globalEnabled: true,
+  cloudSyncEnabled: false,
   pause: {
     pausedUntil: null,
     pausedIndefinitely: false,
@@ -218,6 +220,7 @@ export const DEFAULT_SETTINGS: AdShinobiSettings = {
 export const DEFAULT_STATS: StatsRecord = {
   totals: createEmptyCounts(),
   daily: {},
+  bySite: {},
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -353,6 +356,7 @@ export function migrateSettings(raw: unknown): AdShinobiSettings {
   return {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     globalEnabled: asBoolean(raw.globalEnabled, DEFAULT_SETTINGS.globalEnabled),
+    cloudSyncEnabled: asBoolean(raw.cloudSyncEnabled, DEFAULT_SETTINGS.cloudSyncEnabled),
     pause: {
       pausedUntil:
         typeof rawPause.pausedUntil === 'number' && Number.isFinite(rawPause.pausedUntil)
@@ -1019,6 +1023,8 @@ function normalizeCounts(raw: unknown): CategoryCounts {
   return base;
 }
 
+const MAX_TRACKED_SITES = 200;
+
 export function normalizeStats(raw: unknown): StatsRecord {
   if (!isRecord(raw)) return structuredClone(DEFAULT_STATS);
   const daily: Record<string, CategoryCounts> = {};
@@ -1029,9 +1035,25 @@ export function normalizeStats(raw: unknown): StatsRecord {
       }
     }
   }
+  const bySite: Record<string, SiteStatEntry> = {};
+  if (isRecord(raw.bySite)) {
+    for (const [rawHost, value] of Object.entries(raw.bySite)) {
+      const hostname = normalizeHostname(rawHost);
+      if (!hostname || !isRecord(value)) continue;
+      const counts = normalizeCounts(value.counts);
+      const total = sumCounts(counts);
+      if (total <= 0) continue;
+      const lastSeen =
+        typeof value.lastSeen === 'number' && Number.isFinite(value.lastSeen) && value.lastSeen > 0
+          ? Math.floor(value.lastSeen)
+          : 0;
+      bySite[hostname] = { hostname, counts, total, lastSeen };
+    }
+  }
   return {
     totals: normalizeCounts(raw.totals),
     daily,
+    bySite,
   };
 }
 
@@ -1057,17 +1079,31 @@ export async function recordBlockedEvents(
   delta: Partial<CategoryCounts>,
   storage: KeyValueStorage = resolveDefaultStorage(),
   now: Date = new Date(),
+  hostname?: string,
 ): Promise<StatsRecord> {
   const stats = await getStats(storage);
   const dayKey = formatDayKey(now);
   const dayBucket = stats.daily[dayKey] ?? createEmptyCounts();
+  const cleanHost = hostname ? normalizeHostname(hostname) : '';
+  const siteEntry = cleanHost
+    ? (stats.bySite[cleanHost] ?? {
+        hostname: cleanHost,
+        counts: createEmptyCounts(),
+        total: 0,
+        lastSeen: now.getTime(),
+      })
+    : null;
 
   let hasChange = false;
   for (const cat of ALL_STAT_CATEGORIES) {
     const inc = delta[cat];
     if (typeof inc === 'number' && inc > 0) {
-      stats.totals[cat] += Math.floor(inc);
-      dayBucket[cat] += Math.floor(inc);
+      const whole = Math.floor(inc);
+      stats.totals[cat] += whole;
+      dayBucket[cat] += whole;
+      if (siteEntry) {
+        siteEntry.counts[cat] += whole;
+      }
       hasChange = true;
     }
   }
@@ -1075,6 +1111,22 @@ export async function recordBlockedEvents(
   if (!hasChange) return stats;
 
   stats.daily[dayKey] = dayBucket;
+  if (siteEntry && cleanHost) {
+    siteEntry.total = sumCounts(siteEntry.counts);
+    siteEntry.lastSeen = now.getTime();
+    stats.bySite[cleanHost] = siteEntry;
+
+    // Cap local per-site history to MAX_TRACKED_SITES most recently active domains
+    const hosts = Object.keys(stats.bySite);
+    if (hosts.length > MAX_TRACKED_SITES) {
+      hosts
+        .sort((a, b) => (stats.bySite[a]?.lastSeen ?? 0) - (stats.bySite[b]?.lastSeen ?? 0))
+        .slice(0, hosts.length - MAX_TRACKED_SITES)
+        .forEach((stale) => {
+          delete stats.bySite[stale];
+        });
+    }
+  }
 
   // Prune daily history older than 30 days
   const cutoff = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
@@ -1087,6 +1139,36 @@ export async function recordBlockedEvents(
 
   await storage.set({ [STATS_STORAGE_KEY]: stats });
   return stats;
+}
+
+/**
+ * Returns top sites sorted by total blocked items descending (ready for Analytics bar charts).
+ */
+export function getTopSitesStats(stats: StatsRecord, limit = 10): SiteStatEntry[] {
+  const safeLimit = Math.max(1, Math.min(MAX_TRACKED_SITES, Math.floor(limit)));
+  return Object.values(stats.bySite)
+    .filter((entry) => entry.total > 0)
+    .sort((a, b) => b.total - a.total || b.lastSeen - a.lastSeen)
+    .slice(0, safeLimit);
+}
+
+/**
+ * Returns a chronological daily series for the last `days` days (zero-filled for quiet days).
+ */
+export function getDailyTrendSeries(
+  stats: StatsRecord,
+  days = 14,
+  now: Date = new Date(),
+): Array<{ date: string; total: number; counts: CategoryCounts }> {
+  const safeDays = Math.max(1, Math.min(30, Math.floor(days)));
+  const series: Array<{ date: string; total: number; counts: CategoryCounts }> = [];
+  for (let offset = safeDays - 1; offset >= 0; offset--) {
+    const d = new Date(now.getTime() - offset * 24 * 60 * 60 * 1000);
+    const date = formatDayKey(d);
+    const counts = stats.daily[date] ? { ...stats.daily[date] } : createEmptyCounts();
+    series.push({ date, total: sumCounts(counts), counts });
+  }
+  return series;
 }
 
 export function getLast7DaysCounts(

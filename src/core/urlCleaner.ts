@@ -21,6 +21,28 @@ const TRACKING_PARAMS = new Set([
 // only strip them on YouTube where they are strictly share/referral tracking tokens.
 const YOUTUBE_ONLY_TRACKING_PARAMS = new Set(['si', 'pp', 'feature']);
 
+// Never mutate URLs on e-commerce checkout/cart/payment flows (Shopify, Stripe, PayPal, etc.)
+const SENSITIVE_COMMERCE_HOSTS = new Set([
+  'checkout.stripe.com',
+  'paypal.com',
+  'checkout.shopify.com',
+  'shop.app',
+  'pay.google.com',
+  'pay.shopify.com',
+]);
+
+const SENSITIVE_COMMERCE_PATH_PATTERN =
+  /(?:^|\/)(?:checkout|checkouts|cart|bag|pay|payment|payments|billing|order-confirmation|orders)(?:\/|$)/i;
+
+function isSensitiveCommerceUrl(url: URL): boolean {
+  const host = url.hostname.toLowerCase().replace(/^www\./, '');
+  if (SENSITIVE_COMMERCE_HOSTS.has(host)) return true;
+  for (const h of SENSITIVE_COMMERCE_HOSTS) {
+    if (host.endsWith(`.${h}`)) return true;
+  }
+  return SENSITIVE_COMMERCE_PATH_PATTERN.test(url.pathname);
+}
+
 /**
  * Matches regional Google search hosts (e.g. www.google.com, google.co.uk, www.google.com.pk).
  */
@@ -118,6 +140,11 @@ export function stripTrackingParams(rawUrl: string): string {
   try {
     url = new URL(rawUrl);
   } catch {
+    return rawUrl;
+  }
+
+  // Keep checkout/cart/payment URLs 100% untouched so Shopify/Stripe/PayPal flows never break
+  if (isSensitiveCommerceUrl(url)) {
     return rawUrl;
   }
 

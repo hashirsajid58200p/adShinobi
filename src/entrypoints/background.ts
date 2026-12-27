@@ -1,4 +1,10 @@
 import {
+  getCloudSyncStatus,
+  pullSettingsFromCloudSync,
+  pushSettingsToCloudSync,
+  SYNC_SETTINGS_KEY,
+} from '@/core/cloudSync';
+import {
   clearTrackedCosmeticTab,
   injectCosmeticCssForFrame,
   removeCosmeticCssForFrame,
@@ -170,7 +176,15 @@ export default defineBackground(() => {
   browser.runtime.onInstalled.addListener(async () => {
     try {
       await migrateLegacyStorage();
-      const settings = await getSettings();
+      // If fresh install on a new device with zero local settings yet, auto-restore from profile sync
+      const existingLocal = await browser.storage.local.get(SETTINGS_STORAGE_KEY);
+      let settings = await getSettings();
+      if (existingLocal[SETTINGS_STORAGE_KEY] === undefined) {
+        const synced = await pullSettingsFromCloudSync();
+        if (synced && synced.settings.cloudSyncEnabled) {
+          settings = synced.settings;
+        }
+      }
       const saved = await saveSettings(settings ?? DEFAULT_SETTINGS);
       const stats = await getStats();
       await browser.storage.local.set({ [STATS_STORAGE_KEY]: stats ?? DEFAULT_STATS });
@@ -206,6 +220,18 @@ export default defineBackground(() => {
   }
 
   browser.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName === 'sync') {
+      const syncedRaw = changes[SYNC_SETTINGS_KEY]?.newValue;
+      if (!syncedRaw) return;
+      void (async () => {
+        const localSettings = await getSettings();
+        if (!localSettings.cloudSyncEnabled) return;
+        const incoming = migrateSettings(syncedRaw);
+        if (JSON.stringify(incoming) === JSON.stringify(localSettings)) return;
+        await saveSettings(incoming);
+      })().catch(() => {});
+      return;
+    }
     if (areaName !== 'local') return;
     const nextRaw = changes[SETTINGS_STORAGE_KEY]?.newValue;
     if (!nextRaw) return;
@@ -214,6 +240,9 @@ export default defineBackground(() => {
     void syncMainWorldScripts(nextSettings);
     void syncActionIcon(isFilteringPaused(nextSettings));
     void schedulePauseResume(nextSettings);
+    if (nextSettings.cloudSyncEnabled) {
+      void pushSettingsToCloudSync(nextSettings);
+    }
   });
 
   // Keep Incognito / Private Window tab statuses strictly in memory (zero disk footprint)
@@ -357,7 +386,7 @@ export default defineBackground(() => {
         await writeTabStatus(openerTabId, status, isIncognito);
         await updateTabBadge(openerTabId, total);
         if (!isIncognito) {
-          await recordBlockedEvents({ redirects: 1 });
+          await recordBlockedEvents({ redirects: 1 }, undefined, undefined, status.hostname);
         }
       });
     },
@@ -411,7 +440,8 @@ export default defineBackground(() => {
               }
 
               if (message.delta && !isIncognito) {
-                await recordBlockedEvents(message.delta);
+                const host = message.hostname ?? extractCleanHostname(message.url);
+                await recordBlockedEvents(message.delta, undefined, undefined, host);
               }
               return reportedTotal;
             });
@@ -447,7 +477,8 @@ export default defineBackground(() => {
                 await updateTabBadge(tabId, total);
               }
               if (!isIncognito) {
-                await recordBlockedEvents(message.delta);
+                const host = extractCleanHostname(sender.tab?.url ?? '');
+                await recordBlockedEvents(message.delta, undefined, undefined, host);
               }
             });
             sendResponse({ ok: true });
@@ -481,7 +512,8 @@ export default defineBackground(() => {
                 await updateTabBadge(tabId, total);
               }
               if (!isIncognito) {
-                await recordBlockedEvents({ redirects: 1 });
+                const host = extractCleanHostname(message.url);
+                await recordBlockedEvents({ redirects: 1 }, undefined, undefined, host);
               }
             });
             sendResponse({ ok: true });
@@ -554,6 +586,30 @@ export default defineBackground(() => {
               [STATS_STORAGE_KEY]: structuredClone(DEFAULT_STATS),
             });
             sendResponse({ ok: true });
+            return;
+          }
+
+          case 'GET_CLOUD_SYNC_STATUS': {
+            const syncStatus = await getCloudSyncStatus();
+            sendResponse({ ok: true, status: syncStatus });
+            return;
+          }
+
+          case 'PUSH_CLOUD_SYNC': {
+            const settings = await getSettings();
+            const result = await pushSettingsToCloudSync(settings);
+            sendResponse({ ok: result.ok, result });
+            return;
+          }
+
+          case 'PULL_CLOUD_SYNC': {
+            const pulled = await pullSettingsFromCloudSync();
+            if (!pulled) {
+              sendResponse({ ok: false, error: 'No synced profile backup found' });
+              return;
+            }
+            const saved = await saveSettings(pulled.settings);
+            sendResponse({ ok: true, settings: saved, updatedAt: pulled.updatedAt });
             return;
           }
 
