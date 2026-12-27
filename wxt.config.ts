@@ -94,8 +94,7 @@ export default defineConfig({
       ? {
           browser_specific_settings: {
             gecko: {
-              // Preserved from v1.0.x so existing Firefox Add-ons users upgrade seamlessly
-              id: 'webbroom@hashirsajid58200p.github.io',
+              id: 'adshinobi@adshinobi.xyz',
               strict_min_version: '140.0',
               data_collection_permissions: {
                 required: ['none'],

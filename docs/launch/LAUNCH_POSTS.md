@@ -21,7 +21,7 @@ AdShinobi is a free, open-source (GPL-3.0) Manifest V3 ad, popup, and redirect b
 - **Optional AI Slop filter (off by default)** — collapses AI listicles and bot replies with a visible reason and one-click "Show anyway"
 
 **First Maker Comment (by Hashir Sajid):**
-Hey Product Hunt! I'm Hashir, the maker of AdShinobi (formerly WebBroom).
+Hey Product Hunt! I'm Hashir, the maker of AdShinobi.
 
 I rebuilt the entire blocking engine from scratch after v1.0.0 had too few rules (595 hand-written rules) and a couple of real regressions. Before rebranding, I shipped a v1.0.1 hotfix first, then moved to a build-time MV3 filter compiler (97,193 validated rules), per-domain cosmetic CSS, and automated Playwright tests covering click hijacks alongside legitimate OAuth and checkout popups.
 
@@ -70,7 +70,7 @@ Would love critique on the MV3 ruleset split, stealth gaps, or edge cases where 
 ### Option A — `r/browsers` or `r/chrome` (check flair: e.g. `Extension` / `Self-Promotion`)
 - **Title:** `I built AdShinobi, an open-source (GPL-3.0) MV3 ad, popunder & redirect blocker with an optional AI slop filter`
 - **Body:**
-  Hi everyone — I'm Hashir, the developer of **AdShinobi** (formerly WebBroom).
+  Hi everyone — I'm Hashir, the developer of **AdShinobi**.
 
   I built it because I wanted an open-source MV3 blocker that combines real compiled EasyList/EasyPrivacy/uBlock rules (97,193 static DNR rules) with a dedicated popunder/click-hijack shield (invisible overlays, blank-iframe escapes, wrapped tracking links) and optional feed controls (hiding Google AI Overviews, YouTube Shorts, and an opt-in local AI slop filter that stays off by default).
 

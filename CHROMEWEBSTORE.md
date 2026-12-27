@@ -40,10 +40,11 @@ HONEST LIMITATIONS
 No browser extension can block every ad on every website or guarantee zero detection on sites with strict paywalls or ad-block walls. If a site breaks or an ad slips through, use "Report broken site or missed ad" in the popup to review and submit an optional issue on GitHub.
 
 SUPPORT
-Open-source under GPL-3.0. Website: https://adshinobi.pages.dev
+Open-source under GPL-3.0. Website: https://adshinobi.xyz
+Support email: support@adshinobi.xyz
 Report a broken site or request help: https://github.com/hashirsajid58200p/adShinobi/issues
 
-Version 2.0.0 — Rebranded from WebBroom to AdShinobi (existing WebBroom settings migrate automatically), upgraded built-in filter lists (126,889 local rules across 7 rulesets), hardened popup and redirect shield, redesigned zero-scroll popup and 6-tab settings, and optional opt-in AI slop filter.
+Version 2.0.0 — Upgraded built-in filter lists (126,951 local rules across 7 rulesets), hardened popup and redirect shield, redesigned zero-scroll popup and settings with local analytics, optional browser account sync, and AI post filter.
 
 **Category** [REQUIRED]
 Privacy & Security
@@ -112,7 +113,7 @@ English
 ## Privacy Policy
 
 **Privacy Policy URL** [REQUIRED]
-https://adshinobi.pages.dev/privacy
+https://adshinobi.xyz/privacy
 
 ## Distribution
 
@@ -134,20 +135,20 @@ Hashir Sajid
 https://github.com/hashirsajid58200p/adShinobi/issues
 
 **Homepage URL** [RECOMMENDED]
-https://adshinobi.pages.dev
+https://adshinobi.xyz
 
 ## Version History
 
 | Version | Date | Changes | Status |
 |---------|------|---------|--------|
-| 2.0.0 | 2026-12-25 | Rebranded from WebBroom to AdShinobi; 126,889 compiled local DNR rules across 7 rulesets; hardened popunder/redirect shield; 17-platform feed controls; optional opt-in AI slop filter; zero-scroll popup and 6-tab settings; automatic settings migration from v1.0.x. | Ready to Upload |
-| 1.0.1 | 2026-12-22 | Hotfix for tab sweeper, toast shadow root, MAIN-world script registration, and site allowlists (WebBroom). | Superseded |
-| 1.0.0 | 2026-12-08 | Initial WebBroom release. | Published / Draft |
+| 2.0.0 | 2026-12-27 | AdShinobi v2.0.0 release: 126,951 compiled local DNR rules across 7 rulesets; hardened popunder/redirect shield; 17-platform feed controls; local AI post filter; redesigned popup, analytics & settings UI; optional browser account sync. | Ready to Upload |
+| 1.0.1 | 2026-12-22 | Hotfix for tab sweeper, toast shadow root, MAIN-world script registration, and site allowlists. | Superseded |
+| 1.0.0 | 2026-12-08 | Initial v1.0.0 release. | Published / Draft |
 
 ## Review Notes
 
 ### Known Issues / Limitations
-- **Upgrading existing item vs. new item:** Manifest version is `2.0.0`, which cleanly supersedes any prior `1.0.0` WebBroom draft/listing on the Chrome Web Store while migrating stored user settings automatically (`webbroom_settings` → `adshinobi_settings`).
-- **No remote code:** 100% of JavaScript, cosmetic CSS maps, and 7 DNR rulesets are bundled inside `.output/adshinobi-2.0.0-chrome.zip`. Zero `eval()`, zero `new Function()`, zero external `fetch()` calls, zero `chrome.storage.sync`.
-- **Optional external links:** The popup and settings sidebar include voluntary external links to Patreon ("Tip me"), X, Discord, and GitHub. No extension features are gated behind payment.
+- **Upgrading existing item:** Manifest version is `2.0.0`, cleanly upgrading the published Chrome Web Store listing (`hmhcgeiomcbpbojefhpgombokiolbhbf`) while preserving existing user settings automatically.
+- **No remote code:** 100% of JavaScript, cosmetic CSS maps, and 7 DNR rulesets are bundled inside `.output/adshinobi-2.0.0-chrome.zip`. Zero `eval()`, zero `new Function()`, zero external `fetch()` calls.
+- **Optional external links:** The popup and settings sidebar include voluntary external links to `adshinobi.xyz`, Patreon ("Buy me time"), X, Discord, and GitHub. No extension features are gated behind payment.
 - **Submission ZIP:** `.output/adshinobi-2.0.0-chrome.zip` (built via `npm run zip`, verified clean of `.git`, `node_modules`, `_metadata`, `.map`, and docs).

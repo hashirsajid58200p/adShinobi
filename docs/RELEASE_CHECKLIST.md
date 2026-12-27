@@ -38,8 +38,8 @@ Confirm `.output/` contains:
 | --- | :---: | :---: | :---: | --- |
 | Fresh load of unpacked/signed build succeeds with 0 manifest warnings | [ ] | [ ] | [ ] | Verify `chrome://extensions`, `edge://extensions`, `about:debugging` |
 | Toolbar icon reads clearly at 16 px on both light and dark browser themes | [ ] | [ ] | [ ] | Hooded-shinobi emerald eyes & shield rim crisp at 16×16 |
-| Upgrade from WebBroom `1.0.1` preserves allowlisted sites, blocked domains/channels & stats | [ ] | [ ] | [ ] | Automated in Chromium E2E; verify once on live browser profile |
-| Zero user-visible `"WebBroom"` text in Popup, Options (all 6 tabs), and redirect toast | [ ] | [ ] | [ ] | Automated in Chromium E2E |
+| Upgrade from `1.0.1` preserves allowlisted sites, blocked domains/channels & stats | [ ] | [ ] | [ ] | Automated in Chromium E2E; verify once on live browser profile |
+| Zero stale branding text in Popup, Options, and redirect toast | [ ] | [ ] | [ ] | Automated in Chromium E2E |
 | Popup keyboard navigation (`Tab`, `Space`/`Enter`) & contrast check (light + dark OS mode) | [ ] | [ ] | [ ] | Main switch, per-site switch, Pause 15m, Settings button |
 | `Ctrl+T`, `+` button, middle-click, `target="_blank"`, `about:blank`, and `blob:` tabs stay open | [ ] | [ ] | [ ] | Never self-close after 500 ms |
 | OAuth sign-in popup (Google/GitHub) & payment checkout (`window.open('')` async) complete normally | [ ] | [ ] | [ ] | Test on at least 1 OAuth login + 1 Stripe/PayPal checkout |
@@ -48,7 +48,7 @@ Confirm `.output/` contains:
 | YouTube manual ad skip & Shorts/watched controls pass ([`docs/YOUTUBE_MANUAL_TEST.md`](./YOUTUBE_MANUAL_TEST.md)) | [ ] | [ ] | [ ] | Playback unaffected when no ad is playing |
 | Optional AI Slop filter is OFF by default; when enabled, shows hide reason + "Show anyway" works | [ ] | [ ] | [ ] | Verify on Reddit / X / YouTube |
 | Private / Incognito window counts stay in memory and do not write to `storage.local` | [ ] | [ ] | [ ] | Enable "Allow in Incognito / InPrivate / Private Windows" first |
-| Adblock detector spot-check (`adblock-tester.com`, `canyoublockit.com`) | [ ] | [ ] | [ ] | No `adshinobi` / `webbroom` DOM fingerprint leaks |
+| Adblock detector spot-check (`adblock-tester.com`, `canyoublockit.com`) | [ ] | [ ] | [ ] | No extension DOM fingerprint leaks |
 
 ---
 
