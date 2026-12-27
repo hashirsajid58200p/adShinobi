@@ -191,6 +191,14 @@ export default defineBackground(() => {
     });
   }
 
+  // Firefox MV3 treats host_permissions as user-granted; re-sync DNR & MAIN-world scripts
+  // immediately once the user grants site access so no browser restart is needed.
+  if (browser.permissions?.onAdded) {
+    browser.permissions.onAdded.addListener(() => {
+      void initializeRules();
+    });
+  }
+
   if (browser.tabs?.onActivated) {
     browser.tabs.onActivated.addListener(() => {
       void checkAndRecoverExpiredPause();

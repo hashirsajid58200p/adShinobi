@@ -70,7 +70,28 @@ async function performSyncDnrRules(settings: AdShinobiSettings): Promise<void> {
       disableRulesetIds,
     });
   } catch {
-    // Ignore transient DNR sync failure during service worker wake
+    // Fallback if global static rule budget is tight (e.g. another ad blocker installed alongside
+    // AdShinobi): disable unwanted rulesets first, then enable critical rulesets individually.
+    if (disableRulesetIds.length > 0) {
+      await browser.declarativeNetRequest
+        .updateEnabledRulesets({ disableRulesetIds })
+        .catch(() => {});
+    }
+    const priorityOrder = [
+      RULESET_AD_REDIRECTS,
+      RULESET_POPUNDER_REDIRECTS,
+      RULESET_ANNOYANCES_STREAMING,
+      RULESET_UBLOCK_CORE,
+      RULESET_BADWARE_URLHAUS,
+      RULESET_EASYLIST,
+      RULESET_EASYPRIVACY,
+    ];
+    for (const id of priorityOrder) {
+      if (!enableRulesetIds.includes(id)) continue;
+      await browser.declarativeNetRequest
+        .updateEnabledRulesets({ enableRulesetIds: [id] })
+        .catch(() => {});
+    }
   }
 
   // Sync per-site ad-block allowlist via dynamic allowAllRequests rules
