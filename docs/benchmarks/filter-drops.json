@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23",
+  "generatedAt": "2026-12-27",
   "upstreamLists": [
     {
       "name": "easylist",
@@ -49,14 +49,14 @@
   ],
   "rulesetCounts": {
     "easylist": 55654,
-    "easyprivacy": 57000,
-    "ublockCore": 6755,
-    "badwareUrlhaus": 6851,
+    "easyprivacy": 56970,
+    "ublockCore": 6745,
+    "badwareUrlhaus": 6848,
     "popunderRedirects": 179,
     "annoyancesStreaming": 37,
-    "adRedirects": 413
+    "adRedirects": 518
   },
-  "totalStaticRules": 126889,
+  "totalStaticRules": 126951,
   "regexCounts": {
     "easylist": 0,
     "easyprivacy": 0,
@@ -67,10 +67,10 @@
     "adRedirects": 5
   },
   "totalRegexRules": 8,
-  "domainCosmeticsCount": 6573,
-  "domainScriptletsCount": 1522,
+  "domainCosmeticsCount": 6570,
+  "domainScriptletsCount": 1521,
   "recoveredPopupDomains": 2520,
-  "rewrittenRedirectRuleLines": 148,
+  "rewrittenRedirectRuleLines": 0,
   "drops": {
     "converterErrors": {
       "dnr_unsupported_regex_syntax": 247,
@@ -79,19 +79,22 @@
       "dnr_unsupported_redirect_allowlist": 52,
       "dnr_other_conversion_error": 430,
       "dnr_unsupported_option": 36,
+      "dnr_unsupported_redirect_rule_modifier": 127,
       "dnr_unsupported_header_regex": 4
     },
     "sanitizerDrops": {
       "main_frame_only_on_ad_list": 557,
-      "protected_cmp_or_auth_domain": 68,
+      "protected_cmp_or_auth_domain": 111,
       "unsupported_action_modifyHeaders": 32,
       "redirect_undefined_resource": 14,
-      "redirect_query_transform_handled_by_url_cleaner": 199
+      "redirect_query_transform_handled_by_url_cleaner": 199,
+      "overbroad_media_redirect": 5
     },
     "cosmeticDrops": {
       "generic_cosmetic_skipped": 13690,
       "too_many_domains_gt_12": 101,
       "extended_or_procedural_css": 1298,
+      "protected_domain_cosmetic": 5,
       "css_injection_chars": 43,
       "negated_only_or_invalid_domain": 465,
       "selector_empty_or_too_long": 22
@@ -128,6 +131,7 @@
       "unreviewed_scriptlet:fingerprint2": 1,
       "unreviewed_scriptlet:trusted-set": 3,
       "unreviewed_scriptlet:trusted-set-cookie": 1,
+      "scriptlet_protected_domain": 1,
       "unreviewed_scriptlet:trusted-replace-outbound-text": 3,
       "unreviewed_scriptlet:trusted-edit-inbound-object": 8,
       "unreviewed_scriptlet:trusted-prevent-dom-bypass": 49,
@@ -140,6 +144,6 @@
       "unreviewed_scriptlet:prevent-fetch": 1
     },
     "recoveredPopupDomains": 2520,
-    "rewrittenRedirectRuleLines": 148
+    "rewrittenRedirectRuleLines": 0
   }
 }

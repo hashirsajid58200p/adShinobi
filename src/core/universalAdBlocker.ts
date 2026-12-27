@@ -19,7 +19,10 @@ import {
 } from './domEngine';
 import { isSameSiteOrigin } from './redirectGuard';
 import { isFilteringPaused, isHostAllowlisted } from './storage';
+import { isTrustedInteractiveAppHost } from './trustedApps';
 import type { AdShinobiSettings } from './types';
+
+export { isTrustedInteractiveAppHost };
 
 export const UNIVERSAL_COSMETIC_STYLE_ID = 'adshinobi-universal-cosmetic';
 
@@ -248,51 +251,8 @@ const KNOWN_ANTI_ADBLOCK_WALL_SELECTORS = [
 
 const BACKDROP_TOKEN_PATTERN = /(?:^|[\s_-])(?:overlay|backdrop|dimmer|mask|modal-bg)(?:$|[\s_-])/i;
 
-/**
- * Interactive communication, productivity, and developer web apps where heuristic full-DOM
- * banner/modal sweeps are unnecessary and risk hiding avatars, video tiles, or glassmorphic UI.
- * Network DNR rules and explicit site adapters still operate normally.
- */
-const TRUSTED_INTERACTIVE_APP_HOSTS = new Set([
-  'meet.google.com',
-  'docs.google.com',
-  'drive.google.com',
-  'mail.google.com',
-  'calendar.google.com',
-  'accounts.google.com',
-  'ogs.google.com',
-  'chat.google.com',
-  'classroom.google.com',
-  'web.whatsapp.com',
-  'discord.com',
-  'app.slack.com',
-  'teams.microsoft.com',
-  'teams.live.com',
-  'zoom.us',
-  'app.zoom.us',
-  'figma.com',
-  'www.figma.com',
-  'notion.so',
-  'www.notion.so',
-  'linear.app',
-  'github.com',
-  'gitlab.com',
-  'vercel.com',
-  'dash.cloudflare.com',
-  'console.cloud.google.com',
-  'chrome.google.com',
-  'chromewebstore.google.com',
-]);
-
-export function isTrustedInteractiveAppHost(href: string): boolean {
-  if (!href) return false;
-  try {
-    const host = new URL(href).hostname.toLowerCase();
-    return TRUSTED_INTERACTIVE_APP_HOSTS.has(host);
-  } catch {
-    return false;
-  }
-}
+const EXPLICIT_AD_IFRAME_TOKEN_PATTERN =
+  /(?:^|[\s_./-])(?:ad|ads|advert|banner|sponsor|promo|gpt|dfp|prebid|bidder|adframe|adslot|adunit|popunder)(?:$|[\s_./-])/i;
 
 /**
  * Protects empty/offscreen anti-adblock bait elements (like `<div class="ad-banner">&nbsp;</div>`
@@ -389,6 +349,7 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
   const hiddenAntiAdblock = new Set<HTMLElement>();
   const unblurredElements = new Set<HTMLElement>();
   const preAdMutedState = new WeakMap<HTMLVideoElement, boolean>();
+  const preAdPlaybackRate = new WeakMap<HTMLVideoElement, number>();
   const boundPrerollVideos = new WeakSet<HTMLVideoElement>();
   const lastVideoCheckAt = new WeakMap<HTMLVideoElement, number>();
   const activePrerollVideos = new Set<HTMLVideoElement>();
@@ -434,10 +395,14 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
       }
       preAdMutedState.delete(video);
     }
-    try {
-      if (video.playbackRate !== 1) video.playbackRate = 1;
-    } catch {
-      // Ignore playbackRate restore failure
+    const originalRate = preAdPlaybackRate.get(video);
+    if (originalRate !== undefined) {
+      try {
+        if (video.playbackRate !== originalRate) video.playbackRate = originalRate;
+      } catch {
+        // Ignore playbackRate restore failure
+      }
+      preAdPlaybackRate.delete(video);
     }
     activePrerollVideos.delete(video);
   };
@@ -595,8 +560,21 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
             const w = rect.width || parseInt(frame.getAttribute('width') ?? '0', 10);
             const h = rect.height || parseInt(frame.getAttribute('height') ?? '0', 10);
             if (!isLegitimateVideoEmbedFrame(frame, w, h, currentUrl)) {
+              const rawSrc = (frame.getAttribute('src') ?? '').trim().toLowerCase();
+              const hasBlankOrInlineSrc =
+                !rawSrc ||
+                rawSrc === 'about:blank' ||
+                rawSrc.startsWith('javascript:') ||
+                frame.hasAttribute('srcdoc');
+              const frameMeta = `${meta} ${frame.title || ''}`;
+              const hasExplicitAdToken = EXPLICIT_AD_IFRAME_TOKEN_PATTERN.test(frameMeta);
               const isSidebarAdFrame = w >= 260 && w <= 360 && h >= 170 && h <= 340;
-              if (matchesIabAdSize(w, h) || isSidebarAdFrame) {
+              // Never hide a real third-party widget/preview/map iframe purely by dimensions;
+              // require either blank/inline ad-frame src or explicit ad naming tokens.
+              if (
+                (hasBlankOrInlineSrc || hasExplicitAdToken) &&
+                (matchesIabAdSize(w, h) || isSidebarAdFrame)
+              ) {
                 isAdFrame = true;
               }
             }
@@ -806,6 +784,9 @@ export function createUniversalAdBlocker(): UniversalAdBlockerController {
               if (Number.isFinite(video.duration) && video.duration > 0 && video.duration <= 90) {
                 video.currentTime = Math.max(0, video.duration - 0.05);
               } else {
+                if (!preAdPlaybackRate.has(video)) {
+                  preAdPlaybackRate.set(video, video.playbackRate || 1);
+                }
                 video.playbackRate = 16;
               }
             } catch {

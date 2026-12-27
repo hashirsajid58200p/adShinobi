@@ -164,6 +164,28 @@ export function isInternalUiNode(node: Node): boolean {
   return false;
 }
 
+const NOISY_PLAYER_STYLE_PATTERN =
+  /(?:ytp-|vjs-|jw-|plyr|progress|scrubber|seek|buffer|time|caption|subtitle|volume|playhead|tooltip|preview)/i;
+
+function isNoisyMediaStyleMutation(record: MutationRecord): boolean {
+  if (record.type !== 'attributes' || record.attributeName !== 'style') return false;
+  const target = record.target;
+  if (!(target instanceof Element)) return false;
+  const tag = target.tagName;
+  if (tag === 'VIDEO' || tag === 'AUDIO' || tag === 'CANVAS') return true;
+  if (target.getAttribute('role') === 'slider') return true;
+  const cls = typeof target.className === 'string' ? target.className : '';
+  if (cls && NOISY_PLAYER_STYLE_PATTERN.test(cls)) return true;
+  if (
+    target.closest(
+      '.ytp-chrome-bottom, .vjs-control-bar, .jw-controls, .plyr__controls',
+    ) !== null
+  ) {
+    return true;
+  }
+  return false;
+}
+
 function isPureInternalMutation(records: MutationRecord[]): boolean {
   for (const record of records) {
     if (record.type === 'childList') {
@@ -177,9 +199,13 @@ function isPureInternalMutation(records: MutationRecord[]): boolean {
       if (record.attributeName?.startsWith('data-adshinobi')) {
         continue;
       }
-      if (!isInternalUiNode(record.target)) {
-        return false;
+      if (isInternalUiNode(record.target)) {
+        continue;
       }
+      if (isNoisyMediaStyleMutation(record)) {
+        continue;
+      }
+      return false;
     } else {
       return false;
     }
@@ -200,7 +226,7 @@ export function createDomObserver(
   let lastScanAt = 0;
   let lastHref = win?.location?.href ?? '';
   let disconnected = false;
-  const MIN_SCAN_INTERVAL_MS = 350;
+  const MIN_SCAN_INTERVAL_MS = 500;
 
   const runScan = () => {
     rafId = null;

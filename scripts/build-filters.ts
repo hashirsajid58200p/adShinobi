@@ -67,7 +67,8 @@ const UPSTREAM_LISTS = [
   },
 ] as const;
 
-// Consent management platforms & critical auth/payment domains we never want blocked by network rules
+// Consent management platforms, communication/productivity apps, CDNs, and auth/payment domains
+// we never want broken by stray third-party block or redirect rules
 const PROTECTED_DOMAINS = [
   'didomi.io',
   'sdk.privacy-center.org',
@@ -90,6 +91,27 @@ const PROTECTED_DOMAINS = [
   'paypal.com',
   'chase.com',
   'accounts.google.com',
+  'meet.google.com',
+  'docs.google.com',
+  'drive.google.com',
+  'mail.google.com',
+  'calendar.google.com',
+  'chat.google.com',
+  'ogs.google.com',
+  'googleusercontent.com',
+  'gstatic.com',
+  'zoom.us',
+  'teams.microsoft.com',
+  'slack.com',
+  'discord.com',
+  'figma.com',
+  'notion.so',
+  'linear.app',
+  'challenges.cloudflare.com',
+  'hcaptcha.com',
+  'recaptcha.net',
+  'vimeo.com',
+  'vimeocdn.com',
   'github.com',
 ];
 
@@ -128,12 +150,12 @@ const CURATED_SCRIPT_REDIRECTS: Array<{
     resourceTypes: ['script'],
   },
   {
-    urlFilter: '||www.googletagmanager.com/gtm.js',
+    urlFilter: '||googletagmanager.com/gtm.js',
     extensionPath: '/noop/googletagmanager-gtm.js',
     resourceTypes: ['script'],
   },
   {
-    urlFilter: '||www.googletagmanager.com/gtag/js',
+    urlFilter: '||googletagmanager.com/gtag/js',
     extensionPath: '/noop/googletagmanager-gtm.js',
     resourceTypes: ['script'],
   },
@@ -248,22 +270,16 @@ async function fetchList(url: string): Promise<string> {
 }
 
 /**
- * Preprocess filter lines before DNR conversion:
- * - Rewrites `$redirect-rule=` to `$redirect=` so @adguard/dnr-converter preserves those redirects.
+ * Preprocess filter lines before DNR conversion.
+ * IMPORTANT: Never rewrite uBlock's conditional `$redirect-rule=` into unconditional `$redirect=`!
+ * `$redirect-rule=` only fires when another rule already blocks the request; turning it into `$redirect=`
+ * hijacks legitimate `.mp4` / media / script URLs on sites like tubitv.com, abc.go.com, mlb.com, and rte.ie.
  */
-function preprocessForDnr(rawText: string, drops: DropAccounting): string {
-  const lines = rawText.split(/\r?\n/);
-  const out: string[] = [];
-  for (const line of lines) {
-    if (line.includes('redirect-rule=')) {
-      drops.rewrittenRedirectRuleLines++;
-      out.push(line.replace(/redirect-rule=/g, 'redirect='));
-    } else {
-      out.push(line);
-    }
-  }
-  return out.join('\n');
+function preprocessForDnr(rawText: string, _drops: DropAccounting): string {
+  return rawText;
 }
+
+const BROAD_MEDIA_REDIRECT_PATTERN = /^(?:\*\.mp4|\.mp4|\*\/media\/\*\.mp4\||\|\|googlevideo\.com\^?)$/i;
 
 function isProtectedRule(rule: DeclarativeRule): boolean {
   const uf = (rule.condition.urlFilter ?? '').toLowerCase();
@@ -347,6 +363,11 @@ function sanitizeAndSplitDnrRules(
         const diskPath = resolve(ROOT, 'public', extPath.replace(/^\/+/, ''));
         if (!existsSync(diskPath)) {
           bump(drops.sanitizerDrops, `redirect_missing_resource:${extPath}`);
+          continue;
+        }
+        const redirUf = (rule.condition.urlFilter ?? '').trim();
+        if (BROAD_MEDIA_REDIRECT_PATTERN.test(redirUf)) {
+          bump(drops.sanitizerDrops, 'overbroad_media_redirect');
           continue;
         }
         redirects.push({
@@ -477,6 +498,10 @@ function extractDomainCosmetics(
 
       const targetMap = isException ? domainExceptions : domainSelectors;
       for (const d of positiveDomains) {
+        if (!isException && PROTECTED_DOMAINS.some((pd) => d === pd || d.endsWith(`.${pd}`))) {
+          bump(drops.cosmeticDrops, 'protected_domain_cosmetic');
+          continue;
+        }
         let set = targetMap.get(d);
         if (!set) {
           set = new Set<string>();
@@ -656,7 +681,9 @@ function buildCuratedRedirects(startId: number): DeclarativeRule[] {
     }
     out.push({
       id: nextId++,
-      priority: 3,
+      // Above standard block/redirect rules (1..1302) so curated stand-ins always win over ERR_BLOCKED_BY_CLIENT
+      // or wrong-target redirects, while strictly below exception allow rules (100,000+) and user allowlist (2,000,000).
+      priority: 2000,
       action: {
         type: 'redirect' as never,
         redirect: { extensionPath: item.extensionPath },
@@ -774,7 +801,12 @@ async function main() {
   const handwrittenRedirects = existsSync(handwrittenRedirectsPath)
     ? (JSON.parse(readFileSync(handwrittenRedirectsPath, 'utf-8')) as DeclarativeRule[])
     : [];
-  const seenRedirectKeys = new Set(curatedRedirects.map((r) => `${r.condition.urlFilter ?? r.condition.regexFilter}|${r.action.redirect?.extensionPath ?? ''}`));
+  // Deduplicate by target matcher + resourceTypes (NOT extensionPath!) so our vetted curated stand-ins
+  // (e.g. gtm.js -> googletagmanager-gtm.js, apstag.js -> amazon-apstag.js, gpt.js -> doubleclick-gpt.js)
+  // are never shadowed by a duplicate handwritten/compiled redirect pointing to a weaker or wrong noop file.
+  const redirectMatchKey = (r: DeclarativeRule) =>
+    `${(r.condition.urlFilter ?? r.condition.regexFilter ?? '').toLowerCase()}|${(r.condition.resourceTypes ?? []).slice().sort().join(',')}|${(r.condition.initiatorDomains ?? []).slice().sort().join(',')}`;
+  const seenRedirectKeys = new Set(curatedRedirects.map(redirectMatchKey));
   const compiledRedirects: DeclarativeRule[] = [...curatedRedirects];
   let nextRedirectId = 400_000 + curatedRedirects.length;
 
@@ -785,10 +817,14 @@ async function main() {
     ...ublockCore.redirects,
     ...badware.redirects,
   ]) {
-    const key = `${rawRedir.condition.urlFilter ?? rawRedir.condition.regexFilter}|${rawRedir.action.redirect?.extensionPath ?? JSON.stringify(rawRedir.action.redirect)}`;
+    const key = redirectMatchKey(rawRedir);
     if (seenRedirectKeys.has(key)) continue;
     seenRedirectKeys.add(key);
-    compiledRedirects.push({ ...rawRedir, id: nextRedirectId++ });
+    compiledRedirects.push({
+      ...rawRedir,
+      id: nextRedirectId++,
+      priority: Math.max(rawRedir.priority ?? 1, 200),
+    });
   }
   writeFileSync(resolve(RULES_DIR, 'ad-redirects.json'), JSON.stringify(compiledRedirects), 'utf-8');
 

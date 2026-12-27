@@ -14,6 +14,7 @@ import {
   migrateSettings,
   SETTINGS_STORAGE_KEY,
 } from './storage';
+import { isTrustedInteractiveAppHost } from './trustedApps';
 import type { AdShinobiSettings, RuntimeMessage } from './types';
 
 const TOAST_CSS = `
@@ -148,7 +149,7 @@ export function scanAndNeutralizeOverlays(
             a.name.startsWith('data-popover') ||
             a.name.startsWith('data-tooltip'),
         ) ||
-        /(?:vjs-|jw-|plyr|ytp-|fp-|poster|play[-_]?layer|click[-_]?to[-_]?play|controls?|backdrop|modal|dialog|drawer|popover|dropdown|menu|tooltip|lightbox|cookie|consent|anchored)/i.test(
+        /(?:vjs-|jw-|plyr|ytp-|fp-|hls|shaka|bitmovin|mux|poster|play[-_]?layer|click[-_]?to[-_]?play|overlay[-_]?play|tap[-_]?to|click[-_]?layer|player[-_]?overlay|video[-_]?overlay|scrubber|seek|controls?|backdrop|modal|dialog|drawer|sheet|toast|popover|dropdown|menu|tooltip|lightbox|cookie|consent|anchored|meet|participant|avatar|tile)/i.test(
           tokens,
         );
       if (isLegitUiLayer) {
@@ -329,9 +330,14 @@ export function mountOverlayAndRedirectShield(): void {
   if (g[SHIELD_MOUNTED_FLAG]) return;
   g[SHIELD_MOUNTED_FLAG] = true;
 
+  // Never attach overlay/redirect observers or style mutations on trusted interactive web apps
+  // (Google Meet, Docs, Drive, Mail, Figma, Discord, Zoom, Teams, GitHub, payment checkouts).
+  if (isTrustedInteractiveAppHost(window.location.href)) return;
+
   let currentSettings: AdShinobiSettings = structuredClone(DEFAULT_SETTINGS);
 
   const isTrustedOrAllowlisted = (): boolean =>
+    isTrustedInteractiveAppHost(window.location.href) ||
     isSiteTrusted(window.location.href, currentSettings.antiRedirect.trustedSites) ||
     isHostAllowlisted(window.location.href, currentSettings.adBlock.allowlistedSites);
 

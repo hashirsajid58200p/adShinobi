@@ -16,6 +16,7 @@ import {
   SETTINGS_STORAGE_KEY,
 } from '@/core/storage';
 import type { CategoryCounts, AdShinobiSettings, RuntimeMessage } from '@/core/types';
+import { isTrustedInteractiveAppHost } from '@/core/trustedApps';
 import { createUniversalAdBlocker } from '@/core/universalAdBlocker';
 import { extractCleanHostname, stripTrackingParams } from '@/core/urlCleaner';
 
@@ -219,7 +220,15 @@ export function mountContentAdapter(
     adapter.syncGates(document, currentSettings);
     adapter.handleNavigation?.(document, currentSettings);
 
+    const isTrustedUniversalApp =
+      adapter.site === null && isTrustedInteractiveAppHost(window.location.href);
+
     const startScanning = () => {
+      if (isTrustedUniversalApp) {
+        // Zero MutationObserver / polling overhead on trusted interactive apps (Meet, Docs, Figma, etc.)
+        void reportToBackground(createEmptyCounts());
+        return;
+      }
       attachObserver();
       runScan();
       // Catch delayed sticky/betting banners injected or revealed after initial load

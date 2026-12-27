@@ -78,7 +78,7 @@ export function createFacebookAdapter(): SiteAdapter {
 
     // 2. Reels shelves & Reels nav links
     const reelsShelves = doc.querySelectorAll<HTMLElement>(
-      '[data-adshinobi-fb-reels-shelf], [aria-label="Reels"], section, [data-pagelet^="FeedUnit"]',
+      '[data-adshinobi-fb-reels-shelf], [aria-label="Reels"], [data-pagelet^="FeedUnit"]',
     );
     const handledUnits = new Set<HTMLElement>();
 

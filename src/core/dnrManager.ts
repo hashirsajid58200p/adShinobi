@@ -11,6 +11,8 @@ export const RULESET_AD_REDIRECTS = 'ad_redirects';
 
 const ALLOWLIST_RULE_ID_BASE = 50_000;
 const MAX_ALLOWLIST_RULES = 999;
+// Must outrank all compiled static block/redirect/important rules (up to ~1,001,302)
+export const ALLOWLIST_RULE_PRIORITY = 2_000_000;
 
 let syncChain: Promise<void> = Promise.resolve();
 
@@ -91,7 +93,7 @@ async function performSyncDnrRules(settings: AdShinobiSettings): Promise<void> {
 
     const addRules = sites.map((domain, idx) => ({
       id: ALLOWLIST_RULE_ID_BASE + idx + 1,
-      priority: 100,
+      priority: ALLOWLIST_RULE_PRIORITY,
       action: { type: 'allowAllRequests' as const },
       condition: {
         requestDomains: [domain],

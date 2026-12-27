@@ -1,4 +1,5 @@
 import { isFilteringPaused, isHostAllowlisted, normalizeHostname } from './storage';
+import { isTrustedInteractiveAppHost, NON_SEARCH_GOOGLE_SUBDOMAINS } from './trustedApps';
 import type { AdShinobiSettings } from './types';
 
 type DomainCosmeticMap = Record<string, string[]>;
@@ -80,11 +81,15 @@ export function resolveDomainCosmeticSelectors(
   const clean = normalizeHostname(hostname);
   if (!clean) return [];
 
+  const blockGoogleParentInheritance = NON_SEARCH_GOOGLE_SUBDOMAINS.has(clean);
   const parts = clean.split('.');
   const selectors = new Set<string>();
 
   for (let i = 0; i <= parts.length - 2; i++) {
     const candidate = parts.slice(i).join('.');
+    if (blockGoogleParentInheritance && candidate === 'google.com') {
+      continue;
+    }
     const list = domainMap[candidate];
     if (list) {
       for (const sel of list) {
@@ -99,11 +104,15 @@ export function resolveDomainCosmeticSelectors(
 /**
  * Builds the scoped USER-origin stylesheet for a specific hostname:
  * combines per-domain selectors from EasyList/uBlock with compact bait-safe universal slots.
+ * Returns empty string on trusted interactive web apps (Meet, Docs, Gmail, Drive, GitHub, etc.).
  */
 export function buildCssForHostname(
   hostname: string,
   domainMap: DomainCosmeticMap,
 ): string {
+  if (isTrustedInteractiveAppHost(hostname)) {
+    return '';
+  }
   const domainSelectors = resolveDomainCosmeticSelectors(hostname, domainMap);
   if (domainSelectors.length === 0) {
     return UNIVERSAL_USER_CSS;
@@ -150,6 +159,10 @@ export async function injectCosmeticCssForFrame(
 
   const domainMap = await loadDomainCosmeticMap();
   const css = buildCssForHostname(host, domainMap);
+  if (!css) {
+    await removeCosmeticCssForFrame(tabId, frameId);
+    return false;
+  }
   const key = `${tabId}:${frameId}`;
   const prevCss = injectedCssByTabFrame.get(key);
   if (prevCss === css) return true;

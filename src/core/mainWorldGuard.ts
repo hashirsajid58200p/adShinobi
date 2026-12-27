@@ -7,6 +7,7 @@ import {
   shouldBlockProgrammaticAnchorClick,
   type LastClickContext,
 } from './redirectGuard';
+import { isTrustedInteractiveAppHost } from './trustedApps';
 
 const patchedRealms = new WeakSet<Window>();
 export const PORT_HANDSHAKE_REQ = '__ch_req_v1';
@@ -248,11 +249,14 @@ function patchWindowRealm(targetWin: Window, shared: SharedGuardContext): void {
  */
 export function installMainWorldRedirectGuard(win: Window = window): void {
   if (patchedRealms.has(win)) return;
+  // Never wrap window.open / iframe.contentWindow / click handlers on trusted interactive apps
+  // (Google Meet, Docs, Drive, Gmail, Figma, Discord, Zoom, Teams, GitHub, payment checkouts).
+  if (isTrustedInteractiveAppHost(win.location?.href ?? '')) return;
 
   let lastClick: LastClickContext | null = null;
   let lastClickTargetRef: WeakRef<Element> | null = null;
   let pendingRescue: PendingAnchorRescue | null = null;
-  const originalHrefs = new WeakMap<HTMLAnchorElement, string>();
+  const originalHrefs = new WeakMap<HTMLAnchorElement, { href: string; ts: number }>();
 
   const getLastClickTarget = (): Element | null => {
     const el = lastClickTargetRef?.deref() ?? null;
@@ -397,13 +401,20 @@ export function installMainWorldRedirectGuard(win: Window = window): void {
     }
   };
 
+  const SNAPSHOT_TTL_MS = 1200;
+
   const snapshotAnchorHref = (event: Event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
     const anchor = target.closest('a[href]') as HTMLAnchorElement | null;
     if (!anchor || !anchor.href || !anchor.href.startsWith('http')) return;
-    if (!originalHrefs.has(anchor) && !isKnownClickunderUrl(anchor.href)) {
-      originalHrefs.set(anchor, anchor.href);
+    if (isKnownClickunderUrl(anchor.href)) return;
+    const now = Date.now();
+    const existing = originalHrefs.get(anchor);
+    // Refresh stale snapshots so virtualized SPA lists (React/Reddit/X/YouTube) recycling <a> nodes
+    // never revert to an old href from an earlier render, while preserving fresh pre-click hrefs.
+    if (!existing || now - existing.ts > SNAPSHOT_TTL_MS) {
+      originalHrefs.set(anchor, { href: anchor.href, ts: now });
     }
   };
 
@@ -412,14 +423,25 @@ export function installMainWorldRedirectGuard(win: Window = window): void {
     const target = event.target;
     if (!(target instanceof Element)) return;
 
-    snapshotAnchorHref(event);
+    if (event.type === 'pointerdown' || event.type === 'mousedown') {
+      snapshotAnchorHref(event);
+    }
     const anchor = target.closest('a[href]') as HTMLAnchorElement | null;
     const interactiveEl = target.closest(
       'button, input[type="button"], input[type="submit"], input[type="image"], [role="button"], [role="menuitem"], [role="link"]',
     );
-    const wasTransparentOverlay = isOverlayElement(target);
     const isMedia = isMediaControlTarget(target);
-    const snappedHref = anchor && !isMedia ? originalHrefs.get(anchor) ?? anchor.href : null;
+    // Avoid getComputedStyle() forced layout flush on normal buttons, links, and media controls
+    const shouldCheckOverlay =
+      !isMedia &&
+      ((!anchor && !interactiveEl) ||
+        (anchor !== null &&
+          anchor.target === '_blank' &&
+          (anchor.textContent ?? '').trim().length <= 4));
+    const wasTransparentOverlay = shouldCheckOverlay ? isOverlayElement(target) : false;
+    const snap = anchor ? originalHrefs.get(anchor) : undefined;
+    const freshSnapHref = snap && Date.now() - snap.ts <= SNAPSHOT_TTL_MS ? snap.href : null;
+    const snappedHref = anchor && !isMedia ? (freshSnapHref ?? anchor.href) : null;
 
     lastClickTargetRef = typeof WeakRef === 'function' ? new WeakRef(target) : null;
     lastClick = {
@@ -466,9 +488,8 @@ export function installMainWorldRedirectGuard(win: Window = window): void {
     }
   };
 
-  // Capture original href on hover/pointerdown/mousedown/mouseup BEFORE clickunder scripts run
-  win.addEventListener('pointerenter', snapshotAnchorHref, { capture: true, passive: true });
-  win.addEventListener('mouseover', snapshotAnchorHref, { capture: true, passive: true });
+  // Capture original href on pointerdown/mousedown/mouseup BEFORE clickunder scripts run
+  // (never on hover/mouseover, which breaks recycled SPA virtual list anchors).
   win.addEventListener('pointerdown', (e) => recordPointerGesture(e, true), {
     capture: true,
     passive: true,
@@ -526,7 +547,9 @@ export function installMainWorldRedirectGuard(win: Window = window): void {
       if (!anchor) return;
 
       // 2. Restore `anchor.href` if a clickunder script mutated it right before click
-      const originalHref = originalHrefs.get(anchor);
+      const snap = originalHrefs.get(anchor);
+      const originalHref =
+        snap && Date.now() - snap.ts <= SNAPSHOT_TTL_MS ? snap.href : undefined;
       if (
         originalHref &&
         anchor.href !== originalHref &&

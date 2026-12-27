@@ -172,6 +172,7 @@ export function createYouTubeAdapter(callbacks: AdapterCallbacks = {}): SiteAdap
   const hiddenElements = new Set<HTMLElement>();
   const slopTargets = new Set<HTMLElement>();
   const adMutedVideos = new WeakMap<HTMLVideoElement, boolean>();
+  const adSpedUpVideos = new WeakMap<HTMLVideoElement, number>();
   const boundVideos = new WeakSet<HTMLVideoElement>();
   let activeAdWatcher: ReturnType<typeof setInterval> | null = null;
 
@@ -202,13 +203,22 @@ export function createYouTubeAdapter(callbacks: AdapterCallbacks = {}): SiteAdap
         mainVideo.muted = prevMuted;
         adMutedVideos.delete(mainVideo);
       }
-      try {
-        if (mainVideo.playbackRate !== 1) mainVideo.playbackRate = 1;
-      } catch {
-        // Ignore playbackRate restore failure
+      if (adSpedUpVideos.has(mainVideo)) {
+        const prevRate = adSpedUpVideos.get(mainVideo) ?? 1;
+        adSpedUpVideos.delete(mainVideo);
+        try {
+          if (mainVideo.playbackRate !== prevRate) mainVideo.playbackRate = prevRate;
+        } catch {
+          // Ignore playbackRate restore failure
+        }
       }
     }
   };
+
+  const hasQuickAdSignal = (doc: Document): boolean =>
+    doc.querySelector(
+      '.html5-video-player.ad-showing, .html5-video-player.ad-interrupting, .ytp-ad-player-overlay-layout, .ytp-ad-player-overlay, .ytp-skip-ad-button, .ytp-ad-skip-button-modern',
+    ) !== null;
 
   const findActiveAdPlayer = (doc: Document): HTMLElement | null => {
     const direct = doc.querySelector<HTMLElement>(
@@ -255,6 +265,9 @@ export function createYouTubeAdapter(callbacks: AdapterCallbacks = {}): SiteAdap
         skipped = true;
       } else {
         try {
+          if (!adSpedUpVideos.has(video)) {
+            adSpedUpVideos.set(video, video.playbackRate || 1);
+          }
           video.playbackRate = 16;
         } catch {
           // Ignore playbackRate restriction
@@ -367,9 +380,15 @@ export function createYouTubeAdapter(callbacks: AdapterCallbacks = {}): SiteAdap
         if (mainVideo && !boundVideos.has(mainVideo)) {
           boundVideos.add(mainVideo);
           const onVideoTick = () => {
-            if (ytAdSkipActive) {
-              trySkipActiveYouTubeAd(doc);
+            if (!ytAdSkipActive) return;
+            if (
+              !adMutedVideos.has(mainVideo) &&
+              !adSpedUpVideos.has(mainVideo) &&
+              !hasQuickAdSignal(doc)
+            ) {
+              return;
             }
+            trySkipActiveYouTubeAd(doc);
           };
           mainVideo.addEventListener('loadedmetadata', onVideoTick);
           mainVideo.addEventListener('durationchange', onVideoTick);
