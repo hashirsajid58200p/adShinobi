@@ -9,6 +9,22 @@ interface PlatformsPanelProps {
   onPersist: (next: AdShinobiSettings, notice?: string) => void;
 }
 
+function countActiveSiteFilters(siteConfig: Record<string, unknown>): {
+  active: number;
+  total: number;
+} {
+  let active = 0;
+  let total = 0;
+  for (const [key, val] of Object.entries(siteConfig)) {
+    if (key === 'enabled') continue;
+    if (typeof val === 'boolean') {
+      total += 1;
+      if (val) active += 1;
+    }
+  }
+  return { active, total };
+}
+
 export function PlatformsPanel({ settings, onPersist }: PlatformsPanelProps) {
   const [selectedPlatform, setSelectedPlatform] = useState<SiteId | null>(null);
   const [query, setQuery] = useState('');
@@ -61,7 +77,14 @@ export function PlatformsPanel({ settings, onPersist }: PlatformsPanelProps) {
               <PlatformIcon site={selectedPlatform} size={20} />
               <div>
                 <h3>{meta.label}</h3>
-                <span className="options-subline">{meta.domain}</span>
+                <a
+                  href={`https://${meta.domain}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="options-subline platform-detail-url"
+                >
+                  {`https://${meta.domain}`}
+                </a>
               </div>
             </div>
             <ToggleSwitch
@@ -75,7 +98,7 @@ export function PlatformsPanel({ settings, onPersist }: PlatformsPanelProps) {
           {selectedPlatform === 'youtube' ? (
             <>
               <ToggleSwitch
-                label="Hide Shorts shelves & nav"
+                label="Hide Shorts"
                 checked={settings.sites.youtube.hideShorts}
                 disabled={!isEnabled}
                 onChange={(v) =>
@@ -86,7 +109,7 @@ export function PlatformsPanel({ settings, onPersist }: PlatformsPanelProps) {
                 }
               />
               <ToggleSwitch
-                label="Redirect /shorts/ to standard player"
+                label="Open Shorts as normal videos"
                 checked={settings.sites.youtube.redirectShorts}
                 disabled={!isEnabled}
                 onChange={(v) =>
@@ -97,7 +120,7 @@ export function PlatformsPanel({ settings, onPersist }: PlatformsPanelProps) {
                 }
               />
               <ToggleSwitch
-                label="Hide watched on Home & Search"
+                label="Hide already-watched videos on Home & Search"
                 checked={settings.sites.youtube.hideWatchedHome}
                 disabled={!isEnabled}
                 onChange={(v) =>
@@ -115,7 +138,7 @@ export function PlatformsPanel({ settings, onPersist }: PlatformsPanelProps) {
                 }
               />
               <ToggleSwitch
-                label="Hide watched on Subscriptions"
+                label="Hide already-watched videos on Subscriptions"
                 checked={settings.sites.youtube.hideWatchedSubscriptions}
                 disabled={!isEnabled}
                 onChange={(v) =>
@@ -130,7 +153,7 @@ export function PlatformsPanel({ settings, onPersist }: PlatformsPanelProps) {
               />
               <div className="slider-row">
                 <span className="cf-switch-label">
-                  Watched threshold ({settings.sites.youtube.watchedThresholdPercent}%)
+                  Mark video as watched after {settings.sites.youtube.watchedThresholdPercent}%
                 </span>
                 <input
                   type="range"
@@ -165,7 +188,7 @@ export function PlatformsPanel({ settings, onPersist }: PlatformsPanelProps) {
                 }
               />
               <ToggleSwitch
-                label="Hide Playables shelves"
+                label="Hide YouTube games (Playables)"
                 checked={settings.sites.youtube.hidePlayables}
                 disabled={!isEnabled}
                 onChange={(v) =>
@@ -253,7 +276,7 @@ export function PlatformsPanel({ settings, onPersist }: PlatformsPanelProps) {
                 }
               />
               <ToggleSwitch
-                label="Use starter SEO spam blocklist"
+                label="Block known spam sites automatically"
                 checked={settings.sites.google.useStarterSpamList}
                 disabled={!isEnabled}
                 onChange={(v) =>
@@ -267,7 +290,7 @@ export function PlatformsPanel({ settings, onPersist }: PlatformsPanelProps) {
                 }
               />
               <ToggleSwitch
-                label='Show inline "Block site" button'
+                label='Show a "Hide site" button next to results'
                 checked={settings.sites.google.showInlineBlockButton}
                 disabled={!isEnabled}
                 onChange={(v) =>
@@ -297,7 +320,7 @@ export function PlatformsPanel({ settings, onPersist }: PlatformsPanelProps) {
                 }
               />
               <ToggleSwitch
-                label="Collapse low-signal comments"
+                label="Collapse spam & bot comments"
                 checked={settings.sites.reddit.collapseLowSignalComments}
                 disabled={!isEnabled}
                 onChange={(v) =>
@@ -368,7 +391,7 @@ export function PlatformsPanel({ settings, onPersist }: PlatformsPanelProps) {
                 }
               />
               <ToggleSwitch
-                label="Redirect /reels/ to standard post"
+                label="Open Reels as regular posts"
                 checked={settings.sites.instagram.redirectReels}
                 disabled={!isEnabled}
                 onChange={(v) =>
@@ -536,7 +559,7 @@ export function PlatformsPanel({ settings, onPersist }: PlatformsPanelProps) {
                 }
               />
               <ToggleSwitch
-                label="Hide Get-app & promo nags"
+                label='Hide "Get the app" popups'
                 checked={settings.sites.tiktok.hidePromoNags}
                 disabled={!isEnabled}
                 onChange={(v) =>
@@ -705,7 +728,7 @@ export function PlatformsPanel({ settings, onPersist }: PlatformsPanelProps) {
                 }
               />
               <ToggleSwitch
-                label="Hide login & app nags"
+                label="Hide sign-in & app popups"
                 checked={settings.sites.quora.hideLoginNags}
                 disabled={!isEnabled}
                 onChange={(v) =>
@@ -795,7 +818,7 @@ export function PlatformsPanel({ settings, onPersist }: PlatformsPanelProps) {
           {selectedPlatform === 'medium' ? (
             <>
               <ToggleSwitch
-                label="Hide membership & app nags"
+                label="Hide membership popups"
                 checked={settings.sites.medium.hideMembershipNags}
                 disabled={!isEnabled}
                 onChange={(v) =>
@@ -828,7 +851,7 @@ export function PlatformsPanel({ settings, onPersist }: PlatformsPanelProps) {
           {selectedPlatform === 'tumblr' ? (
             <>
               <ToggleSwitch
-                label="Hide Sponsored & Blaze posts"
+                label="Hide sponsored posts"
                 checked={settings.sites.tumblr.hideSponsored}
                 disabled={!isEnabled}
                 onChange={(v) =>
@@ -862,18 +885,9 @@ export function PlatformsPanel({ settings, onPersist }: PlatformsPanelProps) {
   return (
     <>
       <div className="platforms-header">
-        <div className="section-header section-header-mascot">
-          <img
-            src="/icons/mascot-platforms.png"
-            alt=""
-            width={60}
-            height={60}
-            className="section-mascot"
-          />
-          <div className="section-header-text">
-            <h2>Platforms</h2>
-            <p>Choose which sites to clean up</p>
-          </div>
+        <div className="section-header">
+          <h2>Platforms</h2>
+          <p>Pick any site below to choose what gets hidden, or switch it off</p>
         </div>
         <input
           type="search"
@@ -887,7 +901,14 @@ export function PlatformsPanel({ settings, onPersist }: PlatformsPanelProps) {
 
       <div className="platform-cards-grid" data-testid="platform-cards-grid">
         {filteredPlatforms.map((platform) => {
-          const enabled = settings.sites[platform.id].enabled;
+          const siteConfig = settings.sites[platform.id];
+          const enabled = siteConfig.enabled;
+          const { active, total } = countActiveSiteFilters(siteConfig as unknown as Record<string, unknown>);
+          const statusLabel = !enabled
+            ? 'Off'
+            : total > 0
+              ? `${active} filters active`
+              : 'On';
           return (
             <div
               key={platform.id}
@@ -924,10 +945,10 @@ export function PlatformsPanel({ settings, onPersist }: PlatformsPanelProps) {
               </div>
               <div className="platform-card-body">
                 <span className="platform-card-name">{platform.label}</span>
-              </div>
-              <div className="platform-card-footer">
-                <span>Options</span>
-                <ChevronRightIcon size={13} />
+                <div className="platform-card-subrow">
+                  <span className="platform-card-status">{statusLabel}</span>
+                  <ChevronRightIcon size={13} className="platform-card-arrow" />
+                </div>
               </div>
             </div>
           );

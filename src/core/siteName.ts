@@ -2,7 +2,10 @@ import { PLATFORM_MAP } from './platformRegistry';
 import type { SiteId } from './types';
 
 const JUNK_SITE_NAMES =
-  /^(?:home|homepage|index|welcome|login|log\s*in|sign\s*in|register|404|403|500|error|not\s+found|loading\.{0,3}|untitled|new\s+tab|just\s+a\s+moment.*|attention\s+required.*|checking\s+your\s+browser.*|ddos-guard|cloudflare|document)$/i;
+  /^(?:home|homepage|index|welcome|login|log\s*in|sign\s*in|register|404|403|500|error|not\s+found|loading\.{0,3}|untitled|new\s+tab|just\s+a\s+moment.*|attention\s+required.*|checking\s+your\s+browser.*|ddos-guard|cloudflare|document|logo|site\s*logo|brand\s*logo|icon|menu|search|watch\s+online|download|free\s+movies?.*|official\s+site|page\s+\d+|episode\s+\d+|season\s+\d+)$/i;
+
+const GENERIC_LOGO_SUFFIX = /\s+(?:logo|icon|brand|home|homepage|official)$/i;
+const TITLE_SPLIT_RE = /\s+(?:\||-|—|–|•|·|::|:)\s+/;
 
 const MULTI_PART_TLDS = new Set([
   'co.uk',
@@ -37,24 +40,37 @@ function normalizeAlphaNum(value: string): string {
 
 export function sanitizeSiteName(raw: string | null | undefined): string {
   if (!raw) return '';
-  const cleaned = raw
+  let cleaned = raw
     .replace(/\s+/g, ' ')
     .trim()
-    .replace(/^[\s\-–—|:•·"'`]+|[\s\-–—|:•·"'`]+$/g, '')
+    .replace(/^[\s\-–—|:•·"'`@]+|[\s\-–—|:•·"'`]+$/g, '')
     .trim();
+
+  if (!cleaned) return '';
+
+  // If metadata packs a tagline ("BrandName - Watch Free Online 2026"), keep the clean brand part
+  if (TITLE_SPLIT_RE.test(cleaned)) {
+    const firstPart = cleaned.split(TITLE_SPLIT_RE)[0]?.trim() ?? '';
+    if (firstPart.length >= 2 && firstPart.length <= 32) {
+      cleaned = firstPart;
+    }
+  }
+
+  cleaned = cleaned.replace(GENERIC_LOGO_SUFFIX, '').trim();
 
   if (!cleaned || cleaned.length < 2 || cleaned.length > 32) return '';
   if (/^https?:\/\//i.test(cleaned)) return '';
+  if (/^[a-z0-9-]+\.[a-z]{2,}$/i.test(cleaned)) return '';
   if (JUNK_SITE_NAMES.test(cleaned)) return '';
   return cleaned;
 }
 
 /**
  * Extracts the registrable domain stem (e.g. `news.example.com` -> `example`,
- * `www.bbc.co.uk` -> `bbc`, `m1.streamhub.org` -> `streamhub`).
+ * `www.bbc.co.uk` -> `bbc`, `m1.streamhub.org` -> `streamhub`, `www2.portal.to` -> `portal`).
  */
 export function extractRegistrableStem(hostname: string): string {
-  const clean = hostname.trim().toLowerCase().replace(/^www\./, '').replace(/\.$/, '');
+  const clean = hostname.trim().toLowerCase().replace(/^www\d*\./, '').replace(/\.$/, '');
   if (!clean) return '';
   if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(clean) || clean === 'localhost') {
     return clean;
@@ -89,10 +105,12 @@ function readJsonLdWebSiteName(doc: Document): string {
           queue.push(...rec['@graph']);
         }
         const typeVal = rec['@type'];
-        const isWebSite =
+        const isSiteNode =
           typeVal === 'WebSite' ||
-          (Array.isArray(typeVal) && typeVal.includes('WebSite'));
-        if (isWebSite && typeof rec.name === 'string') {
+          typeVal === 'Organization' ||
+          (Array.isArray(typeVal) &&
+            (typeVal.includes('WebSite') || typeVal.includes('Organization')));
+        if (isSiteNode && typeof rec.name === 'string') {
           const valid = sanitizeSiteName(rec.name);
           if (valid) return valid;
         }
@@ -104,9 +122,40 @@ function readJsonLdWebSiteName(doc: Document): string {
   return '';
 }
 
+function readHeaderLogoBrand(doc: Document): string {
+  const imgSelectors = [
+    'header a[href="/"] img[alt]',
+    'nav a[href="/"] img[alt]',
+    'header img[class*="logo" i][alt]',
+    'img[class*="logo" i][alt]',
+    'img[id*="logo" i][alt]',
+  ];
+  for (const selector of imgSelectors) {
+    const alt = doc.querySelector<HTMLImageElement>(selector)?.getAttribute('alt');
+    const valid = sanitizeSiteName(alt);
+    if (valid && valid.split(/\s+/).length <= 3) return valid;
+  }
+
+  const textSelectors = [
+    'header .site-title',
+    'header [class*="brand" i]',
+    'header a[class*="logo" i]',
+    'nav a[class*="logo" i]',
+  ];
+  for (const selector of textSelectors) {
+    const el = doc.querySelector<HTMLElement>(selector);
+    const text = el?.textContent?.trim() || el?.getAttribute('aria-label') || el?.getAttribute('title');
+    const valid = sanitizeSiteName(text);
+    if (valid && valid.split(/\s+/).length <= 3) return valid;
+  }
+
+  return '';
+}
+
 /**
  * Extracts a clean brand/site name directly from the loaded page's local metadata
- * (`og:site_name`, `application-name`, `apple-mobile-web-app-title`, JSON-LD `WebSite`).
+ * (`og:site_name`, `application-name`, `apple-mobile-web-app-title`, JSON-LD `WebSite`,
+ * `twitter:site`, and header logo alt/brand text for unofficial/mirror sites).
  */
 export function extractDocumentSiteName(doc: Document): string {
   const selectors = [
@@ -115,6 +164,7 @@ export function extractDocumentSiteName(doc: Document): string {
     'meta[name="application-name"]',
     'meta[name="apple-mobile-web-app-title"]',
     'meta[property="al:ios:app_name"]',
+    'meta[name="twitter:site"]',
   ];
 
   for (const selector of selectors) {
@@ -123,16 +173,20 @@ export function extractDocumentSiteName(doc: Document): string {
     if (valid) return valid;
   }
 
-  return readJsonLdWebSiteName(doc);
+  const jsonLdName = readJsonLdWebSiteName(doc);
+  if (jsonLdName) return jsonLdName;
+
+  return readHeaderLogoBrand(doc);
 }
 
 function extractBrandFromTitle(tabTitle: string | undefined, stem: string): string {
   if (!tabTitle || !stem) return '';
   const stemNorm = normalizeAlphaNum(stem);
+  const stemAlpha = stemNorm.replace(/\d+$/g, '');
   if (stemNorm.length < 2) return '';
 
   const segments = tabTitle
-    .split(/\s+(?:\||-|—|–|•|·|::|:)\s+/)
+    .split(TITLE_SPLIT_RE)
     .map((s) => sanitizeSiteName(s))
     .filter(Boolean);
 
@@ -147,18 +201,32 @@ function extractBrandFromTitle(tabTitle: string | undefined, stem: string): stri
     const segNorm = normalizeAlphaNum(seg);
     if (!segNorm) continue;
 
-    if (segNorm === stemNorm) {
-      return seg;
-    }
+    const candidates = stemAlpha.length >= 3 && stemAlpha !== stemNorm ? [stemNorm, stemAlpha] : [stemNorm];
+    for (const target of candidates) {
+      if (segNorm === target) {
+        return seg;
+      }
 
-    const shorter = Math.min(segNorm.length, stemNorm.length);
-    const longer = Math.max(segNorm.length, stemNorm.length);
-    if (
-      shorter >= 3 &&
-      shorter / longer >= 0.65 &&
-      (segNorm.includes(stemNorm) || stemNorm.includes(segNorm))
-    ) {
-      return seg;
+      const shorter = Math.min(segNorm.length, target.length);
+      const longer = Math.max(segNorm.length, target.length);
+      if (
+        shorter >= 3 &&
+        shorter / longer >= 0.65 &&
+        (segNorm.includes(target) || target.includes(segNorm))
+      ) {
+        return seg;
+      }
+    }
+  }
+
+  // Fallback for rotating mirror domains where the domain changed completely,
+  // e.g. "Episode 4 - BrandName" on "xyz88.cc"
+  if (segments.length >= 2) {
+    for (const seg of ordered) {
+      const words = seg.split(/\s+/).filter(Boolean);
+      if (seg.length >= 3 && seg.length <= 20 && words.length <= 2) {
+        return seg;
+      }
     }
   }
 
@@ -170,7 +238,9 @@ function formatStemLabel(stem: string): string {
   if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(stem) || stem === 'localhost') {
     return stem;
   }
-  return stem
+  // Strip noisy trailing mirror digits when a clear brand word precedes them (e.g. "mediahub24" -> "mediahub")
+  const cleanStem = /^[a-z]{4,}\d{1,4}$/i.test(stem) ? stem.replace(/\d+$/, '') : stem;
+  return cleanStem
     .split(/[-_]+/)
     .filter(Boolean)
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))

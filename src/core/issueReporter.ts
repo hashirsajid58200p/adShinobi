@@ -2,7 +2,7 @@ import { extractCleanHostname } from './urlCleaner';
 
 export const GITHUB_ISSUES_NEW_URL =
   'https://github.com/hashirsajid58200p/adShinobi/issues/new';
-export const SUPPORT_EMAIL = 'support@adshinobi.com';
+export const SUPPORT_EMAIL = 'support@adshinobi.xyz';
 export const DISCORD_INVITE_URL = 'https://discord.gg/adshinobi';
 
 export interface IssueReportInput {

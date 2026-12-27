@@ -98,4 +98,47 @@ describe('siteName resolver', () => {
       }),
     ).toBe('All Websites');
   });
+
+  it('extracts clean brand names from tagline-heavy metadata, navbar logos, and rotating mirror domains', () => {
+    const parser = new DOMParser();
+
+    const taglineMetaDoc = parser.parseFromString(
+      '<html><head><meta property="og:site_name" content="CineVault - Watch HD Streams Online 2026"></head></html>',
+      'text/html',
+    );
+    expect(extractDocumentSiteName(taglineMetaDoc)).toBe('CineVault');
+
+    const logoDoc = parser.parseFromString(
+      '<html><body><header><a href="/"><img class="site-logo" alt="StreamForge Logo" /></a></header></body></html>',
+      'text/html',
+    );
+    expect(extractDocumentSiteName(logoDoc)).toBe('StreamForge');
+
+    expect(extractRegistrableStem('www2.mediahub24.cc')).toBe('mediahub24');
+    expect(
+      resolveDisplaySiteName({
+        site: null,
+        hostname: 'www2.mediahub24.cc',
+        tabTitle: 'Latest Releases | MediaHub',
+      }),
+    ).toBe('MediaHub');
+
+    // Completely unrelated mirror domain still extracts short brand from title separator
+    expect(
+      resolveDisplaySiteName({
+        site: null,
+        hostname: 'new9.xyz77.lol',
+        tabTitle: 'Action Catalog — NovaStream',
+      }),
+    ).toBe('NovaStream');
+
+    // Trailing mirror digits stripped cleanly on stem fallback
+    expect(
+      resolveDisplaySiteName({
+        site: null,
+        hostname: 'www3.mediahub24.cc',
+        tabTitle: 'Browse Catalog',
+      }),
+    ).toBe('Mediahub');
+  });
 });

@@ -31,6 +31,23 @@ export function normalizeRoot(p: string) {
 Running \`git bisect --first-parent\` isolated the change in \`src/core/domEngine.ts\`.`,
 };
 
+function friendlySignalType(category: string): string {
+  switch (category) {
+    case 'cliche':
+      return 'AI phrase';
+    case 'engagement-bait':
+      return 'Clickbait';
+    case 'cadence':
+      return 'AI formatting';
+    case 'bot-reply':
+      return 'Bot reply';
+    case 'structure':
+      return 'Spam pattern';
+    default:
+      return category;
+  }
+}
+
 interface SlopTesterPanelProps {
   sensitivity: SensitivityLevel;
 }
@@ -52,18 +69,11 @@ export function SlopTesterPanel({ sensitivity }: SlopTesterPanelProps) {
 
   return (
     <>
-      <div className="section-header section-header-mascot">
-        <img
-          src="/icons/mascot-tester.png"
-          alt=""
-          width={60}
-          height={60}
-          className="section-mascot"
-        />
-        <div className="section-header-text">
-          <h2>Local AI Slop Scorer Sandbox</h2>
-          <p>Paste any post or comment to inspect the exact signals and exemptions</p>
-        </div>
+      <div className="section-header">
+        <h2>Check a Post</h2>
+        <p>
+          Paste any post, tweet, or comment below to see whether AdShinobi would hide it
+        </p>
       </div>
 
       <section className="options-card">
@@ -77,7 +87,7 @@ export function SlopTesterPanel({ sensitivity }: SlopTesterPanelProps) {
                 setTesterText(TESTER_SAMPLES.aiListicle);
               }}
             >
-              AI Listicle
+              Sample AI Post
             </button>
             <button
               type="button"
@@ -87,7 +97,7 @@ export function SlopTesterPanel({ sensitivity }: SlopTesterPanelProps) {
                 setTesterText(TESTER_SAMPLES.threadBait);
               }}
             >
-              Thread Bait
+              Sample Spam Post
             </button>
             <button
               type="button"
@@ -97,7 +107,7 @@ export function SlopTesterPanel({ sensitivity }: SlopTesterPanelProps) {
                 setTesterText(TESTER_SAMPLES.humanTech);
               }}
             >
-              Human Technical
+              Sample Human Post
             </button>
           </div>
           <SegmentedControl<'post' | 'comment' | 'tweet'>
@@ -124,7 +134,7 @@ export function SlopTesterPanel({ sensitivity }: SlopTesterPanelProps) {
 
         <div className="tester-summary">
           <div className="cf-stat-tile">
-            <span className="cf-stat-label">Verdict</span>
+            <span className="cf-stat-label">Result</span>
             <span
               className="cf-stat-value"
               data-testid="slop-tester-verdict"
@@ -132,40 +142,43 @@ export function SlopTesterPanel({ sensitivity }: SlopTesterPanelProps) {
                 color: testerResult.verdict === 'slop' ? 'var(--warn)' : 'var(--accent)',
               }}
             >
-              {testerResult.verdict === 'slop' ? 'SLOP' : 'CLEAN'}
+              {testerResult.verdict === 'slop' ? 'Would be hidden' : 'Looks human'}
             </span>
           </div>
-          <StatTile label="Score" value={`${testerResult.score} / 100`} />
-          <StatTile label={`Threshold (${sensitivity})`} value={String(testerResult.threshold)} />
+          <StatTile label="AI Match" value={`${testerResult.score}%`} />
+          <StatTile
+            label="Filter level"
+            value={sensitivity.charAt(0).toUpperCase() + sensitivity.slice(1)}
+          />
         </div>
 
         {testerResult.matches.length > 0 || testerResult.exemptions.length > 0 ? (
-          <table className="signal-table">
-            <caption className="visually-hidden">Matched AI slop signals and exemptions</caption>
-            <thead>
-              <tr>
-                <th scope="col">Signal</th>
-                <th scope="col">Category</th>
-                <th scope="col">Weight</th>
-              </tr>
-            </thead>
-            <tbody>
-              {testerResult.matches.map((m) => (
-                <tr key={m.id}>
-                  <td>{m.label}</td>
-                  <td>{m.category}</td>
-                  <td className="weight-pos">+{m.weight}</td>
+          <details className="advanced-disclosure">
+            <summary>See why it got this result</summary>
+            <table className="signal-table">
+              <caption className="visually-hidden">Why this text received its result</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Reason</th>
+                  <th scope="col">Type</th>
                 </tr>
-              ))}
-              {testerResult.exemptions.map((m) => (
-                <tr key={m.id}>
-                  <td>{m.label}</td>
-                  <td>exemption</td>
-                  <td className="weight-neg">{m.weight}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {testerResult.matches.map((m) => (
+                  <tr key={m.id}>
+                    <td>{m.label}</td>
+                    <td className="weight-pos">{friendlySignalType(m.category)}</td>
+                  </tr>
+                ))}
+                {testerResult.exemptions.map((m) => (
+                  <tr key={m.id}>
+                    <td>{m.label}</td>
+                    <td className="weight-neg">Human signal</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
         ) : null}
       </section>
     </>

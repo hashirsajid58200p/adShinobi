@@ -10,27 +10,18 @@ interface AiSlopPanelProps {
 export function AiSlopPanel({ settings, onPersist }: AiSlopPanelProps) {
   return (
     <>
-      <div className="section-header section-header-mascot">
-        <img
-          src="/icons/mascot-detective.png"
-          alt=""
-          width={60}
-          height={60}
-          className="section-mascot"
-        />
-        <div className="section-header-text">
-          <h2>AI Slop Filter (Optional)</h2>
-          <p>
-            Collapse repetitive AI listicles, engagement-bait threads, and bot replies. Off by
-            default, with a &quot;Show anyway&quot; option on every collapsed item.
-          </p>
-        </div>
+      <div className="section-header">
+        <h2>AI Post Filter</h2>
+        <p>
+          Hides repetitive AI-written posts and bot replies on social media. You can always reveal
+          any hidden post in one click.
+        </p>
       </div>
 
       <section className="options-card">
         <ToggleSwitch
-          label="Enable AI Slop Filter"
-          description="Runs 100% locally on your device across 10 platforms"
+          label="Turn on AI Post Filter"
+          description="Works privately on your computer. Nothing is ever sent anywhere."
           checked={settings.aiSlop.enabled}
           testId="options-toggle-ai-slop"
           onChange={(v) =>
@@ -45,18 +36,19 @@ export function AiSlopPanel({ settings, onPersist }: AiSlopPanelProps) {
       <div className="grid-2">
         <section className="options-card">
           <div className="card-title-row">
-            <h3>Action Mode</h3>
+            <h3>What to do with AI posts</h3>
           </div>
           <p className="cf-switch-desc card-desc">
-            Collapse Stub shows why an item was hidden and lets you reveal it with one click
+            Minimize hides the post behind a small &quot;Show&quot; button so nothing important is
+            lost
           </p>
           <SegmentedControl<SlopActionMode>
-            label="Action mode"
+            label="What to do with AI posts"
             value={settings.aiSlop.mode}
             options={[
-              { value: 'collapse', label: 'Collapse Stub' },
-              { value: 'hide', label: 'Hard Hide' },
-              { value: 'badge', label: 'Badge Only' },
+              { value: 'collapse', label: 'Minimize' },
+              { value: 'hide', label: 'Hide' },
+              { value: 'badge', label: 'Label' },
             ]}
             onChange={(mode) =>
               onPersist({
@@ -70,13 +62,13 @@ export function AiSlopPanel({ settings, onPersist }: AiSlopPanelProps) {
 
         <section className="options-card">
           <div className="card-title-row">
-            <h3>Detection Sensitivity</h3>
+            <h3>How strict should it be?</h3>
           </div>
           <p className="cf-switch-desc card-desc">
-            Balanced is recommended; code snippets, measurements, and source links are protected
+            Balanced works best for most people while keeping real human posts safe
           </p>
           <SegmentedControl<SensitivityLevel>
-            label="Sensitivity level"
+            label="How strict should it be"
             value={settings.aiSlop.sensitivity}
             options={[
               { value: 'light', label: 'Light' },
@@ -96,159 +88,171 @@ export function AiSlopPanel({ settings, onPersist }: AiSlopPanelProps) {
 
       <section className="options-card">
         <div className="card-title-row">
-          <h3>Where AI Slop Filtering Applies (when enabled)</h3>
+          <h3>Sites to filter</h3>
         </div>
-        <ToggleSwitch
-          label="YouTube clickbait & AI titles"
-          checked={settings.sites.youtube.filterClickbaitTitles}
-          disabled={!settings.aiSlop.enabled}
-          onChange={(v) =>
-            onPersist({
-              ...settings,
-              sites: {
-                ...settings.sites,
-                youtube: { ...settings.sites.youtube, filterClickbaitTitles: v },
-              },
-            })
-          }
-        />
-        <ToggleSwitch
-          label="Reddit AI slop posts & bot comments"
-          checked={
-            settings.sites.reddit.filterAiSlopPosts && settings.sites.reddit.filterAiSlopComments
-          }
-          disabled={!settings.aiSlop.enabled}
-          onChange={(v) =>
-            onPersist({
-              ...settings,
-              sites: {
-                ...settings.sites,
-                reddit: {
-                  ...settings.sites.reddit,
-                  filterAiSlopPosts: v,
-                  filterAiSlopComments: v,
+        <div className="aislop-sites-grid">
+          <ToggleSwitch
+            label="YouTube"
+            description="Clickbait & AI titles"
+            checked={settings.sites.youtube.filterClickbaitTitles}
+            disabled={!settings.aiSlop.enabled}
+            onChange={(v) =>
+              onPersist({
+                ...settings,
+                sites: {
+                  ...settings.sites,
+                  youtube: { ...settings.sites.youtube, filterClickbaitTitles: v },
                 },
-              },
-            })
-          }
-        />
-        <ToggleSwitch
-          label="X / Twitter AI slop, threads & bot replies"
-          checked={settings.sites.x.filterAiSlopTweets}
-          disabled={!settings.aiSlop.enabled}
-          onChange={(v) =>
-            onPersist({
-              ...settings,
-              sites: {
-                ...settings.sites,
-                x: {
-                  ...settings.sites.x,
-                  filterAiSlopTweets: v,
-                  filterEngagementBait: v,
-                  filterAiReplies: v,
+              })
+            }
+          />
+          <ToggleSwitch
+            label="Reddit"
+            description="AI posts & bot comments"
+            checked={
+              settings.sites.reddit.filterAiSlopPosts && settings.sites.reddit.filterAiSlopComments
+            }
+            disabled={!settings.aiSlop.enabled}
+            onChange={(v) =>
+              onPersist({
+                ...settings,
+                sites: {
+                  ...settings.sites,
+                  reddit: {
+                    ...settings.sites.reddit,
+                    filterAiSlopPosts: v,
+                    filterAiSlopComments: v,
+                  },
                 },
-              },
-            })
-          }
-        />
-        <ToggleSwitch
-          label="LinkedIn AI engagement-bait posts"
-          checked={settings.sites.linkedin.filterAiSlopPosts}
-          disabled={!settings.aiSlop.enabled}
-          onChange={(v) =>
-            onPersist({
-              ...settings,
-              sites: {
-                ...settings.sites,
-                linkedin: { ...settings.sites.linkedin, filterAiSlopPosts: v },
-              },
-            })
-          }
-        />
-        <ToggleSwitch
-          label="Threads AI slop & engagement bait"
-          checked={settings.sites.threads.filterAiSlopPosts}
-          disabled={!settings.aiSlop.enabled}
-          onChange={(v) =>
-            onPersist({
-              ...settings,
-              sites: {
-                ...settings.sites,
-                threads: { ...settings.sites.threads, filterAiSlopPosts: v },
-              },
-            })
-          }
-        />
-        <ToggleSwitch
-          label="Pinterest low-signal / AI slop pins"
-          checked={settings.sites.pinterest.filterAiSlopPins}
-          disabled={!settings.aiSlop.enabled}
-          onChange={(v) =>
-            onPersist({
-              ...settings,
-              sites: {
-                ...settings.sites,
-                pinterest: { ...settings.sites.pinterest, filterAiSlopPins: v },
-              },
-            })
-          }
-        />
-        <ToggleSwitch
-          label="Bluesky AI slop & engagement-bait posts"
-          checked={settings.sites.bluesky.filterAiSlopPosts}
-          disabled={!settings.aiSlop.enabled}
-          onChange={(v) =>
-            onPersist({
-              ...settings,
-              sites: {
-                ...settings.sites,
-                bluesky: { ...settings.sites.bluesky, filterAiSlopPosts: v },
-              },
-            })
-          }
-        />
-        <ToggleSwitch
-          label="Quora AI-generated slop answers"
-          checked={settings.sites.quora.filterAiSlopAnswers}
-          disabled={!settings.aiSlop.enabled}
-          onChange={(v) =>
-            onPersist({
-              ...settings,
-              sites: {
-                ...settings.sites,
-                quora: { ...settings.sites.quora, filterAiSlopAnswers: v },
-              },
-            })
-          }
-        />
-        <ToggleSwitch
-          label="Medium AI listicles & slop previews"
-          checked={settings.sites.medium.filterAiSlopPosts}
-          disabled={!settings.aiSlop.enabled}
-          onChange={(v) =>
-            onPersist({
-              ...settings,
-              sites: {
-                ...settings.sites,
-                medium: { ...settings.sites.medium, filterAiSlopPosts: v },
-              },
-            })
-          }
-        />
-        <ToggleSwitch
-          label="Tumblr AI slop posts"
-          checked={settings.sites.tumblr.filterAiSlopPosts}
-          disabled={!settings.aiSlop.enabled}
-          onChange={(v) =>
-            onPersist({
-              ...settings,
-              sites: {
-                ...settings.sites,
-                tumblr: { ...settings.sites.tumblr, filterAiSlopPosts: v },
-              },
-            })
-          }
-        />
+              })
+            }
+          />
+          <ToggleSwitch
+            label="X / Twitter"
+            description="AI threads & bot replies"
+            checked={settings.sites.x.filterAiSlopTweets}
+            disabled={!settings.aiSlop.enabled}
+            onChange={(v) =>
+              onPersist({
+                ...settings,
+                sites: {
+                  ...settings.sites,
+                  x: {
+                    ...settings.sites.x,
+                    filterAiSlopTweets: v,
+                    filterEngagementBait: v,
+                    filterAiReplies: v,
+                  },
+                },
+              })
+            }
+          />
+          <ToggleSwitch
+            label="LinkedIn"
+            description="Engagement-bait posts"
+            checked={settings.sites.linkedin.filterAiSlopPosts}
+            disabled={!settings.aiSlop.enabled}
+            onChange={(v) =>
+              onPersist({
+                ...settings,
+                sites: {
+                  ...settings.sites,
+                  linkedin: { ...settings.sites.linkedin, filterAiSlopPosts: v },
+                },
+              })
+            }
+          />
+          <ToggleSwitch
+            label="Threads"
+            description="AI posts & spam threads"
+            checked={settings.sites.threads.filterAiSlopPosts}
+            disabled={!settings.aiSlop.enabled}
+            onChange={(v) =>
+              onPersist({
+                ...settings,
+                sites: {
+                  ...settings.sites,
+                  threads: { ...settings.sites.threads, filterAiSlopPosts: v },
+                },
+              })
+            }
+          />
+          <ToggleSwitch
+            label="Pinterest"
+            description="AI & low-quality pins"
+            checked={settings.sites.pinterest.filterAiSlopPins}
+            disabled={!settings.aiSlop.enabled}
+            onChange={(v) =>
+              onPersist({
+                ...settings,
+                sites: {
+                  ...settings.sites,
+                  pinterest: { ...settings.sites.pinterest, filterAiSlopPins: v },
+                },
+              })
+            }
+          />
+          <ToggleSwitch
+            label="Bluesky"
+            description="AI & bait posts"
+            checked={settings.sites.bluesky.filterAiSlopPosts}
+            disabled={!settings.aiSlop.enabled}
+            onChange={(v) =>
+              onPersist({
+                ...settings,
+                sites: {
+                  ...settings.sites,
+                  bluesky: { ...settings.sites.bluesky, filterAiSlopPosts: v },
+                },
+              })
+            }
+          />
+          <ToggleSwitch
+            label="Quora"
+            description="AI-written answers"
+            checked={settings.sites.quora.filterAiSlopAnswers}
+            disabled={!settings.aiSlop.enabled}
+            onChange={(v) =>
+              onPersist({
+                ...settings,
+                sites: {
+                  ...settings.sites,
+                  quora: { ...settings.sites.quora, filterAiSlopAnswers: v },
+                },
+              })
+            }
+          />
+          <ToggleSwitch
+            label="Medium"
+            description="AI listicles & previews"
+            checked={settings.sites.medium.filterAiSlopPosts}
+            disabled={!settings.aiSlop.enabled}
+            onChange={(v) =>
+              onPersist({
+                ...settings,
+                sites: {
+                  ...settings.sites,
+                  medium: { ...settings.sites.medium, filterAiSlopPosts: v },
+                },
+              })
+            }
+          />
+          <ToggleSwitch
+            label="Tumblr"
+            description="AI-generated posts"
+            checked={settings.sites.tumblr.filterAiSlopPosts}
+            disabled={!settings.aiSlop.enabled}
+            onChange={(v) =>
+              onPersist({
+                ...settings,
+                sites: {
+                  ...settings.sites,
+                  tumblr: { ...settings.sites.tumblr, filterAiSlopPosts: v },
+                },
+              })
+            }
+          />
+        </div>
       </section>
     </>
   );

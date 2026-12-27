@@ -33,6 +33,10 @@ export type StatCategory =
 export interface PauseState {
   pausedUntil: number | null;
   pausedIndefinitely: boolean;
+  /** User-configurable quick pause duration in minutes (default 15). */
+  defaultDurationMinutes: number;
+  /** Per-site timed pauses mapping normalized hostname -> expiry timestamp (epoch ms). */
+  sitePauses: Record<string, number>;
 }
 
 export interface AllowlistSettings {
@@ -256,6 +260,8 @@ export interface StatsRecord {
   totals: CategoryCounts;
   daily: Record<string, CategoryCounts>;
   bySite: Record<string, SiteStatEntry>;
+  /** Flat per-hostname total counts mirrored from bySite for lightweight UI charts. */
+  byHost?: Record<string, number>;
 }
 
 export interface SessionTabStatus {

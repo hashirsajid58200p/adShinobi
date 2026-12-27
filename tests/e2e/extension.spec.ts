@@ -47,11 +47,19 @@ function attachErrorCollector(page: Page): string[] {
   return errors;
 }
 
+async function dismissTourIfVisible(page: Page): Promise<void> {
+  const skipBtn = page.getByTestId('tour-skip-btn');
+  if (await skipBtn.isVisible({ timeout: 800 }).catch(() => false)) {
+    await skipBtn.click();
+  }
+}
+
 async function setAiSlopEnabled(enabled: boolean): Promise<void> {
   const options = await context.newPage();
   await options.goto(`chrome-extension://${extensionId}/options.html`, {
     waitUntil: 'domcontentloaded',
   });
+  await dismissTourIfVisible(options);
   await options.getByTestId('tab-sensitivity').click();
   const toggle = options.getByTestId('options-toggle-ai-slop');
   const current = await toggle.getAttribute('aria-checked');
@@ -419,11 +427,33 @@ test('AdShinobi Popup & Modular Options UX: simplified popup, keyboard tabs, zer
   });
 
   await expect(optionsPage.locator('h1')).toHaveText('AdShinobi Settings');
-  for (const tabId of ['shield', 'sites', 'sensitivity', 'lists', 'tester', 'backup'] as const) {
+  const skipTourBtn = optionsPage.getByTestId('tour-skip-btn');
+  if (await skipTourBtn.isVisible({ timeout: 1000 }).catch(() => false)) {
+    await skipTourBtn.click();
+  }
+
+  for (const tabId of [
+    'analytics',
+    'shield',
+    'sites',
+    'sensitivity',
+    'lists',
+    'tester',
+    'backup',
+  ] as const) {
     await optionsPage.getByTestId(`tab-${tabId}`).click();
     const visibleText = await optionsPage.locator('body').innerText();
     expect(visibleText).not.toMatch(/webbroom/i);
   }
+
+  // Analytics tab shows KPI grid, chart, and default-OFF Incognito stats toggle
+  await optionsPage.getByTestId('tab-analytics').click();
+  await expect(optionsPage.getByTestId('analytics-kpi-grid')).toBeVisible();
+  await expect(optionsPage.getByTestId('analytics-daily-chart')).toBeVisible();
+  await expect(optionsPage.getByTestId('toggle-incognito-stats')).toHaveAttribute(
+    'aria-checked',
+    'false',
+  );
 
   // Keyboard ArrowDown moves between tabs cleanly
   await optionsPage.getByTestId('tab-shield').focus();
@@ -439,9 +469,9 @@ test('AdShinobi Popup & Modular Options UX: simplified popup, keyboard tabs, zer
 
   // Slop Tester panel
   await optionsPage.getByTestId('tab-tester').click();
-  await expect(optionsPage.getByTestId('slop-tester-verdict')).toHaveText('SLOP');
-  await optionsPage.getByRole('button', { name: 'Human Technical' }).click();
-  await expect(optionsPage.getByTestId('slop-tester-verdict')).toHaveText('CLEAN');
+  await expect(optionsPage.getByTestId('slop-tester-verdict')).toHaveText('Would be hidden');
+  await optionsPage.getByRole('button', { name: 'Sample Human Post' }).click();
+  await expect(optionsPage.getByTestId('slop-tester-verdict')).toHaveText('Looks human');
 
   // AI Slop panel (off by default, sensitivity persists across reload)
   await optionsPage.getByTestId('tab-sensitivity').click();
@@ -483,11 +513,10 @@ test('AdShinobi Popup & Modular Options UX: simplified popup, keyboard tabs, zer
   expect(await popupPage.locator('body').innerText()).not.toMatch(/webbroom/i);
   await expect(popupPage.getByTestId('main-power-switch')).toHaveAttribute('aria-checked', 'true');
   await expect(popupPage.getByTestId('session-count')).toBeVisible();
-  await expect(popupPage.getByTestId('weekly-count')).toBeVisible();
   await expect(popupPage.getByTestId('active-site-hero')).toBeVisible();
   await expect(popupPage.getByTestId('active-site-power')).toBeVisible();
+  await expect(popupPage.getByTestId('popup-ai-slop-toggle')).toBeVisible();
   // Advanced controls must stay out of popup
-  await expect(popupPage.getByTestId('toggle-ai-slop')).toHaveCount(0);
   await expect(popupPage.getByTestId('toggle-adblock')).toHaveCount(0);
   await expect(popupPage.locator('[data-testid^="site-pill-"]')).toHaveCount(0);
 
@@ -551,6 +580,8 @@ test('Upgrade migration from WebBroom v1.0.1 preserves saved settings and stats 
   await optionsPage.goto(`chrome-extension://${extensionId}/options.html`, {
     waitUntil: 'domcontentloaded',
   });
+  await dismissTourIfVisible(optionsPage);
+  await optionsPage.getByTestId('tab-shield').click();
   await expect(optionsPage.locator('body')).toContainText('legacy-bank.example');
   await expect(optionsPage.locator('body')).toContainText('legacy-sso.example');
   await optionsPage.close();

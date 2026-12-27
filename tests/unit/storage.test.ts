@@ -3,10 +3,13 @@ import {
   addBlockedChannel,
   addBlockedDomain,
   addToAllowlist,
+  clearExpiredPauses,
   CURRENT_SCHEMA_VERSION,
   DEFAULT_SETTINGS,
   exportSettingsJson,
+  getDailySeries,
   getDailyTrendSeries,
+  getHostPauseUntil,
   getLast7DaysCounts,
   getSettings,
   getStats,
@@ -19,6 +22,7 @@ import {
   LEGACY_STATS_STORAGE_KEY,
   migrateLegacyStorage,
   migrateSettings,
+  pauseHostForMinutes,
   recordBlockedEvents,
   saveSettings,
   setHostProtectionEnabled,
@@ -132,22 +136,44 @@ describe('storage & migrations', () => {
     ).toBe(true);
     expect(
       isFilteringPaused(
-        { ...DEFAULT_SETTINGS, pause: { pausedUntil: null, pausedIndefinitely: true } },
+        {
+          ...DEFAULT_SETTINGS,
+          pause: { ...DEFAULT_SETTINGS.pause, pausedUntil: null, pausedIndefinitely: true },
+        },
         now,
       ),
     ).toBe(true);
     expect(
       isFilteringPaused(
-        { ...DEFAULT_SETTINGS, pause: { pausedUntil: now + 60_000, pausedIndefinitely: false } },
+        {
+          ...DEFAULT_SETTINGS,
+          pause: { ...DEFAULT_SETTINGS.pause, pausedUntil: now + 60_000, pausedIndefinitely: false },
+        },
         now,
       ),
     ).toBe(true);
     expect(
       isFilteringPaused(
-        { ...DEFAULT_SETTINGS, pause: { pausedUntil: now - 1000, pausedIndefinitely: false } },
+        {
+          ...DEFAULT_SETTINGS,
+          pause: { ...DEFAULT_SETTINGS.pause, pausedUntil: now - 1000, pausedIndefinitely: false },
+        },
         now,
       ),
     ).toBe(false);
+
+    // Per-site timed pause & expiry recovery
+    const sitePaused = pauseHostForMinutes(DEFAULT_SETTINGS, 'www.example.com', 15, now);
+    expect(getHostPauseUntil(sitePaused, 'example.com', now)).toBe(now + 15 * 60_000);
+    expect(isHostAllowlisted('https://example.com/page', sitePaused.adBlock.allowlistedSites)).toBe(
+      true,
+    );
+    const { next: recovered, changed } = clearExpiredPauses(sitePaused, now + 16 * 60_000);
+    expect(changed).toBe(true);
+    expect(getHostPauseUntil(recovered, 'example.com', now + 16 * 60_000)).toBeNull();
+    expect(isHostAllowlisted('https://example.com/page', recovered.adBlock.allowlistedSites)).toBe(
+      false,
+    );
   });
 
   it('persists allowlist, blocked domains, and blocked channels idempotently', async () => {
@@ -224,6 +250,12 @@ describe('storage & migrations', () => {
     expect(trend[0]).toMatchObject({ date: '2026-07-09', total: 0 });
     expect(trend[1]).toMatchObject({ date: '2026-07-10', total: 7 });
     expect(trend[2]).toMatchObject({ date: '2026-07-11', total: 20 });
+    expect(stats.byHost?.['youtube.com']).toBe(17);
+    expect(stats.byHost?.['speedtest.net']).toBe(10);
+
+    const series = getDailySeries(stats, 3, d2);
+    expect(series).toHaveLength(3);
+    expect(series[2]?.total).toBe(20);
   });
 
   it('migrates v1.0.1 webbroom_settings and webbroom_stats keys into AdShinobi keys without data loss', async () => {

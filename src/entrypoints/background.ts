@@ -12,6 +12,7 @@ import {
 import { syncDnrRules } from '@/core/dnrManager';
 import { syncMainWorldScripts } from '@/core/mainWorldManager';
 import {
+  clearExpiredPauses,
   createEmptyCounts,
   DEFAULT_SETTINGS,
   DEFAULT_STATS,
@@ -102,17 +103,11 @@ export default defineBackground(() => {
   const checkAndRecoverExpiredPause = async (settings?: AdShinobiSettings) => {
     try {
       const current = settings ?? (await getSettings());
-      const until = current.pause.pausedUntil;
-      if (until !== null && until <= Date.now()) {
-        const resumed = await saveSettings({
-          ...current,
-          pause: {
-            ...current.pause,
-            pausedUntil: null,
-          },
-        });
-        await browser.alarms?.clear(PAUSE_RESUME_ALARM).catch(() => {});
-        await browser.alarms?.clear(LEGACY_PAUSE_RESUME_ALARM).catch(() => {});
+      const now = Date.now();
+      const { next, changed } = clearExpiredPauses(current, now);
+      if (changed) {
+        const resumed = await saveSettings(next);
+        await schedulePauseResume(resumed);
         await Promise.all([
           syncDnrRules(resumed),
           syncMainWorldScripts(resumed),
@@ -133,16 +128,26 @@ export default defineBackground(() => {
     } catch {
       // Ignore alarms cleanup error
     }
-    const until = settings.pause.pausedUntil;
-    if (until === null || settings.pause.pausedIndefinitely) return;
+    const now = Date.now();
+    const upcoming: number[] = [];
+    if (settings.pause.pausedUntil !== null && !settings.pause.pausedIndefinitely) {
+      upcoming.push(settings.pause.pausedUntil);
+    }
+    for (const until of Object.values(settings.pause.sitePauses ?? {})) {
+      if (typeof until === 'number' && Number.isFinite(until)) {
+        upcoming.push(until);
+      }
+    }
+    if (upcoming.length === 0) return;
 
-    if (until <= Date.now()) {
+    const earliest = Math.min(...upcoming);
+    if (earliest <= now) {
       await checkAndRecoverExpiredPause(settings);
       return;
     }
 
     try {
-      browser.alarms?.create(PAUSE_RESUME_ALARM, { when: until });
+      browser.alarms?.create(PAUSE_RESUME_ALARM, { when: earliest });
     } catch {
       // Ignore alarms scheduling error in unsupported environments
     }

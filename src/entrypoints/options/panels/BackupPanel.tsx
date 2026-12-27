@@ -1,13 +1,17 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { formatUBlacklistText, parseUBlacklistText } from '@/core/domainFilter';
 import {
   DEFAULT_STATS,
   exportSettingsJson,
-  getLast7DaysCounts,
+  getBrowserSyncState,
   importSettingsJson,
+  pullSettingsFromSync,
+  setBrowserSyncEnabled,
+  syncSettingsNow,
+  type BrowserSyncState,
 } from '@/core/storage';
 import type { AdShinobiSettings, StatsRecord } from '@/core/types';
-import { StatTile } from '@/ui/components/StatTile';
+import { CloudSyncIcon } from '@/ui/components/Icons';
 import { ToggleSwitch } from '@/ui/components/ToggleSwitch';
 
 function downloadTextFile(filename: string, content: string, mime: string): void {
@@ -20,6 +24,17 @@ function downloadTextFile(filename: string, content: string, mime: string): void
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function formatSyncTime(ts: number | null): string {
+  if (!ts) return 'Not synced yet';
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec < 60) return 'Synced just now';
+  try {
+    return `Last synced at ${new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+  } catch {
+    return 'Synced';
+  }
+}
+
 interface BackupPanelProps {
   settings: AdShinobiSettings;
   stats: StatsRecord;
@@ -30,7 +45,6 @@ interface BackupPanelProps {
 
 export function BackupPanel({
   settings,
-  stats,
   onPersist,
   onStatsReset,
   onDomainDraftSync,
@@ -40,28 +54,274 @@ export function BackupPanel({
   const [backupMessage, setBackupMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(
     null,
   );
+  const [syncState, setSyncState] = useState<BrowserSyncState>({
+    enabled: true,
+    available: true,
+    lastSyncedAt: null,
+  });
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const weekly = useMemo(() => getLast7DaysCounts(stats), [stats]);
+  useEffect(() => {
+    let mounted = true;
+    void getBrowserSyncState().then((state) => {
+      if (mounted) setSyncState(state);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const handleToggleSync = async (enabled: boolean) => {
+    const next = await setBrowserSyncEnabled(enabled, settings);
+    setSyncState(next);
+    setBackupMessage({
+      kind: 'ok',
+      text: enabled
+        ? 'Browser sync turned on. Your settings will follow your browser account.'
+        : 'Browser sync paused. Settings stay on this device only.',
+    });
+  };
+
+  const handleSyncNow = async () => {
+    const res = await syncSettingsNow(settings);
+    if (res.ok) {
+      setSyncState((prev) => ({ ...prev, lastSyncedAt: res.syncedAt ?? Date.now() }));
+      setBackupMessage({ kind: 'ok', text: 'Settings synced with your browser account.' });
+    } else {
+      setBackupMessage({ kind: 'error', text: res.error ?? 'Sync failed' });
+    }
+  };
+
+  const handlePullSync = async () => {
+    const res = await pullSettingsFromSync();
+    if (res.ok && res.settings) {
+      onPersist(res.settings, 'Restored from browser sync');
+      onDomainDraftSync(formatUBlacklistText(res.settings.sites.google.blockedDomains));
+      setSyncState((prev) => ({ ...prev, lastSyncedAt: Date.now() }));
+      setBackupMessage({ kind: 'ok', text: 'Loaded settings from your browser account.' });
+    } else {
+      setBackupMessage({ kind: 'error', text: res.error ?? 'No synced settings found.' });
+    }
+  };
+
+  const handleFileImport = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const text = typeof reader.result === 'string' ? reader.result : '';
+        const imported = importSettingsJson(text);
+        onPersist(imported, 'Backup restored');
+        onDomainDraftSync(formatUBlacklistText(imported.sites.google.blockedDomains));
+        setBackupMessage({ kind: 'ok', text: `Restored settings from ${file.name}.` });
+      } catch (err) {
+        setBackupMessage({
+          kind: 'error',
+          text: err instanceof Error ? err.message : 'Could not read that backup file.',
+        });
+      }
+    };
+    reader.readAsText(file);
+  };
 
   return (
     <>
-      <div className="section-header section-header-mascot">
-        <img
-          src="/icons/mascot-backup.png"
-          alt=""
-          width={60}
-          height={60}
-          className="section-mascot"
-        />
-        <div className="section-header-text">
-          <h2>Backup &amp; Statistics</h2>
-          <p>Export your settings, import a backup, or reset local counts</p>
-        </div>
+      <div className="section-header">
+        <h2>Sync &amp; Backup</h2>
+        <p>
+          Keep your settings synced across your computers, or save a backup file
+        </p>
       </div>
 
+      {/* Browser Account Sync */}
+      <section className="options-card" data-testid="browser-sync-card">
+        <div className="card-title-row">
+          <div className="card-title-left">
+            <CloudSyncIcon size={17} />
+            <h3>Sync Across Devices</h3>
+          </div>
+          <span className="cf-badge" data-testid="sync-status-badge">
+            {!syncState.available
+              ? 'Local only'
+              : syncState.enabled
+                ? formatSyncTime(syncState.lastSyncedAt)
+                : 'Paused'}
+          </span>
+        </div>
+
+        <ToggleSwitch
+          label="Keep my settings synced automatically"
+          description="Saves your settings to your signed-in browser account so they work on all your computers"
+          checked={syncState.enabled}
+          disabled={!syncState.available}
+          testId="toggle-browser-sync"
+          onChange={(v) => void handleToggleSync(v)}
+        />
+
+        <div className="actions-row">
+          <button
+            type="button"
+            className="cf-btn cf-btn-primary"
+            disabled={!syncState.available || !syncState.enabled}
+            data-testid="sync-now-btn"
+            onClick={() => void handleSyncNow()}
+          >
+            Sync now
+          </button>
+          <button
+            type="button"
+            className="cf-btn"
+            disabled={!syncState.available}
+            data-testid="pull-sync-btn"
+            onClick={() => void handlePullSync()}
+          >
+            Restore synced settings
+          </button>
+        </div>
+      </section>
+
+      {/* One-Click File Backup & Restore */}
       <section className="options-card">
         <div className="card-title-row">
-          <h3>Last 7 Days Local Activity</h3>
+          <h3>Save or Restore Settings</h3>
+        </div>
+        <p className="cf-switch-desc card-desc">
+          Save a copy of your settings to your computer, or pick a saved file to bring them back
+        </p>
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="application/json,.json"
+          className="visually-hidden"
+          onChange={handleFileImport}
+        />
+
+        <div className="actions-row">
+          <button
+            type="button"
+            className="cf-btn cf-btn-primary"
+            onClick={() =>
+              downloadTextFile(
+                'adshinobi-backup.json',
+                exportSettingsJson(settings),
+                'application/json',
+              )
+            }
+          >
+            Save backup
+          </button>
+          <button
+            type="button"
+            className="cf-btn"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            Restore backup
+          </button>
+        </div>
+
+        <details className="advanced-disclosure">
+          <summary>Advanced import</summary>
+          <div className="grid-2" style={{ marginTop: '12px' }}>
+            <div>
+              <label htmlFor="json-backup-input" className="cf-switch-label">
+                Paste backup text
+              </label>
+              <textarea
+                id="json-backup-input"
+                className="cf-textarea mono"
+                style={{ marginTop: '6px' }}
+                placeholder="Paste saved backup text here..."
+                value={jsonImportDraft}
+                onChange={(e) => setJsonImportDraft(e.target.value)}
+              />
+              <div className="actions-row">
+                <button
+                  type="button"
+                  className="cf-btn"
+                  onClick={() => {
+                    try {
+                      const imported = importSettingsJson(jsonImportDraft);
+                      onPersist(imported, 'Settings restored');
+                      onDomainDraftSync(formatUBlacklistText(imported.sites.google.blockedDomains));
+                      setBackupMessage({ kind: 'ok', text: 'Restored settings from pasted text.' });
+                    } catch (err) {
+                      setBackupMessage({
+                        kind: 'error',
+                        text: err instanceof Error ? err.message : 'Could not import that text',
+                      });
+                    }
+                  }}
+                >
+                  Import text
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="ublacklist-import-input" className="cf-switch-label">
+                Import Google blocklist
+              </label>
+              <textarea
+                id="ublacklist-import-input"
+                className="cf-textarea mono"
+                style={{ marginTop: '6px' }}
+                placeholder="*://*.example.com/*"
+                value={ublacklistImportDraft}
+                onChange={(e) => setUblacklistImportDraft(e.target.value)}
+              />
+              <div className="actions-row">
+                <button
+                  type="button"
+                  className="cf-btn"
+                  onClick={() => {
+                    const parsed = parseUBlacklistText(ublacklistImportDraft);
+                    if (parsed.rules.length === 0) {
+                      setBackupMessage({ kind: 'error', text: 'No valid rules found.' });
+                      return;
+                    }
+                    const merged = Array.from(
+                      new Set([
+                        ...settings.sites.google.blockedDomains,
+                        ...parsed.rules.map((r) => r.raw),
+                      ]),
+                    );
+                    onPersist(
+                      {
+                        ...settings,
+                        sites: {
+                          ...settings.sites,
+                          google: { ...settings.sites.google, blockedDomains: merged },
+                        },
+                      },
+                      `Added ${parsed.rules.length} sites`,
+                    );
+                    onDomainDraftSync(formatUBlacklistText(merged));
+                    setBackupMessage({
+                      kind: 'ok',
+                      text: `Added ${parsed.rules.length} sites to your Google blocklist.`,
+                    });
+                  }}
+                >
+                  Add to Google list
+                </button>
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      {/* Compact Local Stats Reset */}
+      <section className="options-card">
+        <div className="card-title-row" style={{ marginBottom: 0 }}>
+          <div className="cf-switch-copy">
+            <h3>Clear Blocking History</h3>
+            <span className="cf-switch-desc">
+              Resets your Analytics numbers to zero. Your settings stay safe.
+            </span>
+          </div>
           <button
             type="button"
             className="cf-btn cf-btn-danger"
@@ -69,141 +329,14 @@ export function BackupPanel({
               void (async () => {
                 await browser.runtime.sendMessage({ type: 'RESET_STATS' });
                 onStatsReset();
+                setBackupMessage({ kind: 'ok', text: 'Blocking history cleared.' });
               })();
             }}
           >
             Reset stats
           </button>
         </div>
-        <div className="stats-6">
-          <StatTile label="Ads & Banners" value={String(weekly.ads)} />
-          <StatTile label="Popups & Redirects" value={String(weekly.redirects)} />
-          <StatTile label="Shorts & Feed Noise" value={String(weekly.shorts)} />
-          <StatTile label="Watched Videos" value={String(weekly.watched)} />
-          <StatTile
-            label="AI Overview & Slop"
-            value={String(weekly.aiSlop + weekly.aiOverview)}
-          />
-          <StatTile label="Spam Domains" value={String(weekly.domains)} />
-        </div>
-        <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--border-subtle)' }}>
-          <ToggleSwitch
-            label="Track Incognito / Private window stats"
-            description="Off by default. Ads and popups are still blocked in Private windows without counting or saving any stats."
-            checked={settings.trackIncognitoStats}
-            onChange={(v) =>
-              onPersist(
-                { ...settings, trackIncognitoStats: v },
-                v ? 'Incognito stats tracking enabled' : 'Incognito stats tracking disabled',
-              )
-            }
-          />
-        </div>
       </section>
-
-      <div className="grid-2">
-        <section className="options-card">
-          <div className="card-title-row">
-            <label htmlFor="json-backup-input">
-              <h3>JSON Settings Backup</h3>
-            </label>
-          </div>
-          <div className="actions-row actions-row-spaced">
-            <button
-              type="button"
-              className="cf-btn cf-btn-primary"
-              onClick={() =>
-                downloadTextFile(
-                  'adshinobi-settings.json',
-                  exportSettingsJson(settings),
-                  'application/json',
-                )
-              }
-            >
-              Download JSON
-            </button>
-          </div>
-          <textarea
-            id="json-backup-input"
-            className="cf-textarea mono"
-            placeholder="Paste AdShinobi JSON settings backup here..."
-            value={jsonImportDraft}
-            onChange={(e) => setJsonImportDraft(e.target.value)}
-          />
-          <div className="actions-row">
-            <button
-              type="button"
-              className="cf-btn"
-              onClick={() => {
-                try {
-                  const imported = importSettingsJson(jsonImportDraft);
-                  onPersist(imported, 'Settings imported');
-                  onDomainDraftSync(formatUBlacklistText(imported.sites.google.blockedDomains));
-                  setBackupMessage({ kind: 'ok', text: 'Imported AdShinobi settings backup.' });
-                } catch (err) {
-                  setBackupMessage({
-                    kind: 'error',
-                    text: err instanceof Error ? err.message : 'Import failed',
-                  });
-                }
-              }}
-            >
-              Import JSON
-            </button>
-          </div>
-        </section>
-
-        <section className="options-card">
-          <div className="card-title-row">
-            <label htmlFor="ublacklist-import-input">
-              <h3>Import uBlacklist Rules</h3>
-            </label>
-          </div>
-          <textarea
-            id="ublacklist-import-input"
-            className="cf-textarea mono"
-            placeholder="*://*.example.com/*"
-            value={ublacklistImportDraft}
-            onChange={(e) => setUblacklistImportDraft(e.target.value)}
-          />
-          <div className="actions-row">
-            <button
-              type="button"
-              className="cf-btn"
-              onClick={() => {
-                const parsed = parseUBlacklistText(ublacklistImportDraft);
-                if (parsed.rules.length === 0) {
-                  setBackupMessage({ kind: 'error', text: 'No valid uBlacklist rules found.' });
-                  return;
-                }
-                const merged = Array.from(
-                  new Set([
-                    ...settings.sites.google.blockedDomains,
-                    ...parsed.rules.map((r) => r.raw),
-                  ]),
-                );
-                onPersist(
-                  {
-                    ...settings,
-                    sites: {
-                      ...settings.sites,
-                      google: { ...settings.sites.google, blockedDomains: merged },
-                    },
-                  },
-                  `Merged ${parsed.rules.length} rules`,
-                );
-                onDomainDraftSync(formatUBlacklistText(merged));
-                setBackupMessage({
-                  kind: 'ok',
-                  text: `Merged ${parsed.rules.length} uBlacklist rules.`,
-                });
-              }}
-            >
-              Merge into Google blocklist
-            </button>
-          </div>
-        </section>
-      </div>
 
       {backupMessage ? (
         <div

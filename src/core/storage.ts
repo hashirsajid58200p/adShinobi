@@ -11,6 +11,10 @@ import type {
 
 export const SETTINGS_STORAGE_KEY = 'adshinobi_settings';
 export const STATS_STORAGE_KEY = 'adshinobi_stats';
+export const SYNC_ENABLED_KEY = 'adshinobi_sync_enabled';
+export const SYNC_LAST_AT_KEY = 'adshinobi_sync_last_at';
+const SYNC_BACKUP_KEY = 'adshinobi_sync_settings_v1';
+const SYNC_MAX_BYTES = 7_500;
 export const LEGACY_SETTINGS_STORAGE_KEY = 'webbroom_settings';
 export const LEGACY_STATS_STORAGE_KEY = 'webbroom_stats';
 export const CURRENT_SCHEMA_VERSION = 4;
@@ -59,6 +63,8 @@ export const DEFAULT_SETTINGS: AdShinobiSettings = {
   pause: {
     pausedUntil: null,
     pausedIndefinitely: false,
+    defaultDurationMinutes: 15,
+    sitePauses: {},
   },
   aiSlop: {
     enabled: false,
@@ -222,6 +228,7 @@ export const DEFAULT_STATS: StatsRecord = {
   totals: createEmptyCounts(),
   daily: {},
   bySite: {},
+  byHost: {},
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -379,6 +386,23 @@ export function migrateSettings(raw: unknown): AdShinobiSettings {
           ? rawPause.pausedUntil
           : null,
       pausedIndefinitely: asBoolean(rawPause.pausedIndefinitely, false),
+      defaultDurationMinutes:
+        typeof rawPause.defaultDurationMinutes === 'number' &&
+        Number.isFinite(rawPause.defaultDurationMinutes)
+          ? Math.max(1, Math.min(180, Math.round(rawPause.defaultDurationMinutes)))
+          : DEFAULT_SETTINGS.pause.defaultDurationMinutes,
+      sitePauses: (() => {
+        const out: Record<string, number> = {};
+        if (isRecord(rawPause.sitePauses)) {
+          for (const [rawHost, rawUntil] of Object.entries(rawPause.sitePauses)) {
+            const clean = normalizeHostname(rawHost);
+            if (clean && typeof rawUntil === 'number' && Number.isFinite(rawUntil) && rawUntil > 0) {
+              out[clean] = rawUntil;
+            }
+          }
+        }
+        return out;
+      })(),
     },
     aiSlop: {
       enabled: aiSlopEnabled,
@@ -846,6 +870,130 @@ export async function migrateLegacyStorage(
   return { migratedSettings, migratedStats };
 }
 
+function resolveSyncArea(): KeyValueStorage | null {
+  try {
+    const g = globalThis as unknown as {
+      browser?: { storage?: { sync?: KeyValueStorage } };
+      chrome?: { storage?: { sync?: KeyValueStorage } };
+    };
+    const sync = g.browser?.storage?.sync ?? g.chrome?.storage?.sync ?? null;
+    if (sync && typeof sync.get === 'function' && typeof sync.set === 'function') {
+      return sync;
+    }
+  } catch {
+    // Sync storage unavailable in this environment
+  }
+  return null;
+}
+
+export interface BrowserSyncState {
+  enabled: boolean;
+  available: boolean;
+  lastSyncedAt: number | null;
+}
+
+export async function getBrowserSyncState(
+  storage: KeyValueStorage = resolveDefaultStorage(),
+): Promise<BrowserSyncState> {
+  const available = resolveSyncArea() !== null;
+  try {
+    const res = await storage.get([SYNC_ENABLED_KEY, SYNC_LAST_AT_KEY, SETTINGS_STORAGE_KEY]);
+    const rawSettings = isRecord(res[SETTINGS_STORAGE_KEY]) ? res[SETTINGS_STORAGE_KEY] : null;
+    const enabled =
+      typeof res[SYNC_ENABLED_KEY] === 'boolean'
+        ? res[SYNC_ENABLED_KEY]
+        : typeof rawSettings?.cloudSyncEnabled === 'boolean'
+          ? rawSettings.cloudSyncEnabled
+          : false;
+    const lastSyncedAt =
+      typeof res[SYNC_LAST_AT_KEY] === 'number' && Number.isFinite(res[SYNC_LAST_AT_KEY])
+        ? res[SYNC_LAST_AT_KEY]
+        : null;
+    return { enabled, available, lastSyncedAt };
+  } catch {
+    return { enabled: false, available, lastSyncedAt: null };
+  }
+}
+
+export async function setBrowserSyncEnabled(
+  enabled: boolean,
+  settings?: AdShinobiSettings,
+  storage: KeyValueStorage = resolveDefaultStorage(),
+): Promise<BrowserSyncState> {
+  await storage.set({ [SYNC_ENABLED_KEY]: enabled });
+  if (settings) {
+    const updated = migrateSettings({ ...settings, cloudSyncEnabled: enabled });
+    await storage.set({ [SETTINGS_STORAGE_KEY]: updated });
+    if (enabled) {
+      await syncSettingsNow(updated, storage);
+    }
+  }
+  return getBrowserSyncState(storage);
+}
+
+export async function syncSettingsNow(
+  settings: AdShinobiSettings,
+  storage: KeyValueStorage = resolveDefaultStorage(),
+): Promise<{ ok: boolean; syncedAt?: number; error?: string }> {
+  const syncStorage = resolveSyncArea();
+  if (!syncStorage) {
+    return { ok: false, error: 'Browser sync is unavailable in this browser' };
+  }
+  try {
+    const normalized = migrateSettings({ ...settings, cloudSyncEnabled: true });
+    const serialized = JSON.stringify(normalized);
+    const bytes =
+      typeof TextEncoder === 'function'
+        ? new TextEncoder().encode(serialized).byteLength + SYNC_BACKUP_KEY.length
+        : serialized.length * 2;
+    if (bytes > SYNC_MAX_BYTES) {
+      return {
+        ok: false,
+        error: 'Settings exceed browser sync size limit (7.5 KB). Use JSON file backup instead.',
+      };
+    }
+    const now = Date.now();
+    await syncStorage.set({
+      [SYNC_BACKUP_KEY]: normalized,
+      adshinobi_sync_meta_v1: { updatedAt: now },
+    });
+    await storage.set({ [SYNC_LAST_AT_KEY]: now, [SYNC_ENABLED_KEY]: true });
+    return { ok: true, syncedAt: now };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Could not sync settings (quota or offline)',
+    };
+  }
+}
+
+export async function pullSettingsFromSync(
+  storage: KeyValueStorage = resolveDefaultStorage(),
+): Promise<{ ok: boolean; settings?: AdShinobiSettings; error?: string }> {
+  const syncStorage = resolveSyncArea();
+  if (!syncStorage) {
+    return { ok: false, error: 'Browser sync is unavailable in this browser' };
+  }
+  try {
+    const res = await syncStorage.get([SYNC_BACKUP_KEY, SETTINGS_STORAGE_KEY]);
+    const raw = res[SYNC_BACKUP_KEY] ?? res[SETTINGS_STORAGE_KEY];
+    if (raw === undefined) {
+      return { ok: false, error: 'No synced settings found on your browser account yet' };
+    }
+    const restored = migrateSettings(raw);
+    await storage.set({
+      [SETTINGS_STORAGE_KEY]: restored,
+      [SYNC_LAST_AT_KEY]: Date.now(),
+    });
+    return { ok: true, settings: restored };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : 'Could not load synced settings',
+    };
+  }
+}
+
 export async function getSettings(
   storage: KeyValueStorage = resolveDefaultStorage(),
 ): Promise<AdShinobiSettings> {
@@ -938,8 +1086,17 @@ export function setHostProtectionEnabled(
     ? settings.antiRedirect.trustedSites.filter((h) => normalizeHostname(h) !== clean)
     : Array.from(new Set([...settings.antiRedirect.trustedSites, clean]));
 
+  const nextSitePauses = { ...settings.pause.sitePauses };
+  if (enabled) {
+    delete nextSitePauses[clean];
+  }
+
   return {
     ...settings,
+    pause: {
+      ...settings.pause,
+      sitePauses: nextSitePauses,
+    },
     adBlock: {
       ...settings.adBlock,
       allowlistedSites: nextAdAllow,
@@ -949,6 +1106,67 @@ export function setHostProtectionEnabled(
       trustedSites: nextTrusted,
     },
   };
+}
+
+export function getHostPauseUntil(
+  settings: AdShinobiSettings,
+  hostname: string,
+  now = Date.now(),
+): number | null {
+  const clean = normalizeHostname(hostname);
+  if (!clean) return null;
+  const until = settings.pause.sitePauses[clean];
+  return typeof until === 'number' && until > now ? until : null;
+}
+
+export function pauseHostForMinutes(
+  settings: AdShinobiSettings,
+  hostname: string,
+  minutes: number,
+  now = Date.now(),
+): AdShinobiSettings {
+  const clean = normalizeHostname(hostname);
+  if (!clean) return settings;
+  const clamped = Math.max(1, Math.min(180, Math.round(minutes)));
+  const disabled = setHostProtectionEnabled(settings, clean, false);
+  return {
+    ...disabled,
+    pause: {
+      ...disabled.pause,
+      sitePauses: {
+        ...disabled.pause.sitePauses,
+        [clean]: now + clamped * 60_000,
+      },
+    },
+  };
+}
+
+export function clearExpiredPauses(
+  settings: AdShinobiSettings,
+  now = Date.now(),
+): { next: AdShinobiSettings; changed: boolean } {
+  let changed = false;
+  let next = settings;
+
+  if (next.pause.pausedUntil !== null && next.pause.pausedUntil <= now) {
+    next = {
+      ...next,
+      pause: {
+        ...next.pause,
+        pausedUntil: null,
+      },
+    };
+    changed = true;
+  }
+
+  for (const [host, until] of Object.entries(next.pause.sitePauses)) {
+    if (until <= now) {
+      next = setHostProtectionEnabled(next, host, true);
+      changed = true;
+    }
+  }
+
+  return { next, changed };
 }
 
 export async function addBlockedDomain(
@@ -1071,10 +1289,23 @@ export function normalizeStats(raw: unknown): StatsRecord {
       bySite[hostname] = { hostname, counts, total, lastSeen };
     }
   }
+  const byHost: Record<string, number> = {};
+  if (isRecord(raw.byHost)) {
+    for (const [rawHost, count] of Object.entries(raw.byHost)) {
+      const clean = normalizeHostname(rawHost);
+      if (clean && typeof count === 'number' && Number.isFinite(count) && count > 0) {
+        byHost[clean] = Math.floor(count);
+      }
+    }
+  }
+  for (const [host, entry] of Object.entries(bySite)) {
+    byHost[host] = Math.max(byHost[host] ?? 0, entry.total);
+  }
   return {
     totals: normalizeCounts(raw.totals),
     daily,
     bySite,
+    byHost,
   };
 }
 
@@ -1147,6 +1378,12 @@ export async function recordBlockedEvents(
           delete stats.bySite[stale];
         });
     }
+
+    const nextByHost: Record<string, number> = {};
+    for (const [host, entry] of Object.entries(stats.bySite)) {
+      if (entry.total > 0) nextByHost[host] = entry.total;
+    }
+    stats.byHost = nextByHost;
   }
 
   // Prune daily history older than 30 days
@@ -1192,13 +1429,53 @@ export function getDailyTrendSeries(
   return series;
 }
 
-export function getLast7DaysCounts(
+export interface DailySeriesPoint {
+  dayKey: string;
+  shortLabel: string;
+  fullLabel: string;
+  counts: CategoryCounts;
+  total: number;
+}
+
+const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
+
+export function getDailySeries(
   stats: StatsRecord,
+  days = 7,
+  now: Date = new Date(),
+): DailySeriesPoint[] {
+  const safeDays = Math.max(1, Math.min(30, Math.floor(days)));
+  const points: DailySeriesPoint[] = [];
+
+  for (let offset = safeDays - 1; offset >= 0; offset--) {
+    const d = new Date(now.getTime() - offset * 24 * 60 * 60 * 1000);
+    const dayKey = formatDayKey(d);
+    const counts = stats.daily[dayKey] ? { ...stats.daily[dayKey] } : createEmptyCounts();
+    const shortLabel =
+      safeDays <= 7
+        ? WEEKDAY_SHORT[d.getDay()] ?? dayKey.slice(5)
+        : `${MONTH_SHORT[d.getMonth()]} ${d.getDate()}`;
+    const fullLabel = `${WEEKDAY_SHORT[d.getDay()]}, ${MONTH_SHORT[d.getMonth()]} ${d.getDate()}`;
+    points.push({
+      dayKey,
+      shortLabel,
+      fullLabel,
+      counts,
+      total: sumCounts(counts),
+    });
+  }
+  return points;
+}
+
+export function getCountsForLastDays(
+  stats: StatsRecord,
+  days: number,
   now: Date = new Date(),
 ): CategoryCounts {
   const sum = createEmptyCounts();
-
-  for (let offset = 0; offset < 7; offset++) {
+  const safeDays = Math.max(1, Math.min(30, Math.floor(days)));
+  for (let offset = 0; offset < safeDays; offset++) {
     const d = new Date(now.getTime() - offset * 24 * 60 * 60 * 1000);
     const key = formatDayKey(d);
     const bucket = stats.daily[key];
@@ -1208,4 +1485,11 @@ export function getLast7DaysCounts(
     }
   }
   return sum;
+}
+
+export function getLast7DaysCounts(
+  stats: StatsRecord,
+  now: Date = new Date(),
+): CategoryCounts {
+  return getCountsForLastDays(stats, 7, now);
 }
