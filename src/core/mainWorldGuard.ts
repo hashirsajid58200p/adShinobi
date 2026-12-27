@@ -115,6 +115,7 @@ function patchWindowRealm(targetWin: Window, shared: SharedGuardContext): void {
               targetUrl: anchor.href,
               targetAttr: anchor.target || '',
               isConnected: anchor.isConnected,
+              isDownload: anchor.hasAttribute('download'),
               currentUrl: shared.getCurrentUrl(),
               now: Date.now(),
               lastClick: shared.getLastClick(),
@@ -418,10 +419,48 @@ export function installMainWorldRedirectGuard(win: Window = window): void {
 
   const SNAPSHOT_TTL_MS = 1200;
 
+  const INTERACTIVE_CONTROL_SELECTOR =
+    'button, input[type="button"], input[type="submit"], input[type="image"], [role="button"], [role="menuitem"], [role="link"]';
+
+  // Walk composedPath() so clicks on <button> / <a href> inside open Shadow DOM components
+  // (Reddit, YouTube, GitHub, Web Components) are recognized accurately instead of retargeted hosts.
+  const resolveEventElements = (
+    event: Event,
+  ): {
+    target: Element | null;
+    anchor: HTMLAnchorElement | null;
+    interactiveEl: Element | null;
+  } => {
+    const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
+    let target: Element | null = null;
+    let anchor: HTMLAnchorElement | null = null;
+    let interactiveEl: Element | null = null;
+
+    for (const node of path) {
+      if (!(node instanceof Element)) continue;
+      if (!target) target = node;
+      if (!anchor && node.tagName === 'A' && node.hasAttribute('href')) {
+        anchor = node as HTMLAnchorElement;
+      }
+      if (!interactiveEl && node.matches(INTERACTIVE_CONTROL_SELECTOR)) {
+        interactiveEl = node;
+      }
+      if (target && anchor && interactiveEl) break;
+    }
+
+    if (!target && event.target instanceof Element) {
+      target = event.target;
+    }
+    if (target) {
+      if (!anchor) anchor = target.closest('a[href]') as HTMLAnchorElement | null;
+      if (!interactiveEl) interactiveEl = target.closest(INTERACTIVE_CONTROL_SELECTOR);
+    }
+
+    return { target, anchor, interactiveEl };
+  };
+
   const snapshotAnchorHref = (event: Event) => {
-    const target = event.target;
-    if (!(target instanceof Element)) return;
-    const anchor = target.closest('a[href]') as HTMLAnchorElement | null;
+    const { anchor } = resolveEventElements(event);
     if (!anchor || !anchor.href || !anchor.href.startsWith('http')) return;
     if (isKnownClickunderUrl(anchor.href)) return;
     const now = Date.now();
@@ -435,16 +474,12 @@ export function installMainWorldRedirectGuard(win: Window = window): void {
 
   const recordPointerGesture = (event: Event, allowOverwriteRescue = true) => {
     if (!event.isTrusted) return;
-    const target = event.target;
-    if (!(target instanceof Element)) return;
+    const { target, anchor, interactiveEl } = resolveEventElements(event);
+    if (!target) return;
 
     if (event.type === 'pointerdown' || event.type === 'mousedown') {
       snapshotAnchorHref(event);
     }
-    const anchor = target.closest('a[href]') as HTMLAnchorElement | null;
-    const interactiveEl = target.closest(
-      'button, input[type="button"], input[type="submit"], input[type="image"], [role="button"], [role="menuitem"], [role="link"]',
-    );
     const isMedia = isMediaControlTarget(target);
     // Avoid getComputedStyle() forced layout flush on normal buttons, links, and media controls
     const shouldCheckOverlay =
@@ -527,10 +562,8 @@ export function installMainWorldRedirectGuard(win: Window = window): void {
     'click',
     (event: Event) => {
       if (!isGuardActive()) return;
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-
-      const anchor = target.closest('a[href]') as HTMLAnchorElement | null;
+      const { target, anchor } = resolveEventElements(event);
+      if (!target) return;
 
       // 1. Block untrusted synthetic `dispatchEvent(new MouseEvent('click'))` on external/clickunder anchors
       if (!event.isTrusted && anchor) {

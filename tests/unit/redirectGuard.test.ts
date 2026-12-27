@@ -411,6 +411,54 @@ describe('redirectGuard', () => {
         },
       }).block,
     ).toBe(true);
+
+    // Same-origin blob: preview (PDF / invoice) is ALWAYS allowed
+    expect(
+      shouldBlockPopupOpen({
+        targetUrl: 'blob:https://app.example/1234-5678',
+        currentUrl: 'https://app.example/invoices',
+        now,
+        lastClick: null,
+      }).block,
+    ).toBe(false);
+
+    // Button-triggered programmatic <a target="_blank">.click() to clean external docs is allowed
+    expect(
+      shouldBlockProgrammaticAnchorClick({
+        targetUrl: 'https://docs.external-tool.example/guide',
+        targetAttr: '_blank',
+        isConnected: false,
+        currentUrl: 'https://app.example/dashboard',
+        now,
+        lastClick: {
+          timestamp: now - 35,
+          wasAnchorClick: false,
+          wasInteractiveControl: true,
+          anchorHref: null,
+          targetTag: 'BUTTON',
+          wasTransparentOverlay: false,
+        },
+      }).block,
+    ).toBe(false);
+
+    // Button-triggered programmatic <a target="_blank">.click() to known clickunder is STILL blocked
+    expect(
+      shouldBlockProgrammaticAnchorClick({
+        targetUrl: 'https://popads.net/promo',
+        targetAttr: '_blank',
+        isConnected: false,
+        currentUrl: 'https://app.example/dashboard',
+        now,
+        lastClick: {
+          timestamp: now - 35,
+          wasAnchorClick: false,
+          wasInteractiveControl: true,
+          anchorHref: null,
+          targetTag: 'BUTTON',
+          wasTransparentOverlay: false,
+        },
+      }).block,
+    ).toBe(true);
   });
 
   it('derives toast hostname strictly from valid HTTP(S) URLs and rejects non-HTTP schemes', () => {

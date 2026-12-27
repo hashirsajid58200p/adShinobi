@@ -19,6 +19,10 @@ const TRUSTED_AUTH_HOSTS = new Set([
   'braintreegateway.com',
   'shopify.com',
   'shop.app',
+  'clerk.com',
+  'paddle.com',
+  'lemonsqueezy.com',
+  'razorpay.com',
 ]);
 
 const KNOWN_CLICKUNDER_URL_PATTERN =
@@ -65,6 +69,7 @@ export interface ProgrammaticAnchorInput {
   targetUrl: string;
   targetAttr: string;
   isConnected: boolean;
+  isDownload?: boolean;
   currentUrl: string;
   now: number;
   lastClick: LastClickContext | null;
@@ -216,6 +221,11 @@ export function shouldBlockPopupOpen(input: PopupBlockInput): PopupBlockDecision
     };
   }
 
+  // Allow same-origin blob: URLs (PDF previews, generated invoices, local exports)
+  if (resolvedTarget.protocol === 'blob:') {
+    return { block: false, reason: 'Same-origin blob preview', targetHost: 'blob' };
+  }
+
   // Allow OAuth/SSO & payment flows
   if (isTrustedAuthHost(resolvedTarget.href)) {
     return { block: false, reason: 'Trusted auth host', targetHost };
@@ -323,6 +333,7 @@ export function shouldBlockProgrammaticAnchorClick(
     targetUrl,
     targetAttr,
     isConnected,
+    isDownload = false,
     currentUrl,
     now,
     lastClick,
@@ -362,6 +373,21 @@ export function shouldBlockProgrammaticAnchorClick(
     return { block: false, reason: 'Same-site anchor click', targetHost };
   }
 
+  const recentClick = lastClick && now - lastClick.timestamp <= 1200 ? lastClick : null;
+  const isLegitInteractiveClick = Boolean(
+    recentClick &&
+      !recentClick.wasTransparentOverlay &&
+      !recentClick.wasAnchorClick &&
+      (recentClick.wasInteractiveControl ||
+        recentClick.targetTag === 'BUTTON' ||
+        recentClick.targetTag === 'INPUT'),
+  );
+
+  // Allow explicit download links or legitimate button-triggered external tabs (known clickunders were already blocked above)
+  if (isLegitInteractiveClick || (isDownload && recentClick && !recentClick.wasTransparentOverlay)) {
+    return { block: false, reason: 'Interactive button or download anchor', targetHost };
+  }
+
   // External target opened programmatically via detached OR temporary connected anchor
   const opensNewContext = targetAttr === '_blank' || targetAttr === '_top';
   if (!isConnected && opensNewContext) {
@@ -370,7 +396,6 @@ export function shouldBlockProgrammaticAnchorClick(
 
   // Connected programmatic anchor opening an external domain that does NOT match what the user clicked
   if (opensNewContext) {
-    const recentClick = lastClick && now - lastClick.timestamp <= 1200 ? lastClick : null;
     if (
       recentClick?.wasAnchorClick &&
       recentClick.anchorHref &&

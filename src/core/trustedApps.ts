@@ -53,6 +53,15 @@ export const TRUSTED_INTERACTIVE_APP_HOSTS = new Set([
   'console.cloud.google.com',
   'chrome.google.com',
   'chromewebstore.google.com',
+  'gemini.google.com',
+  'aistudio.google.com',
+  'colab.research.google.com',
+  'outlook.live.com',
+  'outlook.office.com',
+  'onedrive.live.com',
+  'web.telegram.org',
+  'chatgpt.com',
+  'claude.ai',
   'checkout.stripe.com',
   'paypal.com',
 ]);
@@ -78,6 +87,9 @@ export const NON_SEARCH_GOOGLE_SUBDOMAINS = new Set([
   'console.cloud.google.com',
   'chrome.google.com',
   'chromewebstore.google.com',
+  'gemini.google.com',
+  'aistudio.google.com',
+  'colab.research.google.com',
 ]);
 
 export function isTrustedInteractiveAppHost(hrefOrHost: string): boolean {
