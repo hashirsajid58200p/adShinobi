@@ -212,6 +212,8 @@ export interface AdShinobiSettings {
   schemaVersion: 4;
   globalEnabled: boolean;
   cloudSyncEnabled: boolean;
+  /** Optional opt-in switch (OFF by default so Private/Incognito tabs never record counts or site stats). */
+  trackIncognitoStats: boolean;
   pause: PauseState;
   aiSlop: AiSlopSettings;
   slopActionMode: SlopActionMode;

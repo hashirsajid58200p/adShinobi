@@ -23,6 +23,7 @@ import {
   recordBlockedEvents,
   saveSettings,
   SETTINGS_STORAGE_KEY,
+  shouldTrackStatsForTab,
   STATS_STORAGE_KEY,
   sumCounts,
 } from '@/core/storage';
@@ -252,6 +253,17 @@ export default defineBackground(() => {
     if (nextSettings.cloudSyncEnabled && !suppressNextSyncPush) {
       void pushSettingsToCloudSync(nextSettings);
     }
+    if (!nextSettings.trackIncognitoStats && incognitoTabStatus.size > 0) {
+      for (const [tabId, existing] of incognitoTabStatus.entries()) {
+        incognitoTabStatus.set(tabId, {
+          ...existing,
+          counts: createEmptyCounts(),
+          total: 0,
+          updatedAt: Date.now(),
+        });
+        void updateTabBadge(tabId, 0);
+      }
+    }
   });
 
   // Keep Incognito / Private Window tab statuses strictly in memory (zero disk footprint)
@@ -365,16 +377,23 @@ export default defineBackground(() => {
   // Auto-close clickunder tabs and orphaned `about:blank` ghost tabs left after DNR blocks
   installTabSweeper({
     getSettings: () => getSettings(),
-    onSweptTab: async (openerTabId, openerUrl) => {
+    onSweptTab: async (openerTabId, openerUrl, _reason, sweptIsIncognito) => {
       await enqueueStorageWrite(async () => {
-        let isIncognito = incognitoTabStatus.has(openerTabId);
+        let isIncognito = sweptIsIncognito || incognitoTabStatus.has(openerTabId);
         if (!isIncognito) {
           try {
             const openerTab = await browser.tabs.get(openerTabId);
             isIncognito = Boolean(openerTab.incognito);
           } catch {
-            // Opener tab may already be closed
+            // Fail closed if opener tab is already closed so private sites can never leak to disk
+            isIncognito = true;
           }
+        }
+        const settings = await getSettings();
+        const allowStats = shouldTrackStatsForTab(isIncognito, settings);
+        if (!allowStats) {
+          await updateTabBadge(openerTabId, 0);
+          return;
         }
         const prevStatus = await readTabStatus(openerTabId, isIncognito);
         const counts = prevStatus?.counts
@@ -394,9 +413,7 @@ export default defineBackground(() => {
         };
         await writeTabStatus(openerTabId, status, isIncognito);
         await updateTabBadge(openerTabId, total);
-        if (!isIncognito) {
-          await recordBlockedEvents({ redirects: 1 }, undefined, undefined, status.hostname);
-        }
+        await recordBlockedEvents({ redirects: 1 }, undefined, undefined, status.hostname);
       });
     },
   });
@@ -439,12 +456,43 @@ export default defineBackground(() => {
 
     (async () => {
       try {
-        const isIncognito = Boolean(sender.tab?.incognito);
+        const senderTabId = sender.tab?.id;
+        let isIncognito =
+          Boolean(sender.tab?.incognito) ||
+          (typeof senderTabId === 'number' && incognitoTabStatus.has(senderTabId));
+        if (!isIncognito && typeof senderTabId === 'number' && sender.tab?.incognito === undefined) {
+          try {
+            const liveTab = await browser.tabs.get(senderTabId);
+            isIncognito = Boolean(liveTab.incognito);
+          } catch {
+            // Fail closed for privacy if tab metadata is unavailable
+            isIncognito = true;
+          }
+        }
         switch (message.type) {
           case 'REPORT_TAB_STATUS': {
             const tabId = sender.tab?.id;
             const safeDelta = clampDelta(message.delta);
             const total = await enqueueStorageWrite(async () => {
+              const settings = await getSettings();
+              const allowStats = shouldTrackStatsForTab(isIncognito, settings);
+              if (!allowStats) {
+                if (typeof tabId === 'number') {
+                  const status: SessionTabStatus = {
+                    site: message.site,
+                    hostname: message.hostname ?? extractCleanHostname(message.url),
+                    siteName: message.siteName,
+                    url: message.url,
+                    counts: createEmptyCounts(),
+                    total: 0,
+                    updatedAt: Date.now(),
+                  };
+                  await writeTabStatus(tabId, status, true);
+                  await updateTabBadge(tabId, 0);
+                }
+                return 0;
+              }
+
               const reportedTotal = sumCounts(message.counts);
 
               if (typeof tabId === 'number') {
@@ -479,7 +527,7 @@ export default defineBackground(() => {
                 await updateTabBadge(tabId, mergedTotal);
               }
 
-              if (safeDelta && !isIncognito) {
+              if (safeDelta) {
                 const host = message.hostname ?? extractCleanHostname(message.url);
                 await recordBlockedEvents(safeDelta, undefined, undefined, host);
               }
@@ -493,6 +541,13 @@ export default defineBackground(() => {
             const tabId = sender.tab?.id;
             const safeDelta = clampDelta(message.delta) ?? {};
             await enqueueStorageWrite(async () => {
+              const settings = await getSettings();
+              if (!shouldTrackStatsForTab(isIncognito, settings)) {
+                if (typeof tabId === 'number') {
+                  await updateTabBadge(tabId, 0);
+                }
+                return;
+              }
               if (typeof tabId === 'number') {
                 const prevStatus = await readTabStatus(tabId, isIncognito);
                 const counts = prevStatus?.counts
@@ -517,10 +572,8 @@ export default defineBackground(() => {
                 await writeTabStatus(tabId, status, isIncognito);
                 await updateTabBadge(tabId, total);
               }
-              if (!isIncognito) {
-                const host = extractCleanHostname(sender.tab?.url ?? '');
-                await recordBlockedEvents(safeDelta, undefined, undefined, host);
-              }
+              const host = extractCleanHostname(sender.tab?.url ?? '');
+              await recordBlockedEvents(safeDelta, undefined, undefined, host);
             });
             sendResponse({ ok: true });
             return;
@@ -532,6 +585,13 @@ export default defineBackground(() => {
               recordRecentBlockedUrl(tabId, message.blockedUrl);
             }
             await enqueueStorageWrite(async () => {
+              const settings = await getSettings();
+              if (!shouldTrackStatsForTab(isIncognito, settings)) {
+                if (typeof tabId === 'number') {
+                  await updateTabBadge(tabId, 0);
+                }
+                return;
+              }
               if (typeof tabId === 'number') {
                 const prevStatus = await readTabStatus(tabId, isIncognito);
                 const counts = prevStatus?.counts
@@ -552,10 +612,8 @@ export default defineBackground(() => {
                 await writeTabStatus(tabId, status, isIncognito);
                 await updateTabBadge(tabId, total);
               }
-              if (!isIncognito) {
-                const host = extractCleanHostname(message.url);
-                await recordBlockedEvents({ redirects: 1 }, undefined, undefined, host);
-              }
+              const host = extractCleanHostname(message.url);
+              await recordBlockedEvents({ redirects: 1 }, undefined, undefined, host);
             });
             sendResponse({ ok: true });
             return;

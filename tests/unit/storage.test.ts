@@ -23,6 +23,7 @@ import {
   saveSettings,
   setHostProtectionEnabled,
   SETTINGS_STORAGE_KEY,
+  shouldTrackStatsForTab,
   STATS_STORAGE_KEY,
 } from '@/core/storage';
 import {
@@ -402,5 +403,19 @@ describe('urlCleaner', () => {
       }),
     );
     expect(imported.adBlock.allowlistedSites).toHaveLength(500);
+  });
+
+  it('keeps Incognito stats tracking OFF by default and respects opt-in toggle', () => {
+    expect(DEFAULT_SETTINGS.trackIncognitoStats).toBe(false);
+    expect(shouldTrackStatsForTab(false, DEFAULT_SETTINGS)).toBe(true);
+    expect(shouldTrackStatsForTab(true, DEFAULT_SETTINGS)).toBe(false);
+
+    const optedIn = migrateSettings({ trackIncognitoStats: true });
+    expect(optedIn.trackIncognitoStats).toBe(true);
+    expect(shouldTrackStatsForTab(true, optedIn)).toBe(true);
+    expect(shouldTrackStatsForTab(false, optedIn)).toBe(true);
+
+    const legacy = migrateSettings({});
+    expect(legacy.trackIncognitoStats).toBe(false);
   });
 });

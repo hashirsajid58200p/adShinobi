@@ -76,13 +76,19 @@ export function evaluateChildTabForSweep(input: ChildTabEvalInput): ChildTabSwee
 interface TrackedChildTab {
   openerTabId: number;
   openerUrl: string;
+  isIncognito: boolean;
   createdAt: number;
   timerId: ReturnType<typeof setTimeout> | null;
 }
 
 export interface TabSweeperCallbacks {
   getSettings: () => Promise<AdShinobiSettings>;
-  onSweptTab: (openerTabId: number, openerUrl: string, reason: string) => Promise<void>;
+  onSweptTab: (
+    openerTabId: number,
+    openerUrl: string,
+    reason: string,
+    isIncognito: boolean,
+  ) => Promise<void>;
 }
 
 /**
@@ -155,7 +161,12 @@ export function installTabSweeper(callbacks: TabSweeperCallbacks): void {
       } catch {
         // Opener tab may no longer exist
       }
-      await callbacks.onSweptTab(entry.openerTabId, entry.openerUrl, decision.reason);
+      await callbacks.onSweptTab(
+        entry.openerTabId,
+        entry.openerUrl,
+        decision.reason,
+        entry.isIncognito,
+      );
       return;
     }
 
@@ -175,11 +186,14 @@ export function installTabSweeper(callbacks: TabSweeperCallbacks): void {
 
     void (async () => {
       let openerUrl = '';
+      let isIncognito = Boolean(tab.incognito);
       try {
         const opener = await browser.tabs.get(openerTabId);
         openerUrl = opener.url ?? '';
+        isIncognito = isIncognito || Boolean(opener.incognito);
       } catch {
-        // Opener URL unavailable
+        // Fail closed for privacy if opener tab state cannot be read
+        isIncognito = true;
       }
 
       if (!openerUrl || !/^https?:\/\//i.test(openerUrl)) {
@@ -193,6 +207,7 @@ export function installTabSweeper(callbacks: TabSweeperCallbacks): void {
       tracked.set(tabId, {
         openerTabId,
         openerUrl,
+        isIncognito,
         createdAt: Date.now(),
         timerId,
       });

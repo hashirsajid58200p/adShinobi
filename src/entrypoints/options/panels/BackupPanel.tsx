@@ -8,6 +8,7 @@ import {
 } from '@/core/storage';
 import type { AdShinobiSettings, StatsRecord } from '@/core/types';
 import { StatTile } from '@/ui/components/StatTile';
+import { ToggleSwitch } from '@/ui/components/ToggleSwitch';
 
 function downloadTextFile(filename: string, content: string, mime: string): void {
   const blob = new Blob([content], { type: mime });
@@ -84,6 +85,19 @@ export function BackupPanel({
             value={String(weekly.aiSlop + weekly.aiOverview)}
           />
           <StatTile label="Spam Domains" value={String(weekly.domains)} />
+        </div>
+        <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--border-subtle)' }}>
+          <ToggleSwitch
+            label="Track Incognito / Private window stats"
+            description="Off by default. Ads and popups are still blocked in Private windows without counting or saving any stats."
+            checked={settings.trackIncognitoStats}
+            onChange={(v) =>
+              onPersist(
+                { ...settings, trackIncognitoStats: v },
+                v ? 'Incognito stats tracking enabled' : 'Incognito stats tracking disabled',
+              )
+            }
+          />
         </div>
       </section>
 

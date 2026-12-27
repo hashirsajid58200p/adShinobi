@@ -55,6 +55,7 @@ export const DEFAULT_SETTINGS: AdShinobiSettings = {
   schemaVersion: CURRENT_SCHEMA_VERSION,
   globalEnabled: true,
   cloudSyncEnabled: false,
+  trackIncognitoStats: false,
   pause: {
     pausedUntil: null,
     pausedIndefinitely: false,
@@ -287,6 +288,14 @@ export function normalizeHostname(hostOrUrl: string): string {
   return host.replace(/^\.+|\.+$/g, '');
 }
 
+export function shouldTrackStatsForTab(
+  isIncognito: boolean,
+  settings: AdShinobiSettings,
+): boolean {
+  if (!isIncognito) return true;
+  return Boolean(settings.trackIncognitoStats);
+}
+
 export function isHostAllowlisted(
   hostOrUrl: string,
   allowlistedSites: readonly string[],
@@ -360,6 +369,10 @@ export function migrateSettings(raw: unknown): AdShinobiSettings {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     globalEnabled: asBoolean(raw.globalEnabled, DEFAULT_SETTINGS.globalEnabled),
     cloudSyncEnabled: asBoolean(raw.cloudSyncEnabled, DEFAULT_SETTINGS.cloudSyncEnabled),
+    trackIncognitoStats: asBoolean(
+      raw.trackIncognitoStats,
+      DEFAULT_SETTINGS.trackIncognitoStats,
+    ),
     pause: {
       pausedUntil:
         typeof rawPause.pausedUntil === 'number' && Number.isFinite(rawPause.pausedUntil)
