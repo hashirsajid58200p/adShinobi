@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/icons/icon-256.png" width="96" height="96" alt="AdShinobi logo" />
+  <img src="./public/icons/icon-128.png" width="96" height="96" alt="AdShinobi logo" />
 </p>
 
 <h1 align="center">AdShinobi</h1>
@@ -30,8 +30,8 @@
 
 | Quick Control Popup | Settings &amp; 17-Platform Controls |
 | :---: | :---: |
-| <img src="./docs/screenshots/popup-overview.png" width="320" alt="AdShinobi popup with main on/off switch, per-site toggle, blocked count, and 15-minute pause" /> | <img src="./docs/screenshots/options-sites-rules.png" alt="AdShinobi Settings showing 17 platform toggle cards" /> |
-| *Main switch, blocked count, per-site switch, and 15-minute pause* | *Fine-grained controls across 17 everyday platforms* |
+| <img src="./website/public/images/popup-overview.webp" width="320" alt="AdShinobi v2.0 popup with main on/off switch, live blocked count, 5 quick filter toggles, and per-site switch" /> | <img src="./website/public/images/options-sites-rules.webp" alt="AdShinobi Settings showing 17 platform toggle cards" /> |
+| *Main switch, live blocked count, 5 quick filter toggles, and per-site pause* | *Fine-grained controls across 17 everyday platforms* |
 
 ---
 
