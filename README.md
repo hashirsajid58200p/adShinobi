@@ -29,19 +29,24 @@
 
 ## Preview
 
-| Quick Control Popup | Settings &amp; 17-Platform Controls |
+| Quick Control Popup | Platform Controls |
 | :---: | :---: |
-| <img src="./docs/previews/popup-overview.webp" width="320" alt="AdShinobi v2.0 popup with main on/off switch, live blocked count, 5 quick filter toggles, and per-site switch" /> | <img src="./docs/previews/options-sites-rules.webp" alt="AdShinobi Settings showing 17 platform toggle cards" /> |
-| *Main switch, live blocked count, 5 quick filter toggles, and per-site pause* | *Fine-grained controls across 17 everyday platforms* |
+| <img src="./docs/previews/popup-overview.webp" width="320" alt="AdShinobi popup with main on/off switch, live blocked count, 5 quick filter toggles, and per-site switch" /> | <img src="./docs/previews/options-sites-rules.webp" alt="AdShinobi Settings showing clean toggle cards for major websites" /> |
+| *Main switch, live blocked count, 5 quick filter toggles, and per-site pause* | *Fine-grained feed controls across major websites* |
+
+| Private Blocking Analytics | Optional Local AI Post Filter |
+| :---: | :---: |
+| <img src="./docs/previews/options-analytics.webp" alt="AdShinobi local blocking analytics showing 7-day blocked ads, popups, and top sites" /> | <img src="./docs/previews/options-ai-slop.webp" alt="AdShinobi AI Post Filter settings showing Minimize mode, Balanced sensitivity, and per-site toggles" /> |
+| *Private local stats with zero telemetry* | *100% local AI post filter with one-click reveal* |
 
 ---
 
 ## What AdShinobi Does
 
-- **Full MV3 blocking engine:** Compiles EasyList, EasyPrivacy, uBlock filters, URLHaus/badware, and popunder/streaming lists at build time into **126,951 validated `declarativeNetRequest` rules** across 7 rulesets plus per-domain `USER`-origin cosmetic CSS (`chrome.scripting.insertCSS`) and bundled targeted `@adguard/scriptlets` for anti-adblock resistance — with zero runtime code downloads.
+- **Full MV3 blocking engine:** Compiles EasyList, EasyPrivacy, uBlock filters, URLHaus/badware, and popunder/streaming lists at build time into **126,951 validated `declarativeNetRequest` rules** across 9 static rulesets plus per-domain `USER`-origin cosmetic CSS (`chrome.scripting.insertCSS`) and bundled targeted `@adguard/scriptlets` for anti-adblock resistance — with zero runtime code downloads.
 - **Stops popups, popunders &amp; redirect traps:** Blocks clickunder tabs, invisible click overlays, blank-iframe escapes, and detached anchor/form hijacks, and unwraps tracking jump links while keeping legitimate OAuth, checkout, and `Ctrl+T` tabs working.
 - **Stealth-minded design:** Avoids detectable DOM attributes, fixed element IDs, or custom page events, uses `use_dynamic_url` for web-accessible surrogates on Chromium, and injects scriptlets only on domains that need them. See our real 30-site benchmark against uBlock Origin Lite in [docs/BENCHMARK_VS_UBOL.md](./docs/BENCHMARK_VS_UBOL.md).
-- **Cleans feeds across 17 platforms:** Optional controls for YouTube (Shorts hiding/redirect and watched videos — note: YouTube video ad blocking is not claimed until both signed-out and signed-in checks in [docs/YOUTUBE_MANUAL_TEST.md](./docs/YOUTUBE_MANUAL_TEST.md) pass), Google/Bing/DuckDuckGo (AI Overviews/Copilot, sponsored results, uBlacklist domain rules), Reddit, X, Instagram, Facebook, LinkedIn, TikTok, Threads, Twitch, Pinterest, Bluesky, Quora, Medium, and Tumblr.
+- **Multi-platform feed cleaner:** Optional controls for YouTube (Shorts hiding/redirect and watched videos — note: YouTube video ad blocking is not claimed until both signed-out and signed-in checks in [docs/YOUTUBE_MANUAL_TEST.md](./docs/YOUTUBE_MANUAL_TEST.md) pass), search engines (AI Overviews/Copilot, sponsored results, uBlacklist domain rules), and major social feeds.
 - **Optional AI Slop filter (off by default):** Runs 100% locally (< 0.1 ms/post) to collapse AI listicles, engagement-bait threads, and low-signal bot replies with an explicit reason and a one-click **"Show anyway"** button. See unseen 120-post holdout evaluation results in [docs/AI_SLOP_EVALUATION.md](./docs/AI_SLOP_EVALUATION.md).
 - **Private by design:** Zero accounts, zero analytics, zero telemetry, zero remote servers. Private/Incognito tab counts stay strictly in memory.
 
