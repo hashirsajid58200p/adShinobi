@@ -10,7 +10,6 @@ export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   zip: {
     excludeSources: [
-      'website/**',
       'docs/**',
       'test-results/**',
       'filters/raw/**',

@@ -31,7 +31,7 @@
 
 | Quick Control Popup | Settings &amp; 17-Platform Controls |
 | :---: | :---: |
-| <img src="./website/public/images/popup-overview.webp" width="320" alt="AdShinobi v2.0 popup with main on/off switch, live blocked count, 5 quick filter toggles, and per-site switch" /> | <img src="./website/public/images/options-sites-rules.webp" alt="AdShinobi Settings showing 17 platform toggle cards" /> |
+| <img src="./docs/previews/popup-overview.webp" width="320" alt="AdShinobi v2.0 popup with main on/off switch, live blocked count, 5 quick filter toggles, and per-site switch" /> | <img src="./docs/previews/options-sites-rules.webp" alt="AdShinobi Settings showing 17 platform toggle cards" /> |
 | *Main switch, live blocked count, 5 quick filter toggles, and per-site pause* | *Fine-grained controls across 17 everyday platforms* |
 
 ---
