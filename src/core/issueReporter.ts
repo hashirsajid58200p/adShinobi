@@ -3,7 +3,7 @@ import { extractCleanHostname } from './urlCleaner';
 export const GITHUB_ISSUES_NEW_URL =
   'https://github.com/hashirsajid58200p/adShinobi/issues/new';
 export const SUPPORT_EMAIL = 'support@adshinobi.xyz';
-export const DISCORD_INVITE_URL = 'https://discord.gg/adshinobi';
+export const DISCORD_INVITE_URL = 'https://discord.gg/Ftd7yJQHs';
 
 export interface IssueReportInput {
   /** Raw active tab URL or hostname; path, query params, and hashes are stripped for privacy. */

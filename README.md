@@ -20,7 +20,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Chrome-Coming%20Soon-141e24?style=for-the-badge&logo=google-chrome&logoColor=white" alt="Chrome Web Store" />
   <img src="https://img.shields.io/badge/Edge-Coming%20Soon-141e24?style=for-the-badge&logo=microsoft-edge&logoColor=white" alt="Microsoft Edge Add-ons" />
-  <img src="https://img.shields.io/badge/Firefox-Coming%20Soon-141e24?style=for-the-badge&logo=firefox-browser&logoColor=white" alt="Firefox Add-ons" />
+  <a href="https://addons.mozilla.org/en-US/firefox/addon/adshinobi/"><img src="https://img.shields.io/badge/Firefox-Add%20to%20Firefox-FF7139?style=for-the-badge&logo=firefox-browser&logoColor=white" alt="Get AdShinobi on Firefox Add-ons" /></a>
 </p>
 
 > **AdShinobi is free and open source under GPL-3.0.** Every protection feature runs locally in your browser with zero accounts and zero telemetry.
@@ -94,7 +94,7 @@ npm run zip:firefox     # Firefox zip + sources archive
   <a href="https://adshinobi.xyz"><img src="https://img.shields.io/badge/Website-adshinobi.xyz-16A34A?style=for-the-badge&logo=google-chrome&logoColor=white" alt="Visit adshinobi.xyz" /></a>
   <a href="https://www.patreon.com/HashirSajid/posts/tip-adshinobi-179518135"><img src="https://img.shields.io/badge/Buy%20Me%20Time-Patreon-FF424D?style=for-the-badge&logo=patreon&logoColor=white" alt="Buy me time on Patreon" /></a>
   <a href="https://x.com/hs58200p"><img src="https://img.shields.io/badge/Follow%20on%20X-%40hs58200p-000000?style=for-the-badge&logo=x&logoColor=white" alt="Follow on X" /></a>
-  <a href="https://discord.com/users/1348037205976940547"><img src="https://img.shields.io/badge/Discord-hashirsajid58200p-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Connect on Discord" /></a>
+  <a href="https://discord.gg/Ftd7yJQHs"><img src="https://img.shields.io/badge/Discord-Primentic%20Community-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join Primentic on Discord" /></a>
   <a href="https://github.com/hashirsajid58200p"><img src="https://img.shields.io/badge/GitHub-hashirsajid58200p-181717?style=for-the-badge&logo=github&logoColor=white" alt="Follow on GitHub" /></a>
 </p>
 
