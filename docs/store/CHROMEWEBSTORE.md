@@ -149,6 +149,6 @@ https://adshinobi.xyz
 
 ### Known Issues / Limitations
 - **Upgrading existing item:** Manifest version is `2.0.0`, cleanly upgrading the published Chrome Web Store listing (`hmhcgeiomcbpbojefhpgombokiolbhbf`) while preserving existing user settings automatically.
-- **No remote code:** 100% of JavaScript, cosmetic CSS maps, and 7 DNR rulesets are bundled inside `.output/adshinobi-2.0.0-chrome.zip`. Zero `eval()`, zero `new Function()`, zero external `fetch()` calls.
+- **No remote code:** 100% of JavaScript, cosmetic CSS maps, and 7 DNR rulesets are bundled inside `.output/adshinobi-2.0.0-chrome.zip`. Zero remote script fetching and zero extension dynamic code execution (`main-scriptlets.js` bundles the standard MV3 `@adguard/scriptlets` library, whose `noeval`/`prevent-eval-if` modules wrap webpage `eval`/`Function` solely to block malicious inline ad scripts).
 - **Optional external links:** The popup and settings sidebar include voluntary external links to `adshinobi.xyz`, Patreon ("Buy me time"), X, Discord, and GitHub. No extension features are gated behind payment.
 - **Submission ZIP:** `.output/adshinobi-2.0.0-chrome.zip` (built via `npm run zip`, verified clean of `.git`, `node_modules`, `_metadata`, `.map`, and docs).

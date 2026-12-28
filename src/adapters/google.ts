@@ -8,7 +8,7 @@ import {
   extractHostname,
   matchDomainRules,
 } from '@/core/domainFilter';
-import { createEmptyCounts, isFilteringPaused } from '@/core/storage';
+import { createEmptyCounts, isFilteringPaused, isHostAllowlisted } from '@/core/storage';
 import type { AdShinobiSettings } from '@/core/types';
 import type { AdapterCallbacks, AdapterScanResult, SiteAdapter } from './types';
 
@@ -52,25 +52,51 @@ html[data-adshinobi-google-ads="1"] [data-text-ad] {
 const ROOT_CONTAINERS = new Set(['rso', 'rcnt', 'center_col', 'search', 'main', 'cnt']);
 
 /**
- * Walks up to the outermost individual SERP block inside `#rso`/`#center_col`/`#search`
- * so hiding it leaves zero empty vertical whitespace gaps.
+ * Ensures the Google Search adapter only runs on Google Search pages (`/`, `/search`, `/webhp`)
+ * and local test fixtures — never on Google Maps (`/maps`), Travel/Flights, Finance, or Earth.
  */
-function findOuterSerpBlock(node: HTMLElement): HTMLElement {
+function isGoogleSearchPage(doc: Document): boolean {
+  const loc = doc.defaultView?.location;
+  if (!loc) return true;
+  const host = (loc.hostname ?? '').toLowerCase();
+  if (!host || !/(?:^|\.)google\./.test(host)) return true;
+  const pathname = (loc.pathname ?? '/').toLowerCase();
+  return (
+    pathname === '/' ||
+    pathname === '/search' ||
+    pathname.startsWith('/search/') ||
+    pathname === '/webhp'
+  );
+}
+
+/**
+ * Walks up to the outermost individual SERP block inside `#rso`/`#center_col`/`#search`
+ * so hiding it leaves zero empty vertical whitespace gaps, while refusing to ever return
+ * a top-level page/app wrapper that holds main navigation or search results.
+ */
+function findOuterSerpBlock(node: HTMLElement): HTMLElement | null {
   let current: HTMLElement = node;
+  let reachedSerpRoot = false;
   while (current.parentElement) {
     const parent = current.parentElement;
-    if (
-      parent.tagName === 'BODY' ||
-      parent.tagName === 'MAIN' ||
-      ROOT_CONTAINERS.has(parent.id) ||
-      parent.getAttribute('role') === 'main'
-    ) {
-      return current;
+    if (ROOT_CONTAINERS.has(parent.id) || parent.getAttribute('role') === 'main' || parent.tagName === 'MAIN') {
+      reachedSerpRoot = true;
+      break;
+    }
+    if (parent.tagName === 'BODY') {
+      break;
     }
     if (current.hasAttribute('data-adshinobi-serp-block') || current.classList.contains('MjjYud')) {
       return current;
     }
     current = parent;
+  }
+  if (
+    !reachedSerpRoot &&
+    current.parentElement?.tagName === 'BODY' &&
+    current.querySelector('main, [role="main"], #rso, #search, #center_col, nav, header') !== null
+  ) {
+    return null;
   }
   return current;
 }
@@ -85,7 +111,7 @@ function findBlockByHeading(doc: Document, matcher: RegExp): HTMLElement[] {
     const text = (el.textContent ?? '').trim();
     if (isAttrMatch || matcher.test(text)) {
       const block = findOuterSerpBlock(el);
-      if (block.id && ROOT_CONTAINERS.has(block.id)) continue;
+      if (!block || (block.id && ROOT_CONTAINERS.has(block.id))) continue;
       results.add(block);
     }
   }
@@ -109,7 +135,13 @@ export function createGoogleAdapter(callbacks: AdapterCallbacks = {}): SiteAdapt
   };
 
   const syncGates = (doc: Document, settings: AdShinobiSettings) => {
-    const active = !isFilteringPaused(settings) && settings.sites.google.enabled;
+    const href = doc.defaultView?.location?.href ?? '';
+    const siteAllowlisted = Boolean(href && isHostAllowlisted(href, settings.adBlock.allowlistedSites));
+    const active =
+      !isFilteringPaused(settings) &&
+      !siteAllowlisted &&
+      settings.sites.google.enabled &&
+      isGoogleSearchPage(doc);
     applyRootGates(doc, {
       'data-adshinobi-google-aio': active && settings.sites.google.hideAiOverview,
       'data-adshinobi-google-ads': active && settings.sites.google.hideSponsored,
@@ -120,8 +152,10 @@ export function createGoogleAdapter(callbacks: AdapterCallbacks = {}): SiteAdapt
     syncGates(doc, settings);
     const counts = createEmptyCounts();
     const g = settings.sites.google;
+    const href = doc.defaultView?.location?.href ?? '';
+    const siteAllowlisted = Boolean(href && isHostAllowlisted(href, settings.adBlock.allowlistedSites));
 
-    if (isFilteringPaused(settings) || !g.enabled) {
+    if (isFilteringPaused(settings) || siteAllowlisted || !g.enabled || !isGoogleSearchPage(doc)) {
       reset(doc);
       return { counts, total: 0 };
     }
@@ -151,7 +185,7 @@ export function createGoogleAdapter(callbacks: AdapterCallbacks = {}): SiteAdapt
     for (const label of doc.querySelectorAll<HTMLElement>('span, div')) {
       if (label.children.length === 0 && /^sponsored$/i.test((label.textContent ?? '').trim())) {
         const outer = findOuterSerpBlock(label);
-        if (!ROOT_CONTAINERS.has(outer.id)) {
+        if (outer && !ROOT_CONTAINERS.has(outer.id)) {
           sponsoredNodes.add(outer);
         }
       }

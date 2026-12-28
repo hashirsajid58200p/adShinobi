@@ -183,10 +183,6 @@ export function clearSlopUiForTarget(target: HTMLElement): void {
   slopStateMap.delete(target);
 }
 
-export function getLinkedSlopUi(target: HTMLElement): HTMLElement | undefined {
-  return linkedUiMap.get(target);
-}
-
 function buildStubHost(
   doc: Document,
   options: SlopUiOptions,

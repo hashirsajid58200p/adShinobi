@@ -5,7 +5,7 @@
 - **Measured on:** 2026-12-23 (`2026-12-23T11:48:51.749Z`)
 - **AdShinobi:** v2.0.0 (commit `f2f5624`) — 126,889 enabled static MV3 rules (8 regex), per-domain cosmetic CSS, and filter-list-driven `@adguard/scriptlets`. **Zero special-casing for ad blocker test or benchmark sites.**
 - **uBlock Origin Lite:** v2026.1218.1630, measured in both **Basic** (mode `1`, DNR network blocking only) and **Complete** (mode `3`, full generic/specific cosmetics + scriptlets).
-- **Browser:** Chromium `159.0.8154.6` (`--headless=new`, desktop Linux UA) across the fixed 30-site matrix ([TEST_SITES.md](../TEST_SITES.md)) and 4 public detector pages.
+- **Browser:** Chromium `159.0.8154.6` (`--headless=new`, desktop Linux UA) across the fixed 30-site matrix ([TEST_SITES.md](./TEST_SITES.md)) and 4 public detector pages.
 
 ## Summary (Leading With Visible Ads & Breakage)
 

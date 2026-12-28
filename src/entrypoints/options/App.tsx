@@ -41,7 +41,7 @@ import { BackupPanel } from './panels/BackupPanel';
 import { BlocklistsPanel } from './panels/BlocklistsPanel';
 import { ShieldPanel } from './panels/ShieldPanel';
 import { SlopTesterPanel } from './panels/SlopTesterPanel';
-import { PlatformsPanel } from './PlatformsPanel';
+import { PlatformsPanel } from './panels/PlatformsPanel';
 
 const SUPPORT_LINKS = {
   patreon: 'https://www.patreon.com/HashirSajid/posts/tip-adshinobi-179518135',

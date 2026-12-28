@@ -8,6 +8,17 @@ export const UNIVERSAL_HOST_PERMISSIONS = [
 export default defineConfig({
   srcDir: 'src',
   modules: ['@wxt-dev/module-react'],
+  zip: {
+    excludeSources: [
+      'website/**',
+      'docs/**',
+      'test-results/**',
+      'filters/raw/**',
+      '.github/**',
+      '.env',
+      '.env.*',
+    ],
+  },
   manifest: ({ browser }) => ({
     name: 'AdShinobi: Stealth Ad & Popup Blocker',
     short_name: 'AdShinobi',

@@ -639,7 +639,7 @@ export function renderBenchmarkMarkdown(report: BenchmarkReport): string {
 - **Measured on:** ${report.date} (\`${report.generatedAt}\`)
 - **AdShinobi:** v${report.extensionVersion} (commit \`${report.commitSha}\`) — ${report.adshinobiStaticRules.toLocaleString('en-US')} enabled static MV3 rules (${report.adshinobiRegexRules} regex), per-domain cosmetic CSS, and filter-list-driven \`@adguard/scriptlets\`. **Zero special-casing for ad blocker test or benchmark sites.**
 - **uBlock Origin Lite:** v${report.ubolVersion}, measured in both **Basic** (mode \`1\`, DNR network blocking only) and **Complete** (mode \`3\`, full generic/specific cosmetics + scriptlets).
-- **Browser:** Chromium \`${report.browser}\` (\`--headless=new\`, desktop Linux UA) across the fixed 30-site matrix ([TEST_SITES.md](../TEST_SITES.md)) and 4 public detector pages.
+- **Browser:** Chromium \`${report.browser}\` (\`--headless=new\`, desktop Linux UA) across the fixed 30-site matrix ([TEST_SITES.md](./TEST_SITES.md)) and 4 public detector pages.
 
 ## Summary (Leading With Visible Ads & Breakage)
 

@@ -25,8 +25,8 @@ Confirm `.output/` contains:
 
 - [x] `npm run typecheck` passes with 0 errors
 - [x] `npm run filters:validate` passes (7 static rulesets, 126,951 rules, 8/1,000 regex rules)
-- [x] `npm test` passes (111/111 Vitest unit tests across 16 files, including Google Meet avatar/DNR safety, per-site allowlist checks, 160-post AI slop corpus & v1.0.1 storage migration)
-- [x] `npm run test:e2e` passes in real Chromium (21/21 Playwright E2E specs: extension, redirects, Google Meet avatars, per-site CSS gate reset, Phase 1 regressions)
+- [x] `npm test` passes (114/114 Vitest unit tests across 16 files, including Google Meet/Maps/SSO safety, atomic MAIN-world updates, per-site allowlist checks, 160-post AI slop corpus & v1.0.1 storage migration)
+- [x] `npm run test:e2e` passes in real Chromium (23/23 Playwright E2E specs across 2 consecutive passes: live MV3 DNR surrogate & ad-block stealth, Google Meet avatars, Google Maps safety, per-site CSS gate reset, redirect/popunder shield & Phase 1 regressions)
 - [x] `npm audit --omit=dev` reports **0 production vulnerabilities**
 - [x] Website `astro check`, production build, and `audit-seo.mjs` pass (395/395 checks)
 - [x] Head-to-head 30-site benchmark recorded in [`docs/BENCHMARK_VS_UBOL.md`](./BENCHMARK_VS_UBOL.md)

@@ -186,33 +186,57 @@ async function performSyncMainWorldScripts(settings: AdShinobiSettings): Promise
   const desiredById = new Map(desired.map((s) => [s.id, s]));
   const existingById = new Map(existing.map((s) => [s.id, s]));
 
-  // Only unregister scripts that were removed, legacy, or whose matches/excludeMatches actually changed
-  const toUnregister: string[] = [];
+  // Separate truly removed/legacy scripts from in-place updates so active guards are never
+  // temporarily unregistered during an allowlist/pause toggle (zero protection gap).
+  const toRemove: string[] = [];
+  const toUpdate: MainWorldScriptSpec[] = [];
   for (const ex of existing) {
     const want = desiredById.get(ex.id);
+    if (!want) {
+      toRemove.push(ex.id);
+      continue;
+    }
     if (
-      !want ||
       !sameStringList(ex.matches, want.matches) ||
       !sameStringList(ex.excludeMatches, want.excludeMatches) ||
       !sameStringList(ex.js, want.js)
     ) {
-      toUnregister.push(ex.id);
+      toUpdate.push(want);
     }
   }
 
-  if (toUnregister.length > 0) {
+  if (toRemove.length > 0) {
     try {
-      await scripting.unregisterContentScripts({ ids: toUnregister });
+      await scripting.unregisterContentScripts({ ids: toRemove });
     } catch {
       // Ignore unregister error if scripts were not yet registered
     }
   }
 
-  const toRegister = desired.filter(
-    (spec) => !existingById.has(spec.id) || toUnregister.includes(spec.id),
-  );
+  const canAtomicUpdate = typeof scripting.updateContentScripts === 'function';
+  for (const spec of toUpdate) {
+    if (canAtomicUpdate) {
+      try {
+        // Explicit `excludeMatches: []` ensures cleared allowlists are removed atomically in place
+        await scripting.updateContentScripts([
+          { ...spec, excludeMatches: spec.excludeMatches ?? [] },
+        ]);
+        continue;
+      } catch {
+        // Fall back to unregister + register if browser rejects in-place update
+      }
+    }
+    try {
+      await scripting.unregisterContentScripts({ ids: [spec.id] }).catch(() => {});
+      await scripting.registerContentScripts([spec]);
+    } catch {
+      // Ignore registration error during browser teardown
+    }
+  }
 
-  // Register each script independently so fast 2-pattern guards (redirect-guard) never wait on
+  const toRegister = desired.filter((spec) => !existingById.has(spec.id));
+
+  // Register each new script independently so fast 2-pattern guards (redirect-guard) never wait on
   // large domain-scoped scriptlet lists.
   for (const spec of toRegister) {
     try {

@@ -62,8 +62,21 @@ export const TRUSTED_INTERACTIVE_APP_HOSTS = new Set([
   'web.telegram.org',
   'chatgpt.com',
   'claude.ai',
+  'stripe.com',
   'checkout.stripe.com',
   'paypal.com',
+  'appleid.apple.com',
+  'login.microsoftonline.com',
+  'login.live.com',
+  'auth0.com',
+  'okta.com',
+  'id.atlassian.com',
+  'shop.app',
+  'paddle.com',
+  'lemonsqueezy.com',
+  'razorpay.com',
+  'canva.com',
+  'trello.com',
 ]);
 
 /**

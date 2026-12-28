@@ -1,6 +1,6 @@
 # AdShinobi Store Listing & Search Console Guide
 
-> Primary Chrome Web Store submission sheet: [`../../CHROMEWEBSTORE.md`](../../CHROMEWEBSTORE.md).
+> Primary Chrome Web Store submission sheet: [`./CHROMEWEBSTORE.md`](./CHROMEWEBSTORE.md).
 
 ## Store Metadata (Chrome Web Store, Edge Add-ons, Firefox Add-ons)
 
@@ -14,6 +14,31 @@
 - **Homepage URL:** `https://adshinobi.xyz`
 - **Support URL:** `https://github.com/hashirsajid58200p/adShinobi/issues`
 - **Support Email:** `support@adshinobi.xyz`
+- **Contribution / Support URL (AMO optional field):** `https://www.patreon.com/HashirSajid/posts/tip-adshinobi-179518135`
+
+---
+
+## Permission Justifications & Data Disclosures
+
+| Permission | Justification for Store Reviewers |
+| :--- | :--- |
+| `declarativeNetRequest` | Blocks ad, tracker, popunder, badware, and redirect network requests locally using 7 bundled static rulesets (126,951 rules) plus dynamic per-site allowlist rules. |
+| `scripting` | Registers bundled MAIN-world popup/redirect guards and domain-specific scriptlets strictly on enabled sites (`excludeMatches` for allowlisted sites) and injects per-domain cosmetic CSS. |
+| `alarms` | Automatically resumes protection when a timed pause (default 15 minutes) expires. |
+| `storage` | Stores user preferences, allowlists, custom blocklists, and private local blocking analytics in `storage.local` (plus optional user-enabled preference sync via the browser's `storage.sync`). |
+| `activeTab` | Reads the active tab's title, hostname, and icon only when the user opens the popup so they can view live counts or toggle protection for the current site. |
+| `http://*/*` & `https://*/*` | Applies cosmetic ad hiding, popunder/redirect protection, and user-selected feed rules locally on webpages the user visits. |
+
+- **Collects user data?** **No** (`data_collection_permissions.required: ["none"]` in Firefox manifest)
+- **Remote code execution?** **No** — 100% of scripts and filter rules are compiled and bundled at build time.
+
+---
+
+## Build & Packaging Notes
+
+- **Chrome / Edge package:** `npm run zip` → `.output/adshinobi-2.0.0-chrome.zip`
+- **Firefox package & source archive:** `npm run zip:firefox` → `.output/adshinobi-2.0.0-firefox.zip` + `.output/adshinobi-2.0.0-sources.zip`
+- **Firefox Gecko ID:** `adshinobi@adshinobi.xyz` in `wxt.config.ts`.
 
 ---
 

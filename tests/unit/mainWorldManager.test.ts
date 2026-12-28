@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   buildExcludeMatches,
   buildMainWorldRegistrations,
   MAIN_SCRIPT_REDIRECT_GUARD,
   MAIN_SCRIPT_SCRIPTLETS,
   MAIN_SCRIPT_YOUTUBE_AD,
+  syncMainWorldScripts,
 } from '@/core/mainWorldManager';
 import { DEFAULT_SETTINGS } from '@/core/storage';
 
@@ -86,5 +87,38 @@ describe('mainWorldManager', () => {
     settings.adBlock.allowlistedSites = ['youtube.com'];
     const ids = buildMainWorldRegistrations(settings).map((s) => s.id);
     expect(ids).not.toContain(MAIN_SCRIPT_YOUTUBE_AD);
+  });
+
+  it('uses atomic updateContentScripts instead of unregister+register when allowlist changes', async () => {
+    const baseSpecs = buildMainWorldRegistrations(structuredClone(DEFAULT_SETTINGS));
+    const unregisterContentScripts = vi.fn(async (_opts: unknown) => undefined);
+    const registerContentScripts = vi.fn(async (_scripts: unknown) => undefined);
+    const updateContentScripts = vi.fn(async (_scripts: Array<{ id: string }>) => undefined);
+    const getRegisteredContentScripts = vi.fn(async () => baseSpecs);
+
+    const prevBrowser = (globalThis as Record<string, unknown>).browser;
+    (globalThis as Record<string, unknown>).browser = {
+      scripting: {
+        getRegisteredContentScripts,
+        unregisterContentScripts,
+        registerContentScripts,
+        updateContentScripts,
+      },
+    };
+    try {
+      const updated = structuredClone(DEFAULT_SETTINGS);
+      updated.adBlock.allowlistedSites = ['bank.example.com'];
+      await syncMainWorldScripts(updated);
+
+      expect(unregisterContentScripts).not.toHaveBeenCalled();
+      expect(registerContentScripts).not.toHaveBeenCalled();
+      expect(updateContentScripts).toHaveBeenCalled();
+      const updatedIds = updateContentScripts.mock.calls.map(
+        (call) => (call[0] as Array<{ id: string }>)[0]?.id,
+      );
+      expect(updatedIds).toContain(MAIN_SCRIPT_REDIRECT_GUARD);
+    } finally {
+      (globalThis as Record<string, unknown>).browser = prevBrowser;
+    }
   });
 });

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { createFacebookAdapter } from '@/adapters/facebook';
+import { createGoogleAdapter } from '@/adapters/google';
 import { createInstagramAdapter } from '@/adapters/instagram';
 import { createYouTubeAdapter } from '@/adapters/youtube';
 import {
@@ -430,5 +431,45 @@ describe('site compatibility & anti-breakage regressions', () => {
     } as unknown as Document;
     igAdapter.handleNavigation?.(fakeIgDoc, igSettings);
     expect(igRedirect).not.toHaveBeenCalled();
+  });
+
+  it('never blanks Google Maps, Travel, or Finance on www.google.com/* even when a Sponsored label appears', () => {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(
+      `<!doctype html><html><body>
+        <div id="app-container">
+          <div id="sidebar">
+            <span>Sponsored</span>
+            <div id="map-listing">Blue Bottle Coffee</div>
+          </div>
+        </div>
+      </body></html>`,
+      'text/html',
+    );
+    Object.defineProperty(doc, 'defaultView', {
+      configurable: true,
+      value: { location: { href: 'https://www.google.com/maps/search/coffee', hostname: 'www.google.com', pathname: '/maps/search/coffee' } },
+    });
+
+    const adapter = createGoogleAdapter();
+    const res = adapter.scan(doc, structuredClone(DEFAULT_SETTINGS));
+    expect(res.total).toBe(0);
+    expect(doc.getElementById('app-container')?.style.display).not.toBe('none');
+    expect(doc.getElementById('map-listing')?.style.display).not.toBe('none');
+    expect(doc.documentElement.getAttribute('data-adshinobi-google-ads')).toBeNull();
+  });
+
+  it('protects major SSO auth, payment checkout, and workspace interactive apps from heuristic hooks', () => {
+    for (const url of [
+      'https://appleid.apple.com/auth/authorize',
+      'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
+      'https://dev.auth0.com/authorize',
+      'https://company.okta.com/login',
+      'https://billing.stripe.com/p/session/test',
+      'https://www.paypal.com/checkoutnow',
+      'https://www.canva.com/design/abc',
+    ]) {
+      expect(isTrustedInteractiveAppHost(url)).toBe(true);
+    }
   });
 });

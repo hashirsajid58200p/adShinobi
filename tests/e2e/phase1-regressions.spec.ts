@@ -26,6 +26,8 @@ const ROUTES: Record<string, string> = {
   'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42': '/youtube.html',
   'https://meet.google.com/abc-defg-hij': '/google-meet.html',
   'https://www.google.com/search?q=mutation+observer': '/google.html',
+  'https://www.google.com/maps/search/coffee': '/google-maps.html',
+  'https://stealth-verify.example/page': '/anti-adblock-site.html',
 };
 
 const TINY_GREEN_AVATAR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="48" fill="#22C55E"/><circle cx="48" cy="36" r="16" fill="#fff"/></svg>`;
@@ -427,6 +429,142 @@ test('Phase 1.7: Disabling protection for a platform site clears pre-paint CSS g
   });
 
   await expect(page.locator('#ai-overview-block')).toBeHidden();
+  expect(errors).toEqual([]);
+  await page.close();
+});
+
+test('Phase 1.8: Live MV3 DNR engine blocks/surrogates ad networks stealthily with zero DOM/window fingerprints', async () => {
+  const [sw] = context.serviceWorkers();
+  expect(sw).toBeTruthy();
+
+  // Verify all 7 bundled DNR rulesets are enabled in Chromium right now
+  const enabledRulesets = await sw!.evaluate(async () => {
+    const ext = (globalThis as unknown as { chrome: typeof browser }).chrome;
+    return ext.declarativeNetRequest.getEnabledRulesets();
+  });
+  expect(enabledRulesets.sort()).toEqual([
+    'ad_redirects',
+    'annoyances_streaming',
+    'badware_urlhaus',
+    'easylist',
+    'easyprivacy',
+    'popunder_redirects',
+    'ublock_core',
+  ]);
+
+  const page = await context.newPage();
+  const errors = attachErrorCollector(page);
+  await page.goto('https://stealth-verify.example/page', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(350);
+
+  // 1. Live DNR script surrogate redirects: real <script> loads for AdSense & GPT succeed locally via /noop/*
+  const surrogateCheck = await page.evaluate(async () => {
+    const loadScript = (src: string) =>
+      new Promise<'loaded' | 'error'>((resolveLoad) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = () => resolveLoad('loaded');
+        s.onerror = () => resolveLoad('error');
+        document.head.appendChild(s);
+      });
+
+    const adsbygoogleStatus = await loadScript(
+      'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js',
+    );
+    const gptStatus = await loadScript('https://securepubads.g.doubleclick.net/tag/js/gpt.js');
+
+    let popadsBlocked = false;
+    try {
+      await fetch('https://popads.net/pop.js');
+    } catch {
+      popadsBlocked = true;
+    }
+
+    const w = window as unknown as {
+      adsbygoogle?: { loaded?: boolean; push?: unknown };
+      googletag?: { apiReady?: boolean; pubads?: unknown };
+    };
+    return {
+      adsbygoogleStatus,
+      adsbygoogleLoaded: Boolean(w.adsbygoogle?.loaded && typeof w.adsbygoogle?.push === 'function'),
+      gptStatus,
+      gptReady: Boolean(w.googletag?.apiReady && typeof w.googletag?.pubads === 'function'),
+      popadsBlocked,
+    };
+  });
+
+  expect(surrogateCheck).toEqual({
+    adsbygoogleStatus: 'loaded',
+    adsbygoogleLoaded: true,
+    gptStatus: 'loaded',
+    gptReady: true,
+    popadsBlocked: true,
+  });
+
+  // 2. Stealth & undetectable Proxy wrapping + zero DOM/window fingerprints + bait immunity
+  const stealthResult = await page.evaluate(() => {
+    const openNative = Function.prototype.toString.call(window.open).includes('[native code]');
+    const anchorClickNative = Function.prototype.toString
+      .call(HTMLAnchorElement.prototype.click)
+      .includes('[native code]');
+    const formSubmitNative = Function.prototype.toString
+      .call(HTMLFormElement.prototype.submit)
+      .includes('[native code]');
+    const hasExtensionGlobals = Object.getOwnPropertyNames(window).some((k) =>
+      /adshinobi|webbroom/i.test(k),
+    );
+    const hasExtensionHtmlAttrs = Array.from(document.documentElement.attributes).some((a) =>
+      /adshinobi|webbroom/i.test(a.name),
+    );
+    const bait = document.getElementById('empty-ad-bait');
+    const baitRect = bait ? bait.getBoundingClientRect() : null;
+    return {
+      openNative,
+      anchorClickNative,
+      formSubmitNative,
+      hasExtensionGlobals,
+      hasExtensionHtmlAttrs,
+      baitVisible: Boolean(bait && getComputedStyle(bait).display !== 'none' && (baitRect?.height ?? 0) >= 10),
+      stealthEl: document.getElementById('stealth-fingerprint')?.textContent,
+    };
+  });
+
+  expect(stealthResult.openNative).toBe(true);
+  expect(stealthResult.anchorClickNative).toBe(true);
+  expect(stealthResult.formSubmitNative).toBe(true);
+  expect(stealthResult.hasExtensionGlobals).toBe(false);
+  expect(stealthResult.hasExtensionHtmlAttrs).toBe(false);
+  expect(stealthResult.baitVisible).toBe(true);
+  expect(stealthResult.stealthEl).toBe('clean');
+
+  // Anti-adblock walls hidden, blur stripped, scroll unlocked, IAB ad iframes hidden
+  await expect(page.locator('#fc-wall')).toBeHidden();
+  await expect(page.locator('#adblocker-popup')).toBeHidden();
+  await expect(page.locator('#overlay')).toBeHidden();
+  await expect(page.locator('#fp-sidebar-wrap')).toBeHidden();
+  await expect(page.locator('#article-content')).toHaveCSS('filter', 'none');
+  await expect(page.locator('body')).toHaveCSS('overflow', 'auto');
+
+  const jsErrors = errors.filter((e) => !e.includes('Failed to load resource'));
+  expect(jsErrors).toEqual([]);
+  await page.close();
+});
+
+test('Phase 1.9: Google Maps on www.google.com/maps stays 100% visible even with Sponsored labels', async () => {
+  const page = await context.newPage();
+  const errors = attachErrorCollector(page);
+  await page.goto('https://www.google.com/maps/search/coffee', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(300);
+
+  await expect(page.locator('#app-container')).toBeVisible();
+  await expect(page.locator('#map-canvas')).toBeVisible();
+  await expect(page.locator('#organic-pin')).toBeVisible();
+  const attrs = await page.evaluate(() =>
+    Array.from(document.documentElement.attributes)
+      .map((a) => a.name)
+      .filter((n) => /adshinobi|webbroom/i.test(n)),
+  );
+  expect(attrs).toEqual([]);
   expect(errors).toEqual([]);
   await page.close();
 });
