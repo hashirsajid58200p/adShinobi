@@ -1,22 +1,22 @@
 # Filter Conversion & Drop Report
 
-Generated on **2026-12-27** by `scripts/build-filters.ts` (machine-readable data in [filter-drops.json](benchmarks/filter-drops.json)).
+Generated on **2026-12-28** by `scripts/build-filters.ts` (machine-readable data in [filter-drops.json](benchmarks/filter-drops.json)).
 
 ## Compiled MV3 Output Summary
 
 | Static Ruleset | Rules | Regex Rules | Chrome Skip-Review Safe? |
 | :--- | ---: | ---: | :--- |
-| `easylist` | 55,654 | 0 | Yes (safe actions only, ASCII, no `<`) |
-| `easyprivacy` | 56,970 | 0 | Yes (safe actions only, ASCII, no `<`) |
-| `ublock_core` (+ Unbreak + Peter Lowe) | 6,745 | 0 | Yes (safe actions only, ASCII, no `<`) |
-| `badware_urlhaus` (Badware + URLhaus) | 6,848 | 0 | Yes (safe actions only, ASCII, no `<`) |
+| `easylist` | 57,823 | 0 | Yes (safe actions only, ASCII, no `<`) |
+| `easyprivacy` | 57,091 | 0 | Yes (safe actions only, ASCII, no `<`) |
+| `ublock_core` (+ Unbreak + Peter Lowe) | 6,733 | 0 | Yes (safe actions only, ASCII, no `<`) |
+| `badware_urlhaus` (Badware + URLhaus) | 6,959 | 0 | Yes (safe actions only, ASCII, no `<`) |
 | `popunder_redirects` | 179 | 3 | Yes (safe actions only, ASCII, no `<`) |
 | `annoyances_streaming` | 37 | 0 | Yes (safe actions only, ASCII, no `<`) |
-| `ad_redirects` (harmless stand-ins) | 518 | 5 | No (normal store review) |
-| **Total** | **126,951** | **8 / 1,000** | 6 safe + 1 redirect ruleset |
+| `ad_redirects` (harmless stand-ins) | 519 | 5 | No (normal store review) |
+| **Total** | **129,341** | **8 / 1,000** | 6 safe + 1 redirect ruleset |
 
-- Per-domain USER cosmetic maps: **6,570** domains
-- Reviewed per-domain scriptlet maps: **1,521** domains
+- Per-domain USER cosmetic maps: **6,577** domains
+- Reviewed per-domain scriptlet maps: **1,520** domains
 - Recovered pure-domain `$popup` rules (runtime popup guard): **2,520** domains
 - Rewritten `$redirect-rule=` directives recovered: **0** lines
 
@@ -35,11 +35,11 @@ Generated on **2026-12-27** by `scripts/build-filters.ts` (machine-readable data
 | Reason | Count |
 | :--- | ---: |
 | `dnr_unsupported_popup_modifier` | 2,817 |
-| `dnr_other_conversion_error` | 430 |
+| `dnr_other_conversion_error` | 431 |
 | `dnr_unsupported_regex_syntax` | 247 |
-| `dnr_unsupported_redirect_rule_modifier` | 127 |
+| `dnr_unsupported_redirect_rule_modifier` | 129 |
 | `dnr_unsupported_redirect_allowlist` | 52 |
-| `dnr_unsupported_option` | 36 |
+| `dnr_unsupported_option` | 38 |
 | `dnr_unsupported_header_regex` | 4 |
 | `dnr_unsupported_csp_modifier` | 3 |
 
@@ -47,7 +47,7 @@ Generated on **2026-12-27** by `scripts/build-filters.ts` (machine-readable data
 
 | Reason | Count |
 | :--- | ---: |
-| `main_frame_only_on_ad_list` | 557 |
+| `main_frame_only_on_ad_list` | 558 |
 | `redirect_query_transform_handled_by_url_cleaner` | 199 |
 | `protected_cmp_or_auth_domain` | 111 |
 | `unsupported_action_modifyHeaders` | 32 |
@@ -58,12 +58,12 @@ Generated on **2026-12-27** by `scripts/build-filters.ts` (machine-readable data
 
 | Reason | Count |
 | :--- | ---: |
-| `generic_cosmetic_skipped` | 13,690 |
-| `extended_or_procedural_css` | 1,298 |
+| `generic_cosmetic_skipped` | 13,689 |
+| `extended_or_procedural_css` | 1,302 |
 | `negated_only_or_invalid_domain` | 465 |
 | `too_many_domains_gt_12` | 101 |
 | `css_injection_chars` | 43 |
-| `selector_empty_or_too_long` | 22 |
+| `selector_empty_or_too_long` | 16 |
 | `protected_domain_cosmetic` | 5 |
 
 ### 4. Scriptlet Extraction Drops (Top 20)
@@ -71,15 +71,14 @@ Generated on **2026-12-27** by `scripts/build-filters.ts` (machine-readable data
 | Reason | Count |
 | :--- | ---: |
 | `scriptlet_domain_count_invalid` | 561 |
-| `unreviewed_scriptlet:trusted-suppress-native-method` | 56 |
-| `unreviewed_scriptlet:trusted-prevent-dom-bypass` | 49 |
-| `unreviewed_scriptlet:no-xhr-if` | 43 |
+| `unreviewed_scriptlet:rmnt` | 43 |
 | `unreviewed_scriptlet:nowebrtc` | 42 |
+| `unreviewed_scriptlet:no-xhr-if` | 42 |
 | `unreviewed_scriptlet:no-fetch-if` | 39 |
-| `unreviewed_scriptlet:rmnt` | 39 |
-| `unreviewed_scriptlet:ra` | 33 |
-| `unreviewed_scriptlet:aost` | 27 |
-| `unreviewed_scriptlet:rpnt` | 26 |
+| `unreviewed_scriptlet:ra` | 34 |
+| `unreviewed_scriptlet:trusted-prevent-dom-bypass` | 32 |
+| `unreviewed_scriptlet:rpnt` | 27 |
+| `unreviewed_scriptlet:aost` | 26 |
 | `unreviewed_scriptlet:trusted-replace-argument` | 13 |
 | `unreviewed_scriptlet:trusted-replace-xhr-response` | 10 |
 | `unreviewed_scriptlet:trusted-edit-inbound-object` | 8 |
@@ -90,3 +89,4 @@ Generated on **2026-12-27** by `scripts/build-filters.ts` (machine-readable data
 | `unreviewed_scriptlet:trusted-override-element-method` | 6 |
 | `unreviewed_scriptlet:json-prune-fetch-response` | 4 |
 | `unreviewed_scriptlet:json-edit` | 4 |
+| `unreviewed_scriptlet:json-prune-xhr-response` | 4 |
