@@ -16,10 +16,10 @@ AdShinobi blocks banner ads, surprise popups, redirect traps, and tracking scrip
 FEATURES
 • Ad and tracker blocking — removes display banners, video ad overlays, sponsored widgets, and known tracking or badware domains across every website using built-in community filter lists.
 • Popup and click-hijack protection — stops sites from opening unwanted background tabs when you click Play, closes invisible click-capture overlays, and unwraps redirect tracking links while keeping normal Ctrl+T tabs, OAuth sign-ins, and checkouts working.
-• 17-platform feed controls — independently hide YouTube Shorts and watched videos, Google AI Overviews and sponsored results, Bing Copilot, DuckDuckGo AI Assist, and promoted clutter across Reddit, X, Instagram, Facebook, LinkedIn, TikTok, Threads, Twitch, Pinterest, Bluesky, Quora, Medium, and Tumblr.
+• Built-in feed controls — independently hide short-form video shelves, watched videos, search AI summaries, and promoted clutter across major video, search, and social websites.
 • Optional AI slop filter (off by default) — turn it on anytime in Settings to collapse repetitive AI listicles, engagement-bait threads, and bot replies locally. Every collapsed item explains why it was hidden and includes a one-click Show anyway button.
 • Clean popup with per-site control — one main power switch, live page blocked count with a shortcut to private local Analytics, 5 quick filter toggles, a per-site toggle, and a customizable timed pause (default 15 minutes).
-• Private local analytics, custom blocklists & optional browser sync — inspect 7, 14, or 30-day blocking charts locally, block specific domains or YouTube channels, export/restore JSON backups, or optionally sync preferences through your signed-in browser profile.
+• Private local analytics, custom blocklists & optional browser sync — inspect 7, 14, or 30-day blocking charts locally, block specific domains or video channels, export/restore JSON backups, or optionally sync preferences through your signed-in browser profile.
 
 HOW TO USE
 1. Install AdShinobi and pin the emerald shield icon to your browser toolbar.
@@ -44,8 +44,6 @@ Open-source under GPL-3.0. Website: https://adshinobi.xyz
 Support email: support@adshinobi.xyz
 Report a broken site or request help: https://github.com/hashirsajid58200p/adShinobi/issues
 
-Version 2.0.0 — Upgraded built-in filter lists (126,951 local rules across 7 rulesets), hardened popup and redirect shield, redesigned zero-scroll popup and settings with local analytics, optional browser account sync, and AI post filter.
-
 **Category** [REQUIRED]
 Privacy & Security
 
@@ -67,6 +65,7 @@ English
 | Screenshot 5 | 1280×800 PNG | ✅ Ready | `docs/store/screenshots/05-ai-slop-1280x800.png` |
 | Small Promo Tile [RECOMMENDED] | 440×280 24-bit PNG | ✅ Ready | `docs/store/screenshots/promo-small-440x280.png` |
 | Marquee Promo Tile | 1400×560 24-bit PNG | ✅ Ready | `docs/store/screenshots/promo-marquee-1400x560.png` |
+| Promo Video (YouTube) | 4K 60fps (0:55) | ✅ Published | `https://youtu.be/oOQNAymbrDE` |
 
 ### Screenshot Notes
 1. `01-overview-1280x800.png` — Current AdShinobi v2.0.0 toolbar popup alongside the private local Analytics dashboard.

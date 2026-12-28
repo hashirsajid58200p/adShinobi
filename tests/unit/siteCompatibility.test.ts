@@ -42,8 +42,10 @@ interface CompiledRule {
 describe('site compatibility & anti-breakage regressions', () => {
   it('sets per-site DNR allowlist priority strictly above every compiled static rule', () => {
     const files = [
-      'easylist.json',
-      'easyprivacy.json',
+      'easylist-1.json',
+      'easylist-2.json',
+      'easyprivacy-1.json',
+      'easyprivacy-2.json',
       'ublock-core.json',
       'badware-urlhaus.json',
       'popunder-redirects.json',
@@ -363,8 +365,10 @@ describe('site compatibility & anti-breakage regressions', () => {
 
   it('never blocks Google Meet participant avatars (lh3.googleusercontent.com / gstatic) in compiled DNR rules or overlay shield', () => {
     const files = [
-      'easylist.json',
-      'easyprivacy.json',
+      'easylist-1.json',
+      'easylist-2.json',
+      'easyprivacy-1.json',
+      'easyprivacy-2.json',
       'ublock-core.json',
       'badware-urlhaus.json',
       'popunder-redirects.json',

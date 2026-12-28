@@ -446,8 +446,10 @@ test('Phase 1.8: Live MV3 DNR engine blocks/surrogates ad networks stealthily wi
     'ad_redirects',
     'annoyances_streaming',
     'badware_urlhaus',
-    'easylist',
-    'easyprivacy',
+    'easylist_1',
+    'easylist_2',
+    'easyprivacy_1',
+    'easyprivacy_2',
     'popunder_redirects',
     'ublock_core',
   ]);

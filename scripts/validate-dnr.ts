@@ -19,8 +19,10 @@ export const CHROME_DNR_LIMITS = {
 } as const;
 
 const RULESETS = [
-  { id: 'easylist', path: 'rules/easylist.json', enabledByDefault: true, safeOnly: true },
-  { id: 'easyprivacy', path: 'rules/easyprivacy.json', enabledByDefault: true, safeOnly: true },
+  { id: 'easylist_1', path: 'rules/easylist-1.json', enabledByDefault: true, safeOnly: true },
+  { id: 'easylist_2', path: 'rules/easylist-2.json', enabledByDefault: true, safeOnly: true },
+  { id: 'easyprivacy_1', path: 'rules/easyprivacy-1.json', enabledByDefault: true, safeOnly: true },
+  { id: 'easyprivacy_2', path: 'rules/easyprivacy-2.json', enabledByDefault: true, safeOnly: true },
   { id: 'ublock_core', path: 'rules/ublock-core.json', enabledByDefault: true, safeOnly: true },
   { id: 'badware_urlhaus', path: 'rules/badware-urlhaus.json', enabledByDefault: true, safeOnly: true },
   { id: 'popunder_redirects', path: 'rules/popunder-redirects.json', enabledByDefault: true, safeOnly: true },

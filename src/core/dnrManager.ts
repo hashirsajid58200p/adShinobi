@@ -1,8 +1,10 @@
 import { isFilteringPaused, normalizeHostname } from './storage';
 import type { AdShinobiSettings } from './types';
 
-export const RULESET_EASYLIST = 'easylist';
-export const RULESET_EASYPRIVACY = 'easyprivacy';
+export const RULESET_EASYLIST_1 = 'easylist_1';
+export const RULESET_EASYLIST_2 = 'easylist_2';
+export const RULESET_EASYPRIVACY_1 = 'easyprivacy_1';
+export const RULESET_EASYPRIVACY_2 = 'easyprivacy_2';
 export const RULESET_UBLOCK_CORE = 'ublock_core';
 export const RULESET_BADWARE_URLHAUS = 'badware_urlhaus';
 export const RULESET_POPUNDER_REDIRECTS = 'popunder_redirects';
@@ -40,8 +42,10 @@ async function performSyncDnrRules(settings: AdShinobiSettings): Promise<void> {
   const disableRulesetIds: string[] = [];
 
   const adTrackerRulesets = [
-    RULESET_EASYLIST,
-    RULESET_EASYPRIVACY,
+    RULESET_EASYLIST_1,
+    RULESET_EASYLIST_2,
+    RULESET_EASYPRIVACY_1,
+    RULESET_EASYPRIVACY_2,
     RULESET_UBLOCK_CORE,
     RULESET_BADWARE_URLHAUS,
     RULESET_AD_REDIRECTS,
@@ -83,8 +87,10 @@ async function performSyncDnrRules(settings: AdShinobiSettings): Promise<void> {
       RULESET_ANNOYANCES_STREAMING,
       RULESET_UBLOCK_CORE,
       RULESET_BADWARE_URLHAUS,
-      RULESET_EASYLIST,
-      RULESET_EASYPRIVACY,
+      RULESET_EASYLIST_1,
+      RULESET_EASYLIST_2,
+      RULESET_EASYPRIVACY_1,
+      RULESET_EASYPRIVACY_2,
     ];
     for (const id of priorityOrder) {
       if (!enableRulesetIds.includes(id)) continue;

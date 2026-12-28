@@ -50,8 +50,10 @@ describe('proxyWrapper, youtubeAdDefuser & DNR rulesets', () => {
 
     const rulesDir = resolve(__dirname, '..', '..', 'public', 'rules');
     const files = [
-      'easylist.json',
-      'easyprivacy.json',
+      'easylist-1.json',
+      'easylist-2.json',
+      'easyprivacy-1.json',
+      'easyprivacy-2.json',
       'ublock-core.json',
       'badware-urlhaus.json',
       'popunder-redirects.json',

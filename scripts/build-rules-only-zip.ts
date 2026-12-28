@@ -4,8 +4,10 @@ import AdmZip from 'adm-zip';
 import { verifyRulesOnlyUpdate } from './verify-rules-only-release';
 
 const SAFE_RULESET_PATHS = [
-  'rules/easylist.json',
-  'rules/easyprivacy.json',
+  'rules/easylist-1.json',
+  'rules/easylist-2.json',
+  'rules/easyprivacy-1.json',
+  'rules/easyprivacy-2.json',
   'rules/ublock-core.json',
   'rules/badware-urlhaus.json',
   'rules/popunder-redirects.json',

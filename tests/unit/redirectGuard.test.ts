@@ -304,8 +304,10 @@ describe('redirectGuard', () => {
       condition: { urlFilter?: string; regexFilter?: string; resourceTypes?: string[] };
     };
     const safeFiles = [
-      'easylist.json',
-      'easyprivacy.json',
+      'easylist-1.json',
+      'easylist-2.json',
+      'easyprivacy-1.json',
+      'easyprivacy-2.json',
       'ublock-core.json',
       'badware-urlhaus.json',
       'popunder-redirects.json',

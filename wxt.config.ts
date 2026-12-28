@@ -31,14 +31,24 @@ export default defineConfig({
     declarative_net_request: {
       rule_resources: [
         {
-          id: 'easylist',
+          id: 'easylist_1',
           enabled: true,
-          path: 'rules/easylist.json',
+          path: 'rules/easylist-1.json',
         },
         {
-          id: 'easyprivacy',
+          id: 'easylist_2',
           enabled: true,
-          path: 'rules/easyprivacy.json',
+          path: 'rules/easylist-2.json',
+        },
+        {
+          id: 'easyprivacy_1',
+          enabled: true,
+          path: 'rules/easyprivacy-1.json',
+        },
+        {
+          id: 'easyprivacy_2',
+          enabled: true,
+          path: 'rules/easyprivacy-2.json',
         },
         {
           id: 'ublock_core',
@@ -104,7 +114,7 @@ export default defineConfig({
       ? {
           browser_specific_settings: {
             gecko: {
-              id: 'adshinobi@adshinobi.xyz',
+              id: 'webbroom@hashirsajid58200p.github.io',
               strict_min_version: '140.0',
               data_collection_permissions: {
                 required: ['none'],
