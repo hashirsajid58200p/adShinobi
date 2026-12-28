@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { formatUBlacklistText, parseUBlacklistText } from '@/core/domainFilter';
 import {
-  DEFAULT_STATS,
   exportSettingsJson,
   getBrowserSyncState,
   importSettingsJson,
   pullSettingsFromSync,
-  setBrowserSyncEnabled,
   syncSettingsNow,
+  SYNC_ENABLED_KEY,
   type BrowserSyncState,
 } from '@/core/storage';
-import type { AdShinobiSettings, StatsRecord } from '@/core/types';
+import type { AdShinobiSettings } from '@/core/types';
 import { CloudSyncIcon } from '@/ui/components/Icons';
 import { ToggleSwitch } from '@/ui/components/ToggleSwitch';
 
@@ -37,7 +36,6 @@ function formatSyncTime(ts: number | null): string {
 
 interface BackupPanelProps {
   settings: AdShinobiSettings;
-  stats: StatsRecord;
   onPersist: (next: AdShinobiSettings, notice?: string) => void;
   onStatsReset: () => void;
   onDomainDraftSync: (text: string) => void;
@@ -78,12 +76,20 @@ export function BackupPanel({
       ...settings,
       cloudSyncEnabled: enabled,
     };
-    const next = await setBrowserSyncEnabled(enabled, updatedSettings);
-    setSyncState({ ...next, enabled });
+    try {
+      await browser.storage?.local?.set({ [SYNC_ENABLED_KEY]: enabled });
+    } catch {
+      // Ignore in standalone preview environments
+    }
     onPersist(
       updatedSettings,
       enabled ? 'Browser sync enabled' : 'Browser sync paused',
     );
+    setSyncState((prev) => ({
+      ...prev,
+      enabled,
+      ...(enabled ? { lastSyncedAt: Date.now() } : {}),
+    }));
     setBackupMessage({
       kind: 'ok',
       text: enabled
@@ -106,6 +112,31 @@ export function BackupPanel({
   };
 
   const handlePullSync = async () => {
+    // Prefer background PULL_CLOUD_SYNC so suppressNextSyncPush prevents an echo write back to storage.sync
+    try {
+      if (typeof browser.runtime?.sendMessage === 'function') {
+        const resp = (await browser.runtime.sendMessage({ type: 'PULL_CLOUD_SYNC' })) as
+          | { ok?: boolean; settings?: AdShinobiSettings; updatedAt?: number; error?: string }
+          | undefined;
+        if (resp?.ok && resp.settings) {
+          onDomainDraftSync(formatUBlacklistText(resp.settings.sites.google.blockedDomains));
+          setSyncState((prev) => ({
+            ...prev,
+            enabled: resp.settings!.cloudSyncEnabled,
+            lastSyncedAt: resp.updatedAt || Date.now(),
+          }));
+          setBackupMessage({ kind: 'ok', text: 'Loaded settings from your browser account.' });
+          return;
+        }
+        if (resp && resp.ok === false) {
+          setBackupMessage({ kind: 'error', text: resp.error ?? 'No synced settings found.' });
+          return;
+        }
+      }
+    } catch {
+      // Fall back to direct storage helper if runtime messaging is unavailable
+    }
+
     const res = await pullSettingsFromSync();
     if (res.ok && res.settings) {
       onPersist(res.settings, 'Restored from browser sync');
@@ -362,5 +393,3 @@ export function BackupPanel({
     </>
   );
 }
-
-export { DEFAULT_STATS };

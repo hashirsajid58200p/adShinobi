@@ -335,11 +335,12 @@ export function createYouTubeAdapter(callbacks: AdapterCallbacks = {}): SiteAdap
 
   const handleNavigation = (doc: Document, settings: AdShinobiSettings) => {
     syncGates(doc, settings);
+    const href = doc.defaultView?.location?.href;
+    if (!href) return;
+    if (isHostAllowlisted(href, settings.adBlock.allowlistedSites)) return;
     const active = !isFilteringPaused(settings) && settings.sites.youtube.enabled;
     if (!active || !settings.sites.youtube.redirectShorts) return;
 
-    const href = doc.defaultView?.location?.href;
-    if (!href) return;
     const redirectUrl = getShortsRedirectUrl(href);
     if (redirectUrl && redirectUrl !== href) {
       callbacks.onRedirect?.(redirectUrl);

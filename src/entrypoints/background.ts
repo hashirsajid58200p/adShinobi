@@ -735,6 +735,9 @@ export default defineBackground(() => {
             }
             const settings = await getSettings();
             const result = await pushSettingsToCloudSync(settings);
+            if (result.ok && result.updatedAt) {
+              await browser.storage.local.set({ [SYNC_LAST_AT_KEY]: result.updatedAt }).catch(() => {});
+            }
             sendResponse({ ok: result.ok, result });
             return;
           }
@@ -752,6 +755,9 @@ export default defineBackground(() => {
             suppressNextSyncPush = true;
             try {
               const saved = await saveSettings(pulled.settings);
+              await browser.storage.local
+                .set({ [SYNC_LAST_AT_KEY]: pulled.updatedAt || Date.now() })
+                .catch(() => {});
               sendResponse({ ok: true, settings: saved, updatedAt: pulled.updatedAt });
             } finally {
               suppressNextSyncPush = false;

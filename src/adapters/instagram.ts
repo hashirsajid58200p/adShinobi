@@ -1,5 +1,5 @@
 import { applyRootGates } from '@/core/domEngine';
-import { createEmptyCounts, isFilteringPaused, sumCounts } from '@/core/storage';
+import { createEmptyCounts, isFilteringPaused, isHostAllowlisted, sumCounts } from '@/core/storage';
 import type { AdShinobiSettings } from '@/core/types';
 import { getInstagramReelsRedirectUrl } from '@/core/urlCleaner';
 import { createAdapterTracker, hasExactLeafText } from './helpers';
@@ -18,7 +18,9 @@ export function createInstagramAdapter(callbacks: AdapterCallbacks = {}): SiteAd
   const { trackHide, reset } = tracker;
 
   const syncGates = (doc: Document, settings: AdShinobiSettings) => {
-    const active = !isFilteringPaused(settings) && settings.sites.instagram.enabled;
+    const href = doc.defaultView?.location?.href ?? '';
+    const siteAllowlisted = Boolean(href && isHostAllowlisted(href, settings.adBlock.allowlistedSites));
+    const active = !isFilteringPaused(settings) && settings.sites.instagram.enabled && !siteAllowlisted;
     applyRootGates(doc, {
       'data-adshinobi-ig-reels': active && settings.sites.instagram.hideReels,
     });
@@ -26,10 +28,11 @@ export function createInstagramAdapter(callbacks: AdapterCallbacks = {}): SiteAd
 
   const handleNavigation = (doc: Document, settings: AdShinobiSettings) => {
     syncGates(doc, settings);
-    const active = !isFilteringPaused(settings) && settings.sites.instagram.enabled;
-    if (!active || !settings.sites.instagram.redirectReels) return;
     const href = doc.defaultView?.location?.href;
     if (!href) return;
+    if (isHostAllowlisted(href, settings.adBlock.allowlistedSites)) return;
+    const active = !isFilteringPaused(settings) && settings.sites.instagram.enabled;
+    if (!active || !settings.sites.instagram.redirectReels) return;
     const target = getInstagramReelsRedirectUrl(href);
     if (target && target !== href) {
       callbacks.onRedirect?.(target);
@@ -40,8 +43,10 @@ export function createInstagramAdapter(callbacks: AdapterCallbacks = {}): SiteAd
     syncGates(doc, settings);
     const counts = createEmptyCounts();
     const ig = settings.sites.instagram;
+    const href = doc.defaultView?.location?.href ?? '';
+    const siteAllowlisted = Boolean(href && isHostAllowlisted(href, settings.adBlock.allowlistedSites));
 
-    if (isFilteringPaused(settings) || !ig.enabled) {
+    if (isFilteringPaused(settings) || !ig.enabled || siteAllowlisted) {
       reset();
       return { counts, total: 0 };
     }

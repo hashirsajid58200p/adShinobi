@@ -24,7 +24,11 @@ const ROUTES: Record<string, string> = {
   'https://www.youtube.com/watch?v=dQw4w9WgXcQ&si=track1&pp=track2&feature=share&t=42':
     '/youtube.html',
   'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42': '/youtube.html',
+  'https://meet.google.com/abc-defg-hij': '/google-meet.html',
+  'https://www.google.com/search?q=mutation+observer': '/google.html',
 };
+
+const TINY_GREEN_AVATAR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="48" fill="#22C55E"/><circle cx="48" cy="36" r="16" fill="#fff"/></svg>`;
 
 function attachErrorCollector(page: Page): string[] {
   const errors: string[] = [];
@@ -61,6 +65,14 @@ test.beforeAll(async () => {
 
   await context.route('**/*', async (route) => {
     const url = route.request().url();
+    if (url.startsWith('https://lh3.googleusercontent.com/')) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'image/svg+xml',
+        body: TINY_GREEN_AVATAR_SVG,
+      });
+      return;
+    }
     const fixture = ROUTES[url];
     if (fixture) {
       const resp = await fetch(`${fixtureBaseUrl}${fixture}`);
@@ -331,6 +343,90 @@ test('Phase 1.5: Incremental overlay scan stays fast, timed pause uses chrome.al
     }
   });
 
+  expect(errors).toEqual([]);
+  await page.close();
+});
+
+test('Phase 1.6: Google Meet participant avatars, video tiles, and call controls remain 100% intact', async () => {
+  const page = await context.newPage();
+  const errors = attachErrorCollector(page);
+  await page.goto('https://meet.google.com/abc-defg-hij', { waitUntil: 'load' });
+  await page.waitForTimeout(450);
+
+  const meetCheck = await page.evaluate(() => {
+    const alice = document.getElementById('avatar-alice') as HTMLImageElement | null;
+    const bob = document.getElementById('avatar-bob') as HTMLImageElement | null;
+    const tileOverlay = document.getElementById('tile-alice-overlay');
+    const htmlAttrs = Array.from(document.documentElement.attributes).map((a) => a.name);
+    return {
+      aliceVisible: alice ? getComputedStyle(alice).display !== 'none' : false,
+      aliceLoaded: Boolean(alice && alice.complete && alice.naturalWidth > 0),
+      aliceFilter: alice ? getComputedStyle(alice).filter : 'missing',
+      bobVisible: bob ? getComputedStyle(bob).display !== 'none' : false,
+      bobLoaded: Boolean(bob && bob.complete && bob.naturalWidth > 0),
+      overlayPointerEvents: tileOverlay ? getComputedStyle(tileOverlay).pointerEvents : 'missing',
+      leakedAttrs: htmlAttrs.filter((n) => /adshinobi|webbroom/i.test(n)),
+    };
+  });
+
+  expect(meetCheck.aliceVisible).toBe(true);
+  expect(meetCheck.aliceLoaded).toBe(true);
+  expect(meetCheck.aliceFilter).toBe('none');
+  expect(meetCheck.bobVisible).toBe(true);
+  expect(meetCheck.bobLoaded).toBe(true);
+  expect(meetCheck.overlayPointerEvents).not.toBe('none');
+  expect(meetCheck.leakedAttrs).toEqual([]);
+
+  await page.locator('#mic-toggle').click();
+  await expect(page.locator('#mic-toggle')).toHaveAttribute('data-toggled', 'true');
+
+  expect(errors).toEqual([]);
+  await page.close();
+});
+
+test('Phase 1.7: Disabling protection for a platform site clears pre-paint CSS gates and restores hidden blocks', async () => {
+  const [sw] = context.serviceWorkers();
+  expect(sw).toBeTruthy();
+
+  const page = await context.newPage();
+  const errors = attachErrorCollector(page);
+  await page.goto('https://www.google.com/search?q=mutation+observer', {
+    waitUntil: 'domcontentloaded',
+  });
+  await expect(page.locator('#ai-overview-block')).toBeHidden();
+  await expect(page.locator('#tads')).toBeHidden();
+
+  // Disable protection on google.com (same action as per-site toggle / 15m site pause in Popup)
+  await sw!.evaluate(async () => {
+    const ext = (globalThis as unknown as { chrome: typeof browser }).chrome;
+    const data = await ext.storage.local.get('adshinobi_settings');
+    const settings = data.adshinobi_settings as { adBlock: { allowlistedSites: string[] } };
+    if (settings) {
+      settings.adBlock.allowlistedSites = ['google.com'];
+      await ext.storage.local.set({ adshinobi_settings: settings });
+    }
+  });
+
+  await expect(page.locator('#ai-overview-block')).toBeVisible();
+  await expect(page.locator('#tads')).toBeVisible();
+  const gateAttrs = await page.evaluate(() => ({
+    aio: document.documentElement.getAttribute('data-adshinobi-google-aio'),
+    ads: document.documentElement.getAttribute('data-adshinobi-google-ads'),
+  }));
+  expect(gateAttrs).toEqual({ aio: null, ads: null });
+
+  // Restore clean allowlist
+  await sw!.evaluate(async () => {
+    const ext = (globalThis as unknown as { chrome: typeof browser }).chrome;
+    const data = await ext.storage.local.get('adshinobi_settings');
+    const settings = data.adshinobi_settings as { adBlock: { allowlistedSites: string[] } };
+    if (settings) {
+      settings.adBlock.allowlistedSites = [];
+      await ext.storage.local.set({ adshinobi_settings: settings });
+    }
+  });
+
+  await expect(page.locator('#ai-overview-block')).toBeHidden();
   expect(errors).toEqual([]);
   await page.close();
 });

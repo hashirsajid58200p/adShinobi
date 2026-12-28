@@ -24,10 +24,10 @@
 
 | Permission | Justification for Store Reviewers |
 | :--- | :--- |
-| `declarativeNetRequest` | Blocks ad, tracker, popunder, badware, and redirect network requests locally using 7 bundled static rulesets (126,889 rules) plus dynamic per-site allowlist rules. |
+| `declarativeNetRequest` | Blocks ad, tracker, popunder, badware, and redirect network requests locally using 7 bundled static rulesets (126,951 rules) plus dynamic per-site allowlist rules. |
 | `scripting` | Registers bundled MAIN-world popup/redirect guards and domain-specific scriptlets strictly on enabled sites (`excludeMatches` for allowlisted sites) and injects per-domain cosmetic CSS. |
-| `alarms` | Automatically resumes protection when a 15-minute pause expires. |
-| `storage` | Stores user preferences, allowlists, custom blocklists, and aggregate 7-day numeric counters locally on the user's device (`storage.local` only). |
+| `alarms` | Automatically resumes protection when a timed pause (default 15 minutes) expires. |
+| `storage` | Stores user preferences, allowlists, custom blocklists, and private local blocking analytics in `storage.local` (plus optional user-enabled preference sync via the browser's `storage.sync`). |
 | `activeTab` | Reads the active tab's title, hostname, and icon only when the user opens the popup so they can view live counts or toggle protection for the current site. |
 | `http://*/*` & `https://*/*` | Applies cosmetic ad hiding, popunder/redirect protection, and user-selected feed rules locally on webpages the user visits. |
 

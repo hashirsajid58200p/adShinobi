@@ -119,7 +119,9 @@ export function BlocklistsPanel({
             <h3>Hide Websites from Google Search</h3>
           </label>
           <span className="cf-badge">
-            {settings.sites.google.blockedDomains.length + STARTER_SPAM_RULES.length} sites hidden
+            {settings.sites.google.blockedDomains.length +
+              (settings.sites.google.useStarterSpamList ? STARTER_SPAM_RULES.length : 0)}{' '}
+            sites hidden
           </span>
         </div>
         <p className="cf-switch-desc card-desc">

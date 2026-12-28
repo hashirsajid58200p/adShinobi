@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — AdShinobi: Stealth Ad & Popup Blocker
 
-> Last Updated: 2026-12-25
+> Last Updated: 2026-12-28
 
 ## Store Listing
 
@@ -18,8 +18,8 @@ FEATURES
 • Popup and click-hijack protection — stops sites from opening unwanted background tabs when you click Play, closes invisible click-capture overlays, and unwraps redirect tracking links while keeping normal Ctrl+T tabs, OAuth sign-ins, and checkouts working.
 • 17-platform feed controls — independently hide YouTube Shorts and watched videos, Google AI Overviews and sponsored results, Bing Copilot, DuckDuckGo AI Assist, and promoted clutter across Reddit, X, Instagram, Facebook, LinkedIn, TikTok, Threads, Twitch, Pinterest, Bluesky, Quora, Medium, and Tumblr.
 • Optional AI slop filter (off by default) — turn it on anytime in Settings to collapse repetitive AI listicles, engagement-bait threads, and bot replies locally. Every collapsed item explains why it was hidden and includes a one-click Show anyway button.
-• Clean popup with per-site control — one main power switch, live page and 7-day blocked counts, a per-site toggle, and a 15-minute pause timer.
-• Custom blocklists and local backup — block specific domains, YouTube channels, or title keywords, and export or restore your settings as JSON anytime.
+• Clean popup with per-site control — one main power switch, live page blocked count with a shortcut to private local Analytics, 5 quick filter toggles, a per-site toggle, and a customizable timed pause (default 15 minutes).
+• Private local analytics, custom blocklists & optional browser sync — inspect 7, 14, or 30-day blocking charts locally, block specific domains or YouTube channels, export/restore JSON backups, or optionally sync preferences through your signed-in browser profile.
 
 HOW TO USE
 1. Install AdShinobi and pin the emerald shield icon to your browser toolbar.
@@ -28,16 +28,16 @@ HOW TO USE
 4. Open Settings to customize individual platforms, add custom allowlists, or turn on the optional AI slop filter.
 
 PRIVACY
-AdShinobi does not collect, store remotely, sell, or transmit any personal data or browsing history. All filtering happens directly inside your browser with zero accounts, zero analytics, and zero external servers. Counts in Private / Incognito windows stay strictly in temporary memory and disappear when you close the tab.
+AdShinobi does not collect, store on external servers, sell, or transmit any personal data or browsing history. All filtering and Analytics charts run 100% locally inside your browser with zero AdShinobi accounts, zero telemetry, and zero external servers. Optional browser-profile preference sync (`storage.sync`) is off by default and uses only your browser's own signed-in sync storage. Private / Incognito stats tracking is off by default; ads and popups are still blocked without recording counts.
 
 PERMISSIONS
 • Read and change all your data on all websites — required to hide ad containers, neutralize invisible click overlays, unwrap redirect traps, and apply your chosen feed filters on the pages you visit.
-• Storage — saves your settings, allowlists, and aggregate 7-day numeric counters locally on your device.
-• Active tab — shows the current website name and blocked count when you open the popup.
-• Alarms — automatically resumes protection when a 15-minute pause ends.
+• Storage — saves your settings, allowlists, and private local blocking stats in `storage.local` (plus optional user-enabled preference sync via `storage.sync`).
+• Active tab — shows the current website name, URL, and blocked count when you open the popup.
+• Alarms — automatically resumes protection when a timed pause ends.
 
 HONEST LIMITATIONS
-No browser extension can block every ad on every website or guarantee zero detection on sites with strict paywalls or ad-block walls. If a site breaks or an ad slips through, use "Report broken site or missed ad" in the popup to review and submit an optional issue on GitHub.
+No browser extension can block every ad on every website or guarantee zero detection on sites with strict paywalls or ad-block walls. If a site breaks or an ad slips through, click "Report Issue" in the popup to review and submit an optional report on GitHub.
 
 SUPPORT
 Open-source under GPL-3.0. Website: https://adshinobi.xyz
@@ -69,22 +69,22 @@ English
 | Marquee Promo Tile | 1400×560 24-bit PNG | ✅ Ready | `docs/store/screenshots/promo-marquee-1400x560.png` |
 
 ### Screenshot Notes
-1. `01-overview-1280x800.png` — Current AdShinobi v2.0.0 toolbar popup (zero-scroll dark UI) alongside the Ads & Popups Settings panel.
+1. `01-overview-1280x800.png` — Current AdShinobi v2.0.0 toolbar popup alongside the private local Analytics dashboard.
 2. `02-before-after-1280x800.png` — Real Chrome Before / After proof on Speedtest.net showing banner and takeover ads removed.
-3. `03-popups-shield-1280x800.png` — Universal AdBlocker & Anti-Redirect Shield controls in Settings.
+3. `03-popups-shield-1280x800.png` — Ads & Popups Settings panel with per-site allowlist and timed pause duration controls.
 4. `04-platforms-1280x800.png` — 17-platform feed controls (YouTube, Google, Reddit, X, Instagram, Facebook, LinkedIn, TikTok, and more).
-5. `05-ai-slop-1280x800.png` — Optional AI Slop filter (off by default) and built-in local Slop Tester sandbox.
+5. `05-ai-slop-1280x800.png` — Optional AI Post Filter (off by default) and built-in local Filter Test tool.
 6. `promo-small-440x280.png` — Clean dark emerald-shield promotional tile for Chrome Web Store discovery shelves.
 
 ## Permissions Justification
 
 | Permission | Type | Justification |
 |------------|------|---------------|
-| `declarativeNetRequest` | permissions | Blocks ad, tracker, popunder, badware, and redirect network requests locally using 7 bundled static rulesets (126,889 rules) and applies per-site user allowlists via dynamic allow rules, without inspecting or transmitting browsing data. |
+| `declarativeNetRequest` | permissions | Blocks ad, tracker, popunder, badware, and redirect network requests locally using 7 bundled static rulesets (126,951 rules) and applies per-site user allowlists via dynamic allow rules, without inspecting or transmitting browsing data. |
 | `scripting` | permissions | Injects per-domain cosmetic CSS to collapse empty ad slots and registers bundled local popup/redirect guards and site-specific anti-adblock scriptlets strictly on enabled sites (excluding user-allowlisted domains). |
-| `storage` | permissions | Stores user preferences, allowlisted/trusted domains, custom blocklists, and aggregate 7-day numeric block counts strictly in local device storage (`storage.local`). Never synced off-device. |
-| `activeTab` | permissions | Reads the active tab's hostname, title, and favicon only when the user clicks the extension toolbar icon so the popup can show live page counts and toggle protection for that site without requesting the broad `tabs` permission. |
-| `alarms` | permissions | Schedules a one-shot browser alarm to automatically re-enable protection when a user-triggered 15-minute pause expires. |
+| `storage` | permissions | Stores user preferences, allowlisted/trusted domains, custom blocklists, and local 30-day blocking analytics in `storage.local`. If the user explicitly turns on "Sync Across Devices" (off by default), saves preferences only (never history or stats) to the browser's built-in `storage.sync`. Zero data is ever sent to any developer server. |
+| `activeTab` | permissions | Reads the active tab's hostname, URL, title, and favicon only when the user clicks the extension toolbar icon so the popup can show live page counts and toggle protection for that site without requesting the broad `tabs` permission. |
+| `alarms` | permissions | Schedules a one-shot browser alarm to automatically re-enable protection when a user-triggered timed pause (default 15 minutes) expires. |
 | `http://*/*`, `https://*/*` | host_permissions | AdShinobi is a general-purpose ad, popup, and redirect blocker that must run on any website the user visits to hide ad elements, neutralize invisible click overlays, unwrap tracking redirects, and apply user-configured feed cleaners locally. |
 
 ## Privacy & Data Use

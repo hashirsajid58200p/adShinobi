@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { createFacebookAdapter } from '@/adapters/facebook';
+import { createInstagramAdapter } from '@/adapters/instagram';
 import { createYouTubeAdapter } from '@/adapters/youtube';
 import {
   buildCssForHostname,
@@ -9,6 +10,7 @@ import {
 } from '@/core/cosmeticInjector';
 import { ALLOWLIST_RULE_PRIORITY } from '@/core/dnrManager';
 import { installMainWorldRedirectGuard } from '@/core/mainWorldGuard';
+import { scanAndNeutralizeOverlays } from '@/core/overlayShield';
 import { DEFAULT_SETTINGS } from '@/core/storage';
 import { isTrustedInteractiveAppHost } from '@/core/trustedApps';
 import { createUniversalAdBlocker } from '@/core/universalAdBlocker';
@@ -356,5 +358,77 @@ describe('site compatibility & anti-breakage regressions', () => {
 
     expect(fakeWin.open).toBe(originalOpen);
     expect(fakeWin.addEventListener).not.toHaveBeenCalled();
+  });
+
+  it('never blocks Google Meet participant avatars (lh3.googleusercontent.com / gstatic) in compiled DNR rules or overlay shield', () => {
+    const files = [
+      'easylist.json',
+      'easyprivacy.json',
+      'ublock-core.json',
+      'badware-urlhaus.json',
+      'popunder-redirects.json',
+      'annoyances-streaming.json',
+      'ad-redirects.json',
+    ];
+
+    const avatarUrls = [
+      'https://lh3.googleusercontent.com/a/ACg8ocK123456=s192-c-mo',
+      'https://lh3.googleusercontent.com/a-/ALV-UjXabcdef=s128-c',
+      'https://lh3.google.com/u/0/ogw/AF2bZy12345=s64-c-mo',
+      'https://www.gstatic.com/images/branding/product/2x/avatar_circle_blue_120dp.png',
+    ];
+
+    for (const file of files) {
+      const rules = JSON.parse(readFileSync(resolve(RULES_DIR, file), 'utf-8')) as CompiledRule[];
+      for (const r of rules) {
+        if (r.action.type === 'allow' || r.action.type === 'allowAllRequests') continue;
+        const uf = (r.condition.urlFilter ?? '').toLowerCase();
+        if (!uf) continue;
+        // No rule should target Google avatar CDN hosts or Meet image assets
+        for (const avatarUrl of avatarUrls) {
+          const host = new URL(avatarUrl).hostname;
+          if (uf.includes(host) || uf.includes('googleusercontent.com/a/')) {
+            throw new Error(`Rule ${r.id} in ${file} threatens Google Meet avatar URL: ${uf}`);
+          }
+        }
+      }
+    }
+
+    // Also confirm overlayShield never neutralizes Meet participant avatar/tile overlays
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(
+      `<!doctype html><html><body>
+        <div class="meet-participant-tile" style="position:fixed;z-index:1200;opacity:0;width:320px;height:220px;"></div>
+        <div class="avatar-ring" style="position:fixed;z-index:1200;opacity:0;width:200px;height:200px;"></div>
+      </body></html>`,
+      'text/html',
+    );
+    expect(scanAndNeutralizeOverlays(doc)).toBe(0);
+  });
+
+  it('respects per-site allowlist in YouTube and Instagram handleNavigation redirects', () => {
+    const ytRedirect = vi.fn();
+    const ytAdapter = createYouTubeAdapter({ onRedirect: ytRedirect });
+    const ytSettings = structuredClone(DEFAULT_SETTINGS);
+    ytSettings.adBlock.allowlistedSites = ['youtube.com'];
+
+    const fakeYtDoc = {
+      documentElement: document.createElement('html'),
+      defaultView: { location: { href: 'https://www.youtube.com/shorts/dQw4w9WgXcQ' } },
+    } as unknown as Document;
+    ytAdapter.handleNavigation?.(fakeYtDoc, ytSettings);
+    expect(ytRedirect).not.toHaveBeenCalled();
+
+    const igRedirect = vi.fn();
+    const igAdapter = createInstagramAdapter({ onRedirect: igRedirect });
+    const igSettings = structuredClone(DEFAULT_SETTINGS);
+    igSettings.adBlock.allowlistedSites = ['instagram.com'];
+
+    const fakeIgDoc = {
+      documentElement: document.createElement('html'),
+      defaultView: { location: { href: 'https://www.instagram.com/reel/C8abcDEF12/' } },
+    } as unknown as Document;
+    igAdapter.handleNavigation?.(fakeIgDoc, igSettings);
+    expect(igRedirect).not.toHaveBeenCalled();
   });
 });

@@ -529,7 +529,6 @@ export function App() {
           {activeTab === 'backup' ? (
             <BackupPanel
               settings={settings}
-              stats={stats}
               onPersist={(next, notice) => void persist(next, notice)}
               onStatsReset={() => {
                 setStats(structuredClone(DEFAULT_STATS));

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Meet - abc-defg-hij</title>
+    <style>
+      body { margin: 0; background: #202124; color: #e8eaed; font-family: sans-serif; }
+      .meet-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; padding: 24px; }
+      .participant-tile {
+        position: relative;
+        width: 320px;
+        height: 220px;
+        background: #3c4043;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      .participant-avatar {
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+      .participant-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 950;
+        background: transparent;
+      }
+      .call-controls {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 12px;
+        z-index: 1200;
+      }
+      .ctrl-btn {
+        padding: 10px 16px;
+        border-radius: 999px;
+        border: none;
+        background: #3c4043;
+        color: #fff;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="meet-grid">
+      <div id="tile-alice" class="participant-tile" data-participant-id="alice">
+        <img
+          id="avatar-alice"
+          class="participant-avatar"
+          alt="Alice avatar"
+          src="https://lh3.googleusercontent.com/a/ACg8ocK-alice-avatar=s192-c"
+        />
+        <div id="tile-alice-overlay" class="participant-overlay"></div>
+      </div>
+      <div id="tile-bob" class="participant-tile" data-participant-id="bob">
+        <img
+          id="avatar-bob"
+          class="participant-avatar"
+          alt="Bob avatar"
+          src="https://lh3.googleusercontent.com/a-/ALV-UjX-bob-avatar=s192-c"
+        />
+        <video id="webrtc-video" width="320" height="220" muted playsinline></video>
+      </div>
+    </main>
+    <div class="call-controls">
+      <button id="mic-toggle" type="button" class="ctrl-btn">Mute</button>
+      <button id="cam-toggle" type="button" class="ctrl-btn">Camera</button>
+      <button id="present-btn" type="button" class="ctrl-btn">Present now</button>
+    </div>
+    <script>
+      document.getElementById('mic-toggle').addEventListener('click', (e) => {
+        e.currentTarget.setAttribute('data-toggled', 'true');
+      });
+    </script>
+  </body>
+</html>

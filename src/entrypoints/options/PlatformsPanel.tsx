@@ -9,6 +9,17 @@ interface PlatformsPanelProps {
   onPersist: (next: AdShinobiSettings, notice?: string) => void;
 }
 
+const AI_SLOP_TAB_KEYS = new Set([
+  'filterAiSlopPosts',
+  'filterAiSlopComments',
+  'filterAiSlopTweets',
+  'filterEngagementBait',
+  'filterAiReplies',
+  'filterAiSlopPins',
+  'filterAiSlopAnswers',
+  'filterClickbaitTitles',
+]);
+
 function countActiveSiteFilters(siteConfig: Record<string, unknown>): {
   active: number;
   total: number;
@@ -16,7 +27,9 @@ function countActiveSiteFilters(siteConfig: Record<string, unknown>): {
   let active = 0;
   let total = 0;
   for (const [key, val] of Object.entries(siteConfig)) {
-    if (key === 'enabled') continue;
+    if (key === 'enabled' || AI_SLOP_TAB_KEYS.has(key)) continue;
+    // YouTube combines hideWatchedHome + hideWatchedSearch into one UI switch
+    if (key === 'hideWatchedSearch') continue;
     if (typeof val === 'boolean') {
       total += 1;
       if (val) active += 1;
@@ -907,7 +920,7 @@ export function PlatformsPanel({ settings, onPersist }: PlatformsPanelProps) {
           const statusLabel = !enabled
             ? 'Off'
             : total > 0
-              ? `${active} filters active`
+              ? `${active} ${active === 1 ? 'filter' : 'filters'} active`
               : 'On';
           return (
             <div

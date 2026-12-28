@@ -35,6 +35,9 @@ export function mountContentAdapter(
     isFilteringPaused(currentSettings) ||
     isHostAllowlisted(window.location.href, currentSettings.adBlock.allowlistedSites);
 
+  const getEffectiveSettings = (): AdShinobiSettings =>
+    isSiteOff() ? { ...currentSettings, globalEnabled: false } : currentSettings;
+
   const maybeStripUrlTracking = () => {
     if (isSiteOff() || !currentSettings.stripTrackingParams) return;
     const cleaned = stripTrackingParams(window.location.href);
@@ -106,12 +109,13 @@ export function mountContentAdapter(
 
   // 1. Pre-paint CSS via browser USER-origin insertCSS (invisible to page JS, per-domain scoped)
   syncUserOriginCosmetics();
-  universalAdBlocker.syncGates(document, currentSettings);
+  const initialEffective = getEffectiveSettings();
+  universalAdBlocker.syncGates(document, initialEffective);
 
   if (adapter.prepaintCss) {
     injectEarlyStyle(document, adapter.styleId, adapter.prepaintCss);
   }
-  adapter.syncGates(document, currentSettings);
+  adapter.syncGates(document, initialEffective);
 
   const isTopFrame = window === window.top;
 
@@ -166,8 +170,9 @@ export function mountContentAdapter(
 
   const runScan = () => {
     if (isSiteOff()) {
-      universalAdBlocker.syncGates(document, currentSettings);
-      adapter.syncGates(document, currentSettings);
+      const offSettings = getEffectiveSettings();
+      universalAdBlocker.syncGates(document, offSettings);
+      adapter.syncGates(document, offSettings);
       adapter.reset(document);
       universalAdBlocker.reset(document);
       void reportToBackground(createEmptyCounts());
@@ -202,7 +207,11 @@ export function mountContentAdapter(
       onNavigation: () => {
         highWaterCounts = createEmptyCounts();
         lastReportedKey = '';
-        adapter.handleNavigation?.(document, currentSettings);
+        if (!isSiteOff()) {
+          adapter.handleNavigation?.(document, currentSettings);
+        } else {
+          adapter.syncGates(document, getEffectiveSettings());
+        }
       },
     });
   };
@@ -216,9 +225,12 @@ export function mountContentAdapter(
     }
 
     syncUserOriginCosmetics();
-    universalAdBlocker.syncGates(document, currentSettings);
-    adapter.syncGates(document, currentSettings);
-    adapter.handleNavigation?.(document, currentSettings);
+    const effective = getEffectiveSettings();
+    universalAdBlocker.syncGates(document, effective);
+    adapter.syncGates(document, effective);
+    if (!isSiteOff()) {
+      adapter.handleNavigation?.(document, currentSettings);
+    }
 
     const isTrustedUniversalApp =
       adapter.site === null && isTrustedInteractiveAppHost(window.location.href);
@@ -252,8 +264,9 @@ export function mountContentAdapter(
     if (!nextRaw) return;
     currentSettings = migrateSettings(nextRaw);
     syncUserOriginCosmetics();
-    universalAdBlocker.syncGates(document, currentSettings);
-    adapter.syncGates(document, currentSettings);
+    const effective = getEffectiveSettings();
+    universalAdBlocker.syncGates(document, effective);
+    adapter.syncGates(document, effective);
     if (isSiteOff()) {
       adapter.reset(document);
       universalAdBlocker.reset(document);

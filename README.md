@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="https://adshinobi.xyz"><img src="https://img.shields.io/badge/Website-adshinobi.xyz-16A34A?style=flat-square" alt="Website adshinobi.xyz" /></a>
   <img src="https://img.shields.io/badge/version-v2.0.0-16A34A?style=flat-square" alt="Version v2.0.0" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-3B82F6?style=flat-square" alt="GPL-3.0 License" /></a>
   <img src="https://img.shields.io/badge/Manifest-V3-111112?style=flat-square" alt="Manifest V3" />
@@ -37,7 +38,7 @@
 
 ## What AdShinobi Does
 
-- **Full MV3 blocking engine:** Compiles EasyList, EasyPrivacy, uBlock filters, and popunder/streaming lists at build time into **97,193 validated `declarativeNetRequest` rules** plus per-domain `USER`-origin cosmetic CSS (`chrome.scripting.insertCSS`) and bundled targeted `@adguard/scriptlets` for anti-adblock resistance — with zero runtime code downloads.
+- **Full MV3 blocking engine:** Compiles EasyList, EasyPrivacy, uBlock filters, URLHaus/badware, and popunder/streaming lists at build time into **126,951 validated `declarativeNetRequest` rules** across 7 rulesets plus per-domain `USER`-origin cosmetic CSS (`chrome.scripting.insertCSS`) and bundled targeted `@adguard/scriptlets` for anti-adblock resistance — with zero runtime code downloads.
 - **Stops popups, popunders &amp; redirect traps:** Blocks clickunder tabs, invisible click overlays, blank-iframe escapes, and detached anchor/form hijacks, and unwraps tracking jump links while keeping legitimate OAuth, checkout, and `Ctrl+T` tabs working.
 - **Stealth-minded design:** Avoids detectable DOM attributes, fixed element IDs, or custom page events, uses `use_dynamic_url` for web-accessible surrogates on Chromium, and injects scriptlets only on domains that need them. See our real 30-site benchmark against uBlock Origin Lite in [docs/BENCHMARK_VS_UBOL.md](./docs/BENCHMARK_VS_UBOL.md).
 - **Cleans feeds across 17 platforms:** Optional controls for YouTube (Shorts hiding/redirect and watched videos — note: YouTube video ad blocking is not claimed until both signed-out and signed-in checks in [docs/YOUTUBE_MANUAL_TEST.md](./docs/YOUTUBE_MANUAL_TEST.md) pass), Google/Bing/DuckDuckGo (AI Overviews/Copilot, sponsored results, uBlacklist domain rules), Reddit, X, Instagram, Facebook, LinkedIn, TikTok, Threads, Twitch, Pinterest, Bluesky, Quora, Medium, and Tumblr.
@@ -55,7 +56,7 @@ AdShinobi requests only the permissions required to block ads, popups, and clutt
 | `declarativeNetRequest` | Blocks ad, tracker, and popunder network requests natively using bundled static JSON rulesets. |
 | `scripting` | Registers MAIN-world popup/scriptlet guards only where enabled and injects per-domain cosmetic CSS. |
 | `alarms` | Automatically resumes filtering when a timed pause expires without relying on fragile service-worker timers. |
-| `storage` | Saves your settings, allowlists, custom rules, and numeric 7-day counters locally on your device. |
+| `storage` | Saves your settings, allowlists, custom rules, and private local blocking analytics in `storage.local` (plus optional user-enabled preference sync via your browser's `storage.sync`). |
 | `activeTab` | Displays the current website's name, icon, and live block count when you open the popup. |
 | `http://*/*` &amp; `https://*/*` | Applies cosmetic ad hiding, popup/redirect protection, and platform filters directly on pages you visit. |
 
@@ -90,7 +91,8 @@ npm run zip:firefox     # Firefox zip + sources archive
 ## Support &amp; Follow
 
 <p align="center">
-  <a href="https://www.patreon.com/HashirSajid/posts/tip-adshinobi-179518135"><img src="https://img.shields.io/badge/Tip%20Me-Patreon-FF424D?style=for-the-badge&logo=patreon&logoColor=white" alt="Tip me on Patreon" /></a>
+  <a href="https://adshinobi.xyz"><img src="https://img.shields.io/badge/Website-adshinobi.xyz-16A34A?style=for-the-badge&logo=google-chrome&logoColor=white" alt="Visit adshinobi.xyz" /></a>
+  <a href="https://www.patreon.com/HashirSajid/posts/tip-adshinobi-179518135"><img src="https://img.shields.io/badge/Buy%20Me%20Time-Patreon-FF424D?style=for-the-badge&logo=patreon&logoColor=white" alt="Buy me time on Patreon" /></a>
   <a href="https://x.com/hs58200p"><img src="https://img.shields.io/badge/Follow%20on%20X-%40hs58200p-000000?style=for-the-badge&logo=x&logoColor=white" alt="Follow on X" /></a>
   <a href="https://discord.com/users/1348037205976940547"><img src="https://img.shields.io/badge/Discord-hashirsajid58200p-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Connect on Discord" /></a>
   <a href="https://github.com/hashirsajid58200p"><img src="https://img.shields.io/badge/GitHub-hashirsajid58200p-181717?style=for-the-badge&logo=github&logoColor=white" alt="Follow on GitHub" /></a>

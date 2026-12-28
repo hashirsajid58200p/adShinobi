@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { buildGitHubIssueReportUrl } from '@/core/issueReporter';
 import { resolveDisplaySiteName } from '@/core/siteName';
 import {
+  clearExpiredPauses,
   DEFAULT_SETTINGS,
   getHostPauseUntil,
   getSettings,
@@ -177,6 +178,14 @@ export function App() {
     }, 1000);
     return () => window.clearInterval(timer);
   }, [isHostTimedPaused, globalPauseMs !== null]);
+
+  // Immediately clear expired timed pauses when the live countdown hits 00:00
+  useEffect(() => {
+    const { next, changed } = clearExpiredPauses(settings, now);
+    if (changed) {
+      void persist(next);
+    }
+  }, [now, settings, persist]);
 
   const isHostAllowed = activeHost
     ? isHostAllowlisted(activeHost, settings.adBlock.allowlistedSites)

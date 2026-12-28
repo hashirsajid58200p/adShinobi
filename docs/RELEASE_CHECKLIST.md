@@ -24,10 +24,11 @@ Confirm `.output/` contains:
 ## 1. Automated Baseline (Chromium)
 
 - [x] `npm run typecheck` passes with 0 errors
-- [x] `npm run filters:validate` passes (5 static rulesets, 97,193 rules, 8/1,000 regex rules)
-- [x] `npm test` passes (87/87 Vitest unit tests, including 160-post AI slop corpus & v1.0.1 storage migration)
-- [x] `npm run test:e2e` passes in real Chromium (all Playwright specs: extension, redirects, Phase 1 regressions)
+- [x] `npm run filters:validate` passes (7 static rulesets, 126,951 rules, 8/1,000 regex rules)
+- [x] `npm test` passes (111/111 Vitest unit tests across 16 files, including Google Meet avatar/DNR safety, per-site allowlist checks, 160-post AI slop corpus & v1.0.1 storage migration)
+- [x] `npm run test:e2e` passes in real Chromium (21/21 Playwright E2E specs: extension, redirects, Google Meet avatars, per-site CSS gate reset, Phase 1 regressions)
 - [x] `npm audit --omit=dev` reports **0 production vulnerabilities**
+- [x] Website `astro check`, production build, and `audit-seo.mjs` pass (395/395 checks)
 - [x] Head-to-head 30-site benchmark recorded in [`docs/BENCHMARK_VS_UBOL.md`](./BENCHMARK_VS_UBOL.md)
 
 ---

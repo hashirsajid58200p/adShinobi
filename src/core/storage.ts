@@ -915,22 +915,6 @@ export async function getBrowserSyncState(
   }
 }
 
-export async function setBrowserSyncEnabled(
-  enabled: boolean,
-  settings?: AdShinobiSettings,
-  storage: KeyValueStorage = resolveDefaultStorage(),
-): Promise<BrowserSyncState> {
-  await storage.set({ [SYNC_ENABLED_KEY]: enabled });
-  if (settings) {
-    const updated = migrateSettings({ ...settings, cloudSyncEnabled: enabled });
-    await storage.set({ [SETTINGS_STORAGE_KEY]: updated });
-    if (enabled) {
-      await syncSettingsNow(updated, storage);
-    }
-  }
-  return getBrowserSyncState(storage);
-}
-
 export async function syncSettingsNow(
   settings: AdShinobiSettings,
   storage: KeyValueStorage = resolveDefaultStorage(),
