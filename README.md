@@ -11,14 +11,14 @@
 
 <p align="center">
   <a href="https://adshinobi.xyz"><img src="https://img.shields.io/badge/Website-adshinobi.xyz-16A34A?style=flat-square" alt="Website adshinobi.xyz" /></a>
-  <img src="https://img.shields.io/badge/version-v2.0.0-16A34A?style=flat-square" alt="Version v2.0.0" />
+  <img src="https://img.shields.io/badge/version-v2.0.1-16A34A?style=flat-square" alt="Version v2.0.1" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-3B82F6?style=flat-square" alt="GPL-3.0 License" /></a>
   <img src="https://img.shields.io/badge/Manifest-V3-111112?style=flat-square" alt="Manifest V3" />
   <img src="https://img.shields.io/badge/Privacy-100%25%20Local-16A34A?style=flat-square" alt="100% Local" />
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Chrome-Coming%20Soon-141e24?style=for-the-badge&logo=google-chrome&logoColor=white" alt="Chrome Web Store" />
+  <a href="https://chromewebstore.google.com/detail/adshinobi-stealth-ad-popu/hmhcgeiomcbpbojefhpgombokiolbhbf"><img src="https://img.shields.io/badge/Chrome-Add%20to%20Chrome-16A34A?style=for-the-badge&logo=google-chrome&logoColor=white" alt="Get AdShinobi on Chrome Web Store" /></a>
   <img src="https://img.shields.io/badge/Edge-Coming%20Soon-141e24?style=for-the-badge&logo=microsoft-edge&logoColor=white" alt="Microsoft Edge Add-ons" />
   <a href="https://addons.mozilla.org/en-US/firefox/addon/adshinobi/"><img src="https://img.shields.io/badge/Firefox-Add%20to%20Firefox-FF7139?style=for-the-badge&logo=firefox-browser&logoColor=white" alt="Get AdShinobi on Firefox Add-ons" /></a>
 </p>

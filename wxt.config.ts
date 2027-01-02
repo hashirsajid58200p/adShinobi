@@ -24,7 +24,7 @@ export default defineConfig({
     description:
       'Block ads, popups, redirects & trackers across every site with optional AI slop filtering. 100% local, zero tracking.',
     homepage_url: 'https://adshinobi.xyz',
-    version: '2.0.0',
+    version: '2.0.1',
     incognito: 'spanning',
     permissions: ['storage', 'declarativeNetRequest', 'activeTab', 'scripting', 'alarms'],
     host_permissions: [...UNIVERSAL_HOST_PERMISSIONS],

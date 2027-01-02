@@ -1,6 +1,6 @@
 {
   "name": "adshinobi",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "private": true,
   "license": "GPL-3.0-only",
   "description": "AdShinobi — 100% local-first Manifest V3 stealth ad & popup blocker with optional AI slop filtering.",
